@@ -7,6 +7,7 @@ import csv, json, re, sys, unicodedata, hashlib, os, html
 course = json.load(open('/home/claude/drive/course.json', encoding='utf-8'))
 red = json.load(open('/home/claude/drive/red_tables.json', encoding='utf-8'))
 plan = json.load(open('/home/claude/audio/plan_all.json', encoding='utf-8'))
+MP = json.load(open('/home/claude/audio/minsh_plan.json', encoding='utf-8')) if os.path.exists('/home/claude/audio/minsh_plan.json') else {}
 corpus = json.load(open('/home/claude/qsrc/pkg/package/dist/quran.json', encoding='utf-8'))
 pilot = json.load(open(sys.argv[1], encoding='utf-8'))
 audio_dir, out = sys.argv[2], sys.argv[3]
@@ -16,7 +17,7 @@ SEC = {s['id']: s for ch in course['chapters'] for s in ch['sections']}
 QM = re.compile(r'[ً-ْٰۖ-ۭ]')
 def norm(s):
     s = unicodedata.normalize('NFD', re.sub(r'<[^>]+>', '', s or ''))
-    s = re.sub(r'[ً-ٰٟۖ-ۭـ*‌-‏٠-٩0-9]', '', s)
+    s = re.sub(r'[ً-ٰٟۖ-ۭـ*‌-‏٠-٩0-9()\[\]{}«»]', '', s)
     s = s.replace('ٱ', 'ا').replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه')
     return re.sub(r'\s+', ' ', s).strip()
 def nospace(s): return norm(s).replace(' ', '')
@@ -44,14 +45,10 @@ def form_for(cell_html, tg):
     """The form in a cell that holds the target word (cells may list two words: «مَا - فـِي»)."""
     h = cell_html.replace('<span class="r">*</span>', '').replace('*', '')
     parts = [p.strip() for line in h.split('\n') for p in re.split(r'\s{3,}|\s+-\s+', line.strip()) if p.strip()]
-    nt = nospace(tg)
-    for p in parts:
-        if nt and nospace(p) == nt:
-            return p
-    for p in parts:
-        if nt and nospace(p) and (nospace(p) in nt or nt in nospace(p)):
-            return p
-    return parts[0] if parts else ''
+    if not parts:
+        return ''
+    sc = [word_match(tg, re.sub(r'<[^>]+>', '', p)) for p in parts]
+    return parts[sc.index(max(sc))] if max(sc) else parts[0]
 
 def first_form(cell_html):
     h = cell_html.replace('<span class="r">*</span>', '').replace('*', '').split('\n')[0]
@@ -78,18 +75,22 @@ def said(code):
     p = plan.get(code)
     if not p:
         return ''
-    t = html.escape(p['text'])
-    for tg in p['targets']:
-        tg = html.escape(tg)
-        if tg in t:
-            t = t.replace(tg, '<span class="hit">' + tg + '</span>', 1)
-    return t
+    t = html.escape(p.get('marked') or p['text'])
+    return t.replace('⟦', '<span class="hit">').replace('⟧', '</span>')
 
 LAB = {'W': 'استمع وصلًا', 'Q': 'استمع وقفًا', 'B': 'استمع ابتداءً'}
+def minsh(a):
+    """Al-Minshawi: his ayah file on EveryAyah, played from the start to the end of the phrase."""
+    p = MP.get(a['code'])
+    if a['reader'] == 'minshawi' and p:
+        a.update({'ok': True, 'src': p['src'], 'start': p['start'], 'end': p['end'],
+                  'said': html.escape(p['marked']).replace('⟦', '<span class="hit">').replace('⟧', '</span>') if a.get('said', '') != '' or True else ''})
+    return a
+
 def audio(rec):
     c = rec['code']; mode = c.split('-')[-1]
-    return {'code': c, 'label': LAB.get(mode, 'استمع'), 'ok': rec['reader'] == 'author' and c in have,
-            'reader': rec['reader'], 'said': said(c)}
+    return minsh({'code': c, 'label': LAB.get(mode, 'استمع'), 'ok': rec['reader'] == 'author' and c in have,
+            'reader': rec['reader'], 'said': said(c)})
 
 # ---------- time signature of a heading or note, to keep answer options distinct ----------
 TOK = re.compile(r'(2\s*أو\s*4\s*أو\s*6)|(6\s*حركات|=\s*6)|(4\s*حركات|=\s*4)|(حركتان\s*\+\s*حركة)|(حركتان)|(حركة\s*(?:واحدة)?\s*\+\s*بعض\s*حركة)|(حركة)')
@@ -137,6 +138,7 @@ QUOTE = {
 def quote(sid):
     return [SEC[src]['rule'][i] for src, idx in QUOTE[sid] for i in idx]
 
+PLACED = {}
 MATRIX = {'TR-A', 'TR-B', 'TR-C', 'TR-K'}
 COND = {'TR-D', 'TR-F', 'TR-G', 'TR-H', 'TR-I', 'TR-J'}
 CELLS = {'TR-E', 'MD-A', 'MD-F', 'MD-I', 'MD-K', 'L4-E'}
@@ -156,17 +158,79 @@ def heads(sid, ti, t, raw=False):
             hs[c] = v
     return hs
 
+def parts_of(cell):
+    """The forms written in one cell: lines, then forms set apart by wide gaps or a dash."""
+    out = []
+    for line in (cell or '').replace('*', '').split('\n'):
+        out += [p.strip() for p in re.split(r'\s{3,}|\s+-\s+', line) if p.strip()]
+    return out
+
+def word_match(tg, part):
+    """2 = the same words; 1 = the target's words appear whole, in order, inside the form; 0 = no."""
+    T, P = norm(tg).split(), norm(part).split()
+    if not T or not P:
+        return 0
+    if ''.join(T) == ''.join(P):
+        return 2
+    goal = ''.join(T)
+    sk = lambda x: x.replace('ا', '')
+    if len(sk(goal)) >= 3 and sk(goal) == sk(''.join(P)):
+        return 2
+    for i in range(len(P)):
+        acc = ''
+        for j in range(i, len(P)):
+            acc += P[j]
+            if acc == goal or (len(sk(goal)) >= 3 and sk(acc) == sk(goal)):
+                return 1
+            if len(acc) >= len(goal):
+                break
+    return 0
+
+def place(recs, tabs):
+    """Each recording on the book row that holds its words as whole words. A stop or start take goes with
+    the joined take of the same number when that one is placed."""
+    num = lambda c: c.rsplit('-', 1)[0]
+    found = {}
+    for r in recs:
+        tg = target(r)
+        best = []
+        for ti, t in enumerate(tabs):
+            for ri in range(1, len(t)):
+                sc = max((word_match(tg, p) for c in t[ri] for p in parts_of(c)), default=0)
+                if sc:
+                    best.append((sc, ti, ri))
+        found[r['code']] = best
+    rows = {}
+    for r in recs:
+        cands = found[r['code']]
+        if not cands:
+            rows[r['code']] = None
+            continue
+        top = max(c[0] for c in cands)
+        cands = [c for c in cands if c[0] == top]
+        rows[r['code']] = (cands[0][1], cands[0][2]) if len(cands) == 1 else cands
+    # a take whose words differ a little from the book's row (ٱدۡعُواْ / ٱدۡعُ): the row of its own number,
+    # when a word there begins the same way
+    for r in recs:
+        if rows[r['code']] is None and tabs:
+            m = re.search(r'-(\d+)[a-z]?-[WQB]$', r['code'])
+            n = int(m.group(1)) if m else 0
+            T = norm(target(r)).split()
+            if T and 0 < n < len(tabs[0]):
+                toks = [w for c in tabs[0][n] for w in norm(c).split()]
+                if any(len(w) >= 2 and (w.startswith(T[0]) or T[0].startswith(w)) for w in toks):
+                    rows[r['code']] = (0, n)
+    for r in recs:  # ties: follow the paired take, else the first
+        v = rows[r['code']]
+        if isinstance(v, list):
+            mate = next((rows[x['code']] for x in recs if x is not r and num(x['code']) == num(r['code']) and isinstance(rows.get(x['code']), tuple)), None)
+            rows[r['code']] = mate if mate and any((c[1], c[2]) == mate for c in v) else (v[0][1], v[0][2])
+    return rows
+
 def find_col(row_plain, tg):
     """Column whose cell holds the target words."""
-    nt = nospace(tg)
-    best = None
-    for ci, c in enumerate(row_plain):
-        nc = nospace(c)
-        if nt and nc and (nt in nc or nc.split()[0:1] and norm(c).split()[0].replace(' ', '') == nt):
-            return ci
-        if nt and nc and best is None and any(w and w in nt for w in norm(c).split() if len(w) > 2):
-            best = ci
-    return best
+    scores = [max((word_match(tg, p) for p in parts_of(c)), default=0) for c in row_plain]
+    return scores.index(max(scores)) if scores and max(scores) else None
 
 def annotation(cell_plain):
     """A note the book writes after the stop form, such as «تُلفظ ا بزمن= حركتان»."""
@@ -184,9 +248,12 @@ def build_unit(chid, s):
     rts = [rich(t) for t in tabs]
     recs_on = {}
     loose = []
+    placed = place(s['recs'], tabs) if tabs else {}
     for r in s['recs']:
-        if r['row']:
-            recs_on.setdefault(tuple(r['row']), []).append(r)
+        row = placed.get(r['code'])
+        PLACED[r['code']] = row
+        if row:
+            recs_on.setdefault(tuple(row), []).append(r)
         else:
             loose.append(r)
     examples, items = [], []
@@ -214,7 +281,7 @@ def build_unit(chid, s):
                         cells = [{'label': 'الحرف', 'html': show(rrow[0])}, {'label': 'الموضع', 'html': f'<span class="cn">{html.escape(clean(label))}</span>'}]
                     else:
                         cells = [{'label': 'في جدول الكتاب', 'html': f'<span class="cn">{html.escape(clean(label))}</span>'}] if clean(label) else []
-                    ex = {'kind': 'row', 'label': 'من جدول الكتاب', 'word': show(first_form(rrow[ci])) if sid in MATRIX else show(rrow[ci]),
+                    ex = {'kind': 'row', 'label': 'من جدول الكتاب', 'word': show(rrow[ci]),
                           'cells': cells, 'audio': [audio(r) for r in mine]}
                     if sid in TR_VERDICT:
                         ex['verdict'] = TR_VERDICT[sid][min(ti, len(TR_VERDICT[sid]) - 1)]
@@ -243,8 +310,15 @@ def build_unit(chid, s):
             examples.append(ex)
             for r in rs:
                 items.append((r, rrow, 0, hq, ti, row))
-    for r in loose + ([] if tabs else []):
-        pass
+    if tabs:
+        hq0 = heads(sid, 0, tabs[0], raw=True)
+        for r in loose:
+            tg = target(r)
+            ex = {'kind': 'row', 'label': 'مثال أضافته المؤلّفة', 'word': f'<span class="q">{html.escape(tg)}</span>', 'cells': [], 'audio': [audio(r)]}
+            if sid in TR_VERDICT:
+                ex['verdict'] = TR_VERDICT[sid][0]
+            examples.append(ex)
+            items.append((r, [html.escape(tg)], 0, hq0, 0, [tg]))
     if not tabs:  # sections the book gives as prose: her recordings are the examples
         for r in s['recs']:
             tg = target(r)
@@ -256,7 +330,7 @@ def build_unit(chid, s):
     pool_w = CH_POOL[chid]['W']; pool_q = CH_POOL[chid]['Q']; pool_n = CH_POOL[chid]['N']
     for r, rrow, ci, hs, ti, row in items:
         code = r['code']; mode = code.split('-')[-1]
-        word = show(first_form(rrow[ci])) if rrow and rrow[ci] else html.escape(target(r))
+        word = show(form_for(rrow[ci], target(r))) if rrow and rrow[ci] else html.escape(target(r))
         explain_html = ''
         if mode == 'Q' and chid not in ('TR', 'L6'):
             wc = waqf_col(hs)
@@ -283,6 +357,7 @@ def build_unit(chid, s):
                      'explain': (v + (' (ر): ' + cond if cond else '')) if cond else quote(sid)[-1]}
         elif chid == 'L6':
             tg = target(r)
+            word = f'<span class="q">{html.escape(tg)}</span>'
             if sid in ('L6-A', 'L6-B', 'L6-C'):
                 c = 0 if sid == 'L6-A' else 3 if sid == 'L6-C' else (1 if 'لۡـَٔ' in tg or 'لۡـٔ' in tg else 2)
                 q = {'q': 'كيف تبدأ بهذه الكلمة؟', 'options': L6_ABC, 'correct': c, 'explain': quote(sid)[-1] if sid != 'L6-B' else quote(sid)[0 if c == 1 else 1]}
@@ -393,8 +468,25 @@ for ch in course['chapters']:
     s_, a1, a2, ref = cfg['check']
     chapters.append({'id': ch['id'], 'title': cfg['title'], 'units': ids, 'mix': cfg['mix'], 'check': {'ref': ref, 'text': ayat(s_, a1, a2)}})
 
+for u in pilot['units']:
+    for e in u['examples']:
+        for a in e['audio']:
+            minsh(a)
+    for it in u['quiz'] + u.get('ayah', []) + u.get('review', []):
+        for k in ('audio', 'audio2'):
+            if k in it:
+                minsh(it[k])
+# an example row holding several phrases: name the words on each button
+RECS = {r['code']: r for ch in course['chapters'] for s_ in ch['sections'] for r in s_['recs']}
+for u in units:
+    for e in u['examples']:
+        if len(e['audio']) > 2:
+            for a in e['audio']:
+                w = ' '.join(target(RECS[a['code']]).split()[:2])
+                a['label'] = a['label'] + ': ' + w
 allch = {c['id']: c for c in chapters + pilot['chapters']}
 data = {'chapters': [allch[i] for i in ORDER], 'units': pilot['units'] + units}
 json.dump(data, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+json.dump({k: v for k, v in PLACED.items()}, open('/home/claude/pilot/placed.json', 'w'))
 for u in units:
     print(f"{u['id']:6} ex {len(u['examples']):3} audio {sum(1 for e in u['examples'] for a in e['audio'] if a['ok']):3}  quiz {u['n_quiz']:3}")

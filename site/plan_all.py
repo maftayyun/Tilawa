@@ -31,6 +31,7 @@ for c, v in ch.items():
     else:
         a, b = segs[0][0], segs[-1][1]
     text, how = plain, 'whole'
+    marked = t
     if segs and mode == 'Q':
         speech = sum(y - x for x, y in segs)
         full_t, pre_t = nlet(plain) / RATE, nlet(pre) / RATE
@@ -48,8 +49,10 @@ for c, v in ch.items():
             else:
                 how = 'whole, read on (no pause after target)'; doubt.append(c)
         text = pre
+        marked = t[:j + 1] + (m.group(0) if m else '')
     elif segs and mode == 'B':
         text = t[i:].replace('⟦', '').replace('⟧', ''); how = 'whole, from the target'
+        marked = t[i:]
     elif segs and mode == 'W':
         tgt = t[i + 1:j]
         phrases = [p for p in re.split(r'(?<=[ۖ-ۛ])\s+', plain) if p.strip()]
@@ -57,9 +60,13 @@ for c, v in ch.items():
             k = next((n for n, p in enumerate(phrases) if tgt.split()[0] in p), None)
             if k is not None:
                 a, b = segs[k]; how = f'phrase {k + 1}/{len(phrases)}'; text = phrases[k]
+                mph = [p for p in re.split(r'(?<=[ۖ-ۛ])\s+', t) if p.strip()]
+                marked = mph[k] if len(mph) == len(phrases) else text
     # target marked inside the text she reads
     targets = re.findall(r'⟦([^⟧]+)⟧', t)
-    plan[c] = {'start': round(max(0, a - 0.15), 3), 'end': round(min(dur, b + 0.15), 3), 'how': how, 'text': text,
+    if marked.count('⟦') != marked.count('⟧'):
+        marked = marked + '⟧' if marked.count('⟦') > marked.count('⟧') else '⟦' + marked
+    plan[c] = {'marked': marked, 'start': round(max(0, a - 0.15), 3), 'end': round(min(dur, b + 0.15), 3), 'how': how, 'text': text,
                'targets': targets, 'chunks': len(segs), 'dur': round(dur, 1)}
 json.dump(plan, open('/home/claude/audio/plan_all.json', 'w'), ensure_ascii=False, indent=1)
 import collections

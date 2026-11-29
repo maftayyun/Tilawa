@@ -64,6 +64,8 @@ h2{margin:0;font-size:20px;line-height:1.35}
 .btn.pri{background:var(--pri);color:var(--on-pri);font-size:16px;width:100%}
 .btn.ghost{background:transparent;color:var(--pri);width:100%;min-height:48px}
 .btn.sm{min-height:44px;font-size:14px}
+.btn.out.sm{flex:1 1 150px;line-height:1.4;padding:6px 14px}
+.btn.stack{flex-direction:column;gap:0}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,.icon-btn:focus-visible,.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -152,8 +154,22 @@ function playSrc(src, btn, onFail) {
   player.onerror = fail;
   try { const p = player.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
 }
+// al-Minshawi: his ayah file from EveryAyah, from the start to the end of the phrase
+let stopAt = null;
+player.addEventListener('timeupdate', () => { if (stopAt !== null && player.currentTime >= stopAt) { stopAt = null; stopAudio(); } });
 function play(a, btn, saidEl) {
   if (saidEl && a.said) { saidEl.innerHTML = a.said; saidEl.hidden = false; }
+  if (a.src) {
+    stopAt = null;
+    playSrc(a.src + '#t=' + a.start + ',' + a.end, btn);
+    if (playingBtn === btn) {
+      stopAt = a.end;
+      const seek = () => { if (player.currentTime < a.start - 0.3 || player.currentTime > a.end) { try { player.currentTime = a.start; } catch (e) {} } };
+      if (player.readyState >= 1) seek(); else player.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    return;
+  }
+  stopAt = null;
   const file = 'audio/' + a.code + '.mp3', b = blobs[a.code];
   playSrc(b || file, btn, b ? null : undefined);
 }
@@ -169,11 +185,11 @@ const back = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${
 const micSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function audioRow(list, saidId) {
   return '<div class="row">' + list.map((a, i) => a.ok
-    ? `<button type="button" class="btn out sm" data-a="${i}">${esc(a.label)}${a.reader === 'author' ? '' : ' · المنشاوي'}</button>`
+    ? `<button type="button" class="btn out sm${a.label.includes(':') ? ' stack' : ''}" data-a="${i}">${a.label.includes(':') ? `<span>${esc(a.label.split(':')[0])}${a.reader === 'author' ? '' : ' · المنشاوي'}</span><span class="q" style="font-size:18px">${esc(a.label.split(':').slice(1).join(':').trim())}</span>` : esc(a.label) + (a.reader === 'author' ? '' : ' · المنشاوي')}</button>`
     : `<span class="soon">${esc(a.label)}: تسجيل المنشاوي يُضاف لاحقًا</span>`).join('') + '</div>' + `<p class="said q" id="${saidId}" hidden></p>`;
 }
 function wireAudio(root, list, saidId) {
-  preload(list.filter((a) => a.ok).map((a) => a.code));
+  preload(list.filter((a) => a.ok && !a.src).map((a) => a.code));
   root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => play(list[+b.dataset.a], b, document.getElementById(saidId))));
 }
 // real recording where the browser allows the microphone (a normal website); a simulation elsewhere
@@ -227,13 +243,14 @@ function wireMine(root) {
 function renderHome() {
   app.innerHTML = `<section class="screen">
     <div><div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب</div><h1>السنية في التلاوة العملية</h1></div>
-    <p class="pilot">نسخة تجريبية: أبواب الكتاب كلها في مسار المتعلّم، بصوت المؤلّفة. تسجيلات المنشاوي تُضاف لاحقًا.</p>
+    <p class="pilot">نسخة تجريبية: أبواب الكتاب كلها في مسار المتعلّم، بصوت المؤلّفة، ومعه مقاطع من ترتيل المنشاوي.</p>
     <div class="card"><span class="lab">قبل أن تبدأ: اختبر الصوت</span><div class="row"><button type="button" class="btn out sm" id="snd">استمع: <span class="q">قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ</span></button></div>
       <p class="note" id="snd-ok" style="margin-top:6px">إن لم تسمع شيئًا فأوقف الوضع الصامت وارفع الصوت.</p></div>
     <ul class="list">${DATA.chapters.map((c) => {
       const n = c.units.filter((u) => done[u]).length;
       return `<li><a href="#ch-${c.id}"><span class="num ${n === c.units.length ? 'done' : ''}">${AR(c.n + 1)}</span><span class="nav-t"><b>${esc(c.title)}</b><small>${AR(c.units.length)} أجزاء · أنهيت ${AR(n)}</small></span></a></li>`;
     }).join('')}</ul>
+    <p class="note">ترتيل المنشاوي من EveryAyah، وتوقيت كلماته من quran-align (CC BY 4.0).</p>
   </section>`;
 }
 
