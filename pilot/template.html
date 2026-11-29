@@ -161,6 +161,40 @@ function wireAudio(root, list, saidId) {
   preload(list.filter((a) => a.ok).map((a) => a.code));
   root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => play(list[+b.dataset.a], b, document.getElementById(saidId))));
 }
+// real recording where the browser allows the microphone (a normal website); a simulation elsewhere
+const canMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const REC = { rec: null, stream: null, url: '' };
+function startMic(btn, onDone) {
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    const chunks = []; const r = new MediaRecorder(stream);
+    REC.rec = r; REC.stream = stream;
+    r.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    r.onstop = () => {
+      stream.getTracks().forEach((tr) => tr.stop());
+      if (REC.url) URL.revokeObjectURL(REC.url);
+      REC.url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/mp4' }));
+      REC.rec = null; onDone(REC.url);
+    };
+    r.start();
+    btn.classList.add('playing'); btn.textContent = 'يسجّل… اضغط للإيقاف';
+  }).catch(() => { btn.textContent = 'لم يُسمح بالميكروفون'; onDone(''); });
+}
+function stopMic() { if (REC.rec && REC.rec.state !== 'inactive') REC.rec.stop(); }
+function micButton(label) {
+  return `<div class="row" style="margin-top:8px"><button type="button" class="btn out" data-mic>${micSvg} ${label}</button>
+    <button type="button" class="btn out sm" data-micplay hidden>استمع لقراءتك</button></div>`;
+}
+function wireMic(root, after) {
+  const b = root.querySelector('[data-mic]'), pb = root.querySelector('[data-micplay]');
+  if (!b) return;
+  let url = '';
+  b.addEventListener('click', () => {
+    if (REC.rec) { stopMic(); return; }
+    stopAudio();
+    startMic(b, (u) => { url = u; b.classList.remove('playing'); if (u) { b.innerHTML = micSvg + ' سجّل مرة أخرى'; pb.hidden = false; if (after) after(); } });
+  });
+  pb.addEventListener('click', () => playSrc(url, pb));
+}
 // the learner's own recording, picked from the phone (the page itself cannot use the microphone)
 function myRecording() {
   return `<div class="row" style="margin-top:8px"><label class="btn out sm" style="flex:1">${micSvg} سجّل بهاتفك وقارن<input type="file" accept="audio/*" capture hidden data-mine></label>
@@ -249,12 +283,13 @@ function renderUnit() {
     const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
     const word = e.kind === 'mark' ? e.word : e.kind === 'sakt' ? e.word : e.word;
     let state = '';
-    if (S.tryState === 'idle') state = `<button class="btn pri" data-rec>${micSvg} دورك: اقرأ</button>`;
+    if (canMic) state = micButton('دورك: اقرأ') + (S.tryState === 'done' ? `<div class="fix"><b>مثال على ملاحظة: ${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">التصحيح الآلي لم يُبنَ بعد؛ استمع إلى قراءتك وقراءتها وقارن.</span></div>` : '');
+    else if (S.tryState === 'idle') state = `<button class="btn pri" data-rec>${micSvg} دورك: اقرأ</button>`;
     else if (S.tryState === 'rec') state = `<div class="mic rec"><button data-rec aria-label="أوقف التسجيل"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><p class="note">يسجّل… اضغط عند الانتهاء. (تجربة: لا يُسجَّل صوت)</p>`;
     else state = `<div class="fix"><b>${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">ملاحظة تجريبية لعرض الشكل فقط</span></div>
       <div class="row"><button class="btn out" data-rec>أعد المحاولة</button></div>`;
     body = `<div class="card"><span class="lab">اقرأ كما تقرأ المؤلّفة</span><p class="${e.kind === 'mark' || e.kind === 'sakt' ? 'ctx' : 'big'} q">${word}</p></div>
-      <div class="card">${audioRow(a ? [a] : [], 'try-said')}${myRecording()}</div>
+      <div class="card">${audioRow(a ? [a] : [], 'try-said')}${canMic ? '' : myRecording()}</div>
       ${state}
       <div class="end"><button class="btn ${S.tryState === 'done' ? 'pri' : 'ghost'}" data-next>التالي: في الآية</button></div>`;
   } else {
@@ -266,7 +301,7 @@ function renderUnit() {
       <div class="card" id="layer2" hidden><span class="lab">٢. استمع، ثم اقرأ وقارن</span>
         <p class="msg" style="margin-bottom:8px">انتبه إلى: ${esc(u.listen_for)}</p>
         ${audioRow([it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said')}
-        <div class="row" style="margin-top:8px"><button class="btn out" data-myrec>${micSvg} دورك: اقرأ</button></div>${myRecording()}</div>
+        ${canMic ? micButton('دورك: اقرأ') : `<div class="row" style="margin-top:8px"><button class="btn out" data-myrec>${micSvg} دورك: اقرأ</button></div>${myRecording()}`}</div>
       <div class="end"><button class="btn pri" data-ainext hidden>${S.ai === items.length - 1 ? 'أنهيت هذا الجزء' : 'التالي'}</button>
         <p class="note">٣. في نهاية الباب: نقطة مراجعة مع المؤلّفة</p></div>`;
   }
@@ -287,6 +322,7 @@ function wire(u) {
   if (S.step === 2) {
     const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
     wireAudio(app, a ? [a] : [], 'try-said'); wireMine(app);
+    if (canMic) { wireMic(app, () => { if (S.tryState !== 'done') { S.tryState = 'done'; const nx = app.querySelector('[data-next]'); nx.classList.remove('ghost'); nx.classList.add('pri'); const f = document.createElement('div'); f.className = 'fix'; f.innerHTML = `<b>مثال على ملاحظة: ${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">التصحيح الآلي لم يُبنَ بعد؛ استمع إلى قراءتك وقراءتها وقارن.</span>`; app.querySelector('[data-mic]').closest('.row').after(f); } }); }
     const r = q('[data-rec]');
     if (r) r.addEventListener('click', () => {
       if (S.tryState === 'rec') { clearInterval(timer); S.tryState = 'done'; }
@@ -305,8 +341,9 @@ function wire(u) {
       const ex = q('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain); ex.hidden = false;
       q('#layer2').hidden = false; q('[data-ainext]').hidden = false;
     }));
+    wireMic(app);
     const my = q('[data-myrec]');
-    my.addEventListener('click', () => { const on = my.dataset.on === '1'; my.dataset.on = on ? '' : '1'; my.classList.toggle('playing', !on); my.innerHTML = on ? 'سُجّلت (تجربة: لا يُسجَّل صوت)' : 'يسجّل… اضغط عند الانتهاء'; });
+    if (my) my.addEventListener('click', () => { const on = my.dataset.on === '1'; my.dataset.on = on ? '' : '1'; my.classList.toggle('playing', !on); my.innerHTML = on ? 'سُجّلت (تجربة: لا يُسجَّل صوت)' : 'يسجّل… اضغط عند الانتهاء'; });
     q('[data-ainext]').addEventListener('click', () => {
       S.aiAnswered = false;
       if (S.ai < u.ayah.length - 1) { S.ai++; renderUnit(); }
@@ -350,8 +387,10 @@ function renderCheck(id) {
     <p class="msg">في نهاية الباب ترسل تلاوة واحدة. تسمعها المؤلّفة أو مراجِعة اعتمدتها، وتردّ عليك بملاحظة صوتية.</p>
     <div class="card"><p class="ctx q">${esc(c.check.text)}</p></div>
     <div class="card" aria-live="polite"><p class="msg" id="chk">اقرأ الآيتين مرة واحدة، ثم أرسلهما.</p></div>
-    <div class="end"><button class="btn pri" id="chk-rec">${micSvg} سجّل التلاوة</button><button class="btn out" id="chk-send" hidden style="flex:none">أرسل للمراجعة</button></div></section>`;
+    ${canMic ? `<div class="card">${micButton('سجّل التلاوة')}</div>` : ''}
+    <div class="end"><button class="btn pri" id="chk-rec" ${canMic ? 'hidden' : ''}>${micSvg} سجّل التلاوة</button><button class="btn out" id="chk-send" hidden style="flex:none">أرسل للمراجعة</button></div></section>`;
   const r = app.querySelector('#chk-rec'), s = app.querySelector('#chk-send'), m = app.querySelector('#chk');
+  if (canMic) wireMic(app, () => { m.textContent = 'سُجّلت التلاوة. استمع إليها، ثم أرسلها حين تكون جاهزًا.'; s.hidden = false; });
   r.addEventListener('click', () => {
     if (S.rec) { S.rec = false; r.innerHTML = micSvg + ' سجّل من جديد'; m.textContent = 'سُجّلت التلاوة. أرسلها حين تكون جاهزًا.'; s.hidden = false; }
     else { S.rec = true; r.textContent = 'يسجّل… اضغط عند الانتهاء'; s.hidden = true; }
@@ -361,7 +400,7 @@ function renderCheck(id) {
 
 function route() {
   const hsh = location.hash.slice(1) || 'home';
-  stopAudio(); clearInterval(timer); S.rec = false;
+  stopAudio(); stopMic(); clearInterval(timer); S.rec = false;
   if (hsh.startsWith('ch-') && C[hsh.slice(3)]) renderChapter(hsh.slice(3));
   else if (hsh.startsWith('u-') && U[hsh.slice(2)]) { if (S.unit !== hsh.slice(2)) { S.unit = hsh.slice(2); S.step = 0; S.ex = 0; S.ai = 0; S.tryState = 'idle'; } renderUnit(); }
   else if (hsh.startsWith('mix-') && C[hsh.slice(4)]) { S.mixI = 0; S.mixScore = 0; renderMix(hsh.slice(4)); }
