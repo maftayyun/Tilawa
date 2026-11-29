@@ -49,6 +49,14 @@ Pages inside the Claude app cannot play audio or use the microphone on his phone
    - Match these by the file name shown in the tool result.
 5. **Show Dr. Ayman one chapter first,** then roll out. Do not publish many chapters before he has looked at one.
 
+## Since the baseline (2026-11-29, awaiting Dr. Ayman's look)
+
+- **Chapter الحروف المتحرّكة added** to the site, first in the list (book order): `gh-pages` commit `db08e7e`. Built by `pilot/add_haraka.py` on top of the baseline page, so the two confirmed chapters are unchanged.
+  - 7 of her recordings: book rows 1 and 2 (وصل and وقف), and the author's November replacements for rows 3 and 4 (al-Baqarah 3). L2-A-07-W is al-Minshawi's and is left out.
+  - Rows 5 and 6 have no recordings; they stay in the reference table. Checkpoint: آل عمران ١١٠, the ayah of rows 4–6.
+  - **Each clip was checked with speech recognition** (faster-whisper `medium`): the words she says match the words shown. Hugging Face downloads work in this workspace now.
+- Do not start the next chapter (التفخيم أو الترقيق) until Dr. Ayman has looked at this one.
+
 ## After the baseline (not approved — do not build on it as is)
 
 A first attempt at all nine chapters was made on 2026-11-29: code commits `5a77f8d`, `5b64252` and `69708f8` on `claude/prototype-and-timing-study`, and the `gh-pages` commits after `51985c8`.

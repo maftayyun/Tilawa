@@ -212,7 +212,7 @@ function wireMine(root) {
 function renderHome() {
   app.innerHTML = `<section class="screen">
     <div><div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب</div><h1>السنية في التلاوة العملية</h1></div>
-    <p class="pilot">نسخة تجريبية: بابان كاملان في مسار المتعلّم، للمقارنة قبل تعميمه على الكتاب كله.</p>
+    <p class="pilot">نسخة تجريبية: ${DATA.chapters.length === 2 ? 'بابان كاملان' : AR(DATA.chapters.length) + ' أبواب كاملة'} في مسار المتعلّم، للمقارنة قبل تعميمه على الكتاب كله.</p>
     <div class="card"><span class="lab">قبل أن تبدأ: اختبر الصوت</span><div class="row"><button type="button" class="btn out sm" id="snd">استمع: <span class="q">قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ</span></button></div>
       <p class="note" id="snd-ok" style="margin-top:6px">إن لم تسمع شيئًا فأوقف الوضع الصامت وارفع الصوت.</p></div>
     <ul class="list">${DATA.chapters.map((c) => {
@@ -271,6 +271,8 @@ function renderUnit() {
       main = `<p class="ctx q" style="text-align:center">${e.word}</p>
         <div class="cases"><div class="case"><small>وصلًا: سكتة دون نفس <span class="tag">2</span></small><span class="q">${esc(e.form)}</span></div>
         <div class="case"><small>وقفًا: تُلغى السكتة</small><span style="font-size:17px;line-height:1.9;text-align:center">${esc(e.form2)}</span></div></div>`;
+    } else if (e.kind === 'haraka') {
+      main = `<p class="big q">${e.word}</p><div class="form"><span class="lab">${esc(e.say)}</span>${e.form ? `<span class="q">${esc(e.form)}</span>` : ''}<span class="tag">${e.tag}</span></div>`;
     } else {
       main = `<p class="big q">${e.word}</p>` + (e.form ? `<div class="form"><span class="lab">تُقرأ وقفًا</span><span class="q">${esc(e.form)}</span><span class="tag">+1</span><span class="lab">${esc(e.quality)}</span></div>`
         : `<div class="form"><span class="lab">الحرف الأحمر: ${esc(e.quality)}</span><span class="tag">+1</span></div>`);
