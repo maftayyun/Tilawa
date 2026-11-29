@@ -24,3 +24,14 @@ A teaching app for «السنية في التلاوة العملية» by Sanaa 
 1. How does she count a haraka aloud in class? (The book defines one haraka as the time of one letter with fatha, damma or kasra.)
 2. Is «بعض حركة» a fixed amount? (The book gives no number.)
 3. Would clicks or vibration help her students, or work against the method?
+
+## Full course (site/)
+
+`site/` builds the whole book in the learner flow, published on the `gh-pages` branch:
+
+1. `chunks_all.py` finds the speech chunks in each of her 307 takes; `plan_all.py` plans each cut (W: the phrase, Q: up to the stop, B: from the start word); `pilot/cut.sh` cuts them to MP3.
+2. `red_tables.py` reads the book's tables with her red letters kept.
+3. `chapters_build.py` builds the seven remaining chapters (every rule line, example and answer is the book's own wording) and merges them with the pilot's two.
+4. `site_page.py` writes the page; `walk.py` walks every unit at phone width and reports errors.
+
+Inputs (book, recordings, course map) stay out of this repo.
