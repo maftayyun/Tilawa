@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilawa practice prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, one step at a time, in the author's order
+   IDEA her lesson as an app: learn, the book's examples, try a word, then the ayat
+   PICTURE the word or ayah itself, the focus letter in red as the book marks it
+   COLOUR indigo for actions, red for the focus letter, amber for her time marks; night: deep indigo
+   TYPE Readex Pro for the interface, Amiri Quran for Quranic text
+   LAYOUT one phone-width column, full screen on a phone, centred on a laptop */
+:root{color-scheme:light dark;--bg:light-dark(#F4F5F9,#12152B);--card:light-dark(#FFFFFF,#1D2140);--ink:light-dark(#1B1F3B,#EEF0FA);--muted:light-dark(#4A5072,#B8BCD6);--line:light-dark(#D6D9E8,#343A66);--pri:light-dark(#2E3A8C,#9AA6FF);--on-pri:light-dark(#FFFFFF,#12152B);--seg:light-dark(#E4E6F0,#2A2F57);--red:light-dark(#C0262D,#FF8C86);--red-t:light-dark(#FDECEC,#3A1F28);--tag:light-dark(#FBE3B8,#4A3A22);--tag-ink:light-dark(#8A4B00,#FFD99A);--warn:light-dark(#FFF3E0,#2E2618);--warn-edge:light-dark(#E9B46A,#8A6526);--warn-ink:light-dark(#5C3300,#FFD99A)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Readex Pro','Amiri Quran',system-ui,sans-serif}
+.app{max-width:430px;min-height:100%;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column}
+.screen{display:flex;flex-direction:column;gap:12px;flex:1}
+.screen[hidden]{display:none}
+.q{font-family:'Amiri Quran','Amiri',serif;font-weight:400}
+.r{color:var(--red)}
+.top{display:flex;align-items:center;gap:10px}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.top-t{display:flex;flex-direction:column;flex:1}
+.top-t b{font-size:16px;font-weight:600}
+.top-t span{font-size:13px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.steps li{font-size:13px;color:var(--muted);border-top:4px solid var(--line);padding-top:4px;text-align:center}
+.steps li.done{border-color:var(--pri);color:var(--ink)}
+.steps li.now{border-color:var(--pri);color:var(--pri);font-weight:600}
+.card{background:var(--card);border-radius:18px;padding:14px}
+.lab{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.book p{margin:0;font-size:16px;line-height:1.8}
+h1{margin:0;font-size:26px;line-height:1.3}
+h2{margin:0;font-size:22px;line-height:1.3}
+.split{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
+.split .big{font-size:56px;line-height:1.6}
+.split .eq{font-size:22px;color:var(--muted)}
+.pt{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border-radius:14px;padding:6px 12px}
+.pt .q{font-size:34px;line-height:1.5}
+.pt small{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:8px;padding:0 8px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.rule .h{grid-column:1/-1;font-weight:600;color:var(--red);margin-top:6px}
+.rule .h:first-child{margin-top:0}
+.seg{display:flex;background:var(--seg);border-radius:22px;padding:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:18px;background:transparent;color:var(--muted);font:600 15px 'Readex Pro',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.word{margin:0;text-align:center;font-size:clamp(48px,15vw,60px);line-height:1.75}
+.ex{display:flex;flex-direction:column;gap:8px}
+.ex .w{font-size:40px;line-height:1.6;text-align:center;margin:0}
+.ex dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.ex dl div{background:var(--bg);border-radius:12px;padding:6px 8px;text-align:center}
+.ex dt{font-size:13px;color:var(--muted)}
+.ex dd{margin:0;font-size:24px;line-height:1.6}
+.ex dd.t{font-family:'Readex Pro',sans-serif;font-size:13px;line-height:1.5;padding-top:6px}
+.btn{min-height:52px;border-radius:26px;font:600 15px 'Readex Pro',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 18px}
+.btn.out{flex:1;border:2px solid var(--pri);background:var(--card);color:var(--pri)}
+.btn.off{flex:1;border:2px dashed var(--line);background:transparent;color:var(--muted);cursor:default}
+.btn.pri{border:0;background:var(--pri);color:var(--on-pri);font-size:16px;width:100%}
+.btn.ghost{border:0;background:transparent;color:var(--pri);width:100%;min-height:48px}
+.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.aw:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.btn.sm{min-height:44px;font-size:14px}
+.btn.out.playing{background:var(--pri);color:var(--on-pri)}
+.said{margin:0;font-size:22px;line-height:1.9;text-align:center;background:var(--bg);border-radius:12px;padding:4px 10px}
+.said-l{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.end{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.row{display:flex;gap:10px;align-items:center}
+.lessons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lessons>li{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 14px;background:var(--card);border-radius:14px;color:var(--muted);font-size:15px}
+.lessons>li.done{color:var(--ink)}
+.num{width:28px;height:28px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+.done .num{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.lessons>li.cur{flex-direction:column;align-items:stretch;border:2px solid var(--pri);color:var(--ink);padding:14px;gap:10px}
+.cur .num{border-color:var(--pri);color:var(--pri);font-weight:700}
+.units{list-style:none;margin:0;padding:0 40px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.units li{display:flex;justify-content:space-between;gap:8px}
+.units .now{color:var(--ink);font-weight:600}
+.ayat{font-size:clamp(27px,8vw,33px);line-height:2.25;margin:0;text-align:right;word-spacing:.08em}
+.aw{font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:0 2px;margin:0;cursor:pointer;line-height:inherit}
+.aw.found{background:var(--red-t)}
+.aw.found .hl{color:var(--red)}
+.aw.miss{background:var(--seg)}
+.aw[aria-pressed=true]{outline:2px solid var(--pri)}
+.stage{display:flex;flex-direction:column;gap:10px}
+.stage h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.stage h3 .num{border-color:var(--pri);color:var(--pri)}
+.stage.done h3 .num{background:var(--pri);color:var(--on-pri)}
+.meter2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter2 i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px 'Readex Pro',sans-serif;direction:ltr;cursor:pointer}
+.opts button.right{border-color:var(--pri);background:var(--pri);color:var(--on-pri)}
+.opts button.wrong{border-color:var(--warn-edge);background:var(--warn);color:var(--warn-ink)}
+.msg{margin:0;font-size:15px}
+.listen-for{margin:0;padding:0 18px 0 0;font-size:15px;display:flex;flex-direction:column;gap:2px}
+.listen-for .q{font-size:22px}
+.an{font-family:'Readex Pro',sans-serif;font-size:14px;color:var(--muted);border:1.5px solid var(--line);border-radius:12px;padding:0 7px;margin:0 2px;vertical-align:middle}
+.dark-screen{background:#1B1F3B;color:#fff;margin:-18px -16px -24px;padding:18px 16px 24px;align-items:center}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.12);color:#fff;font:14px 'Readex Pro',sans-serif;cursor:pointer}
+.mic{width:132px;height:132px;border-radius:66px;background:rgba(242,196,107,.16);display:grid;place-items:center}
+.mic button{width:96px;height:96px;border-radius:48px;border:0;background:#F2C46B;color:#1B1F3B;display:grid;place-items:center;cursor:pointer}
+.mic.rec{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.fix{background:var(--warn);border:2px solid var(--warn-edge);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;color:var(--warn-ink)}
+.fix b{font-size:15px}
+.fix span{font-size:14px}
+.okc{display:flex;align-items:center;gap:10px}
+.navcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-height:56px}
+.navcard.feature{border:2px solid var(--pri);color:var(--pri)}
+.nav-t{display:flex;flex-direction:column;flex:1}
+.nav-t b{font-size:15px;font-weight:600}
+.nav-t small{font-size:13px;color:var(--muted)}
+.lessons a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;flex:1;min-height:46px}
+.cnt{font-size:13px;color:var(--muted);white-space:nowrap}
+.book p{margin:0 0 6px}
+.book .q,.rowc .q{font-size:1.25em;line-height:1.9}
+.rowc{display:flex;flex-direction:column;gap:6px}
+.rowc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:0}
+.rowc dl div{background:var(--bg);border-radius:12px;padding:6px 8px}
+.rowc dt{font-size:12px;color:var(--muted);white-space:pre-line}
+.rowc dd{margin:0;font-size:15px}
+.rowc dd.q{font-size:24px;line-height:1.7}
+.recs{display:flex;flex-wrap:wrap;gap:8px}
+.recs .btn{min-height:44px;font-size:13px;flex:1 1 140px}
+.soon{font-size:13px;color:var(--muted)}
+.ctx{margin:0;font-size:26px;line-height:2;text-align:right}
+.ctx .hit{color:var(--red);background:var(--red-t);border-radius:6px;padding:0 2px}
+.meta{font-size:13px;color:var(--muted)}
+.okc .num{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+</style>
+</head>
+<body>
+<main class="app">
+
+<section class="screen" id="s-home" aria-label="الدروس">
+  <div>
+    <div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب · دروس الكتاب كاملة</div>
+    <h1>السنية في التلاوة العملية</h1>
+  </div>
+  <a class="card navcard" href="#intro"><span class="num">٠</span><span class="nav-t"><b>مدخل: كلمات مفتاحيّة</b><small>الحرف، والصوت المدّيّ، والحركة وحدة الزمن</small></span></a>
+  <ol class="lessons" id="ch-list"></ol>
+  <a class="card navcard feature" href="#learn"><span class="nav-t"><b>جرّب درسًا تفاعليًا كاملًا</b><small>الحروف المشدّدة: تعلّم، أمثلة، جرّب، تطبيق، مراجعة</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+</section>
+
+<section class="screen" id="s-intro" aria-label="مدخل" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="home" aria-label="رجوع إلى الدروس"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>مدخل: كلمات مفتاحيّة</b><span>من الكتاب</span></div>
+  </div>
+  <div class="card book" id="intro-body"></div>
+  <div class="end"><a class="btn pri" href="#ch-L2">ابدأ الباب الأول</a></div>
+</section>
+
+<section class="screen" id="s-chapter" aria-label="الباب" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="home" aria-label="رجوع إلى الدروس"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b id="ch-title"></b><span id="ch-sub"></span></div>
+  </div>
+  <ol class="lessons" id="sec-list"></ol>
+  <div class="card"><b style="font-size:15px">في نهاية الباب: نقطة مراجعة</b><p class="msg" style="font-size:14px;color:var(--muted)">تلاوة واحدة تُرسل إلى المؤلّفة أو مراجِعة اعتمدتها، ويصلك الردّ بملاحظة صوتية.</p></div>
+  <div class="end"><a class="btn ghost" id="ch-next" href="#home">الباب التالي</a></div>
+</section>
+
+<section class="screen" id="s-section" aria-label="الدرس" hidden>
+  <div class="top">
+    <a class="icon-btn" id="sec-back" href="#home" aria-label="رجوع إلى الباب"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <div class="top-t"><b id="sec-title"></b><span id="sec-sub"></span></div>
+  </div>
+  <div class="seg" role="tablist" aria-label="أجزاء الدرس">
+    <button type="button" role="tab" data-tab="learn" aria-pressed="true">تعلّم</button>
+    <button type="button" role="tab" data-tab="ex" aria-pressed="false">أمثلة</button>
+    <button type="button" role="tab" data-tab="ayah" aria-pressed="false">في آياتها</button>
+  </div>
+  <div id="tab-learn" class="stage"><div class="card book" id="sec-rule"></div><button class="btn pri" type="button" data-tab="ex">التالي: الأمثلة</button></div>
+  <div id="tab-ex" class="stage" hidden></div>
+  <div id="tab-ayah" class="stage" hidden></div>
+  <a class="btn out" id="sec-showcase" href="#learn" hidden style="flex:none">جرّب هذا الجزء تفاعليًا</a>
+  <div class="end"><a class="btn ghost" id="sec-next" href="#home">الجزء التالي</a></div>
+</section>
+
+<section class="screen" id="s-learn" aria-label="تعلّم" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="home" aria-label="رجوع إلى مسار الدورة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>الحروف المُشدّدة</b><span>الدرس الثالث</span></div>
+  </div>
+  <ol class="steps" aria-label="خطوات هذا الجزء"><li class="now">تعلّم</li><li>أمثلة</li><li>جرّب</li><li>تطبيق</li></ol>
+  <div class="card book">
+    <span class="lab">من الكتاب</span>
+    __L3C_DEF__
+  </div>
+  <div class="card split" aria-label="الحرف المشدّد حرفان">
+    <span class="q big r">__Q_SHADDA__</span><span class="eq">=</span>
+    <span class="pt"><span class="q r">__Q_A__</span><small>السّاكن الأول</small></span>
+    <span class="eq">+</span>
+    <span class="pt"><span class="q r">__Q_B__</span><small>الثاني المتحرّك</small></span>
+  </div>
+  <div class="card">
+    <span class="lab">جميع الحروف المشدّدة، عدا (نّ، مّ)</span>
+    <div class="rule">
+      <span class="h">وصلًا بما يليها تلفظ:</span>
+      <span>الساكن الأول بزمن</span><span></span><span class="tag">+1</span>
+      <span>الثاني المتحرك بزمن</span><span></span><span class="tag">1</span>
+      <span class="h">وقفًا نهاية الكلمة، يلفظ:</span>
+      <span>الساكن الأول بزمن</span><span></span><span class="tag">+1</span>
+      <span>الثاني ساكنًا بزمن</span><span></span><span class="tag">+1</span>
+    </div>
+  </div>
+  <p class="note">+1 = حركة + بعض حركة · 1 = حركة</p>
+  <div class="end"><button class="btn pri" data-go="examples">التالي: أمثلة من الكتاب</button></div>
+</section>
+
+<section class="screen" id="s-examples" aria-label="أمثلة" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="learn" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>أمثلة من الكتاب</b><span>الحروف المُشدّدة</span></div>
+  </div>
+  <ol class="steps" aria-hidden="true"><li class="done">تعلّم</li><li class="now">أمثلة</li><li>جرّب</li><li>تطبيق</li></ol>
+__EXAMPLES__
+  <div class="end"><button class="btn pri" data-go="try">التالي: جرّب بنفسك</button></div>
+</section>
+
+<section class="screen" id="s-try" aria-label="جرّب" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="examples" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>جرّب بنفسك</b><span>الكلمة ١ من ٦</span></div>
+  </div>
+  <ol class="steps" aria-hidden="true"><li class="done">تعلّم</li><li class="done">أمثلة</li><li class="now">جرّب</li><li>تطبيق</li></ol>
+  <div class="seg" role="group" aria-label="طريقة القراءة">
+    <button id="m-wasl" aria-pressed="true">وصلًا</button>
+    <button id="m-waqf" aria-pressed="false">وقفًا</button>
+  </div>
+  <div class="card" style="padding-top:4px">
+    <p class="word q">__TRY_WORD__</p>
+    <div class="split">
+      <span class="pt"><span class="q r">__Q_A__</span><small>السّاكن الأول <span class="tag">+1</span></small></span>
+      <span class="pt"><span class="q r" id="tb-q">__Q_B__</span><small><span id="tb-l">الثاني المتحرّك</span> <span class="tag" id="tb-t">1</span></small></span>
+    </div>
+  </div>
+  <button class="btn out" type="button" id="try-play" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg><span id="try-play-l">استمع إلى المؤلّفة وصلًا</span></button>
+  <p class="said-l" id="try-said-l" hidden>تقرأ المؤلّفة:</p>
+  <p class="said q" id="try-said" hidden></p>
+  <div class="end">
+    <button class="btn pri" data-go="record"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>دورك: اقرأها</button>
+  </div>
+</section>
+
+<section class="screen dark-screen" id="s-record" aria-label="اقرأ" hidden>
+  <div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><button class="pill" data-go="try">إلغاء</button><span style="font-size:13px;color:#B8BCD6">الكلمة ١ من ٦</span></div>
+  <p style="margin:28px 0 0;font-size:17px;color:#D6D9E8" id="rec-hint">اقرأها وصلًا</p>
+  <p class="word q" style="color:#fff;font-size:clamp(56px,18vw,72px)">__TRY_WORD_DARK__</p>
+  <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px">
+    <span id="rec-state" style="font-size:15px;color:#D6D9E8">اضغط وابدأ القراءة</span>
+    <div class="mic" id="mic-ring"><button id="mic" aria-label="ابدأ التسجيل"><svg id="mic-i" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <span style="font-size:13px;color:#B8BCD6">تجربة: لا يُسجَّل صوت في هذه النسخة</span>
+  </div>
+</section>
+
+<section class="screen" id="s-result" aria-label="النتيجة" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="try" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>جرّب بنفسك</b><span id="res-sub">الكلمة ١ من ٦ · وصلًا</span></div>
+  </div>
+  <p class="word q" style="font-size:52px">__TRY_WORD__</p>
+  <h2 style="text-align:center;font-size:20px">قريبة. بقي شيء واحد</h2>
+  <div class="fix">
+    <div class="row"><span class="q" style="font-size:30px;line-height:1.4">__Q_A__</span><b>السّاكن الأول أقصر من زمنه</b></div>
+    <span>زمنه في الكتاب: حركة + بعض حركة <span class="tag">+1</span></span>
+    <div class="row"><button class="btn off" style="min-height:44px;font-size:14px" type="button" aria-disabled="true">استمع لقراءتك</button><button class="btn out sm" type="button" id="res-model">استمع للمؤلّفة</button></div>
+  </div>
+  <div class="card okc"><span class="num">✓</span><span class="q r" style="font-size:26px" id="ok-q">__Q_B__</span><span style="font-size:14px;flex:1">الثاني بزمنه الصحيح. أحسنت</span></div>
+  <p class="note">نتيجة تجريبية لعرض الشكل فقط</p>
+  <div class="end"><button class="btn pri" data-go="record">أعد المحاولة</button><button class="btn ghost" data-go="apply">التالي: تطبيق من سورة المزّمّل</button></div>
+</section>
+
+<section class="screen" id="s-apply" aria-label="تطبيق" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="try" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>تطبيق: سورة المزّمّل</b><span>الآيات ١ إلى ٤</span></div>
+  </div>
+  <ol class="steps" aria-hidden="true"><li class="done">تعلّم</li><li class="done">أمثلة</li><li class="done">جرّب</li><li class="now">تطبيق</li></ol>
+  <div class="stage" id="st1">
+    <h3><span class="num">١</span>اعرف قبل أن تقرأ</h3>
+    <p class="msg">في هذه الآيات __COUNT__ (عدا نّ ومّ). المس كل كلمة فيها حرف مشدّد.</p>
+    <div class="meter2" aria-hidden="true"><i id="found-bar"></i></div>
+    <span class="lab" id="found-l" aria-live="polite">وجدت ٠ من ٥</span>
+  </div>
+  <div class="card"><p class="ayat q">__AYAT__</p></div>
+  <div class="card" id="panel" aria-live="polite">
+    <p class="msg" id="panel-msg">المس كلمة في الآيات.</p>
+    <div id="panel-q" hidden>
+      <p class="msg" style="margin-bottom:8px">وصلًا، كم زمن السّاكن الأول من <span class="q r" id="panel-letter" style="font-size:24px"></span>؟</p>
+      <div class="opts" role="group" aria-label="اختر الزمن"><button type="button" data-v="+1">+1</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button></div>
+    </div>
+    <div class="split" id="panel-split" hidden></div>
+  </div>
+
+  <div class="stage" id="st2" hidden>
+    <h3><span class="num">٢</span>استمع، ثم اقرأ وقارن</h3>
+    <button class="btn off" type="button" aria-disabled="true">صوت المؤلّفة للآيات يُضاف هنا</button>
+    <button class="btn pri" id="apply-rec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="apply-rec-l">سجّل قراءتك</span></button>
+    <div id="compare" class="stage" hidden>
+      <div class="card">
+        <span class="lab">قارن قراءتك بقراءة المؤلّفة، وانتبه إلى:</span>
+        <ul class="listen-for" id="listen-for"></ul>
+        <div class="row" style="margin-top:10px"><button class="btn off" style="min-height:44px;font-size:14px" type="button" aria-disabled="true">استمع لقراءتك</button><button class="btn off" style="min-height:44px;font-size:14px" type="button" aria-disabled="true">استمع للنموذج</button></div>
+      </div>
+      <div class="fix">
+        <b>__FIX_TITLE__</b>
+        <span>زمنه في الكتاب: حركة + بعض حركة <span class="tag">+1</span></span>
+        <span style="font-size:13px">ملاحظة واحدة يثق بها النظام. نتيجة تجريبية لعرض الشكل فقط</span>
+      </div>
+      <button class="btn pri" data-go="check">التالي: نقطة المراجعة</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-check" aria-label="نقطة المراجعة" hidden>
+  <div class="top">
+    <button class="icon-btn" data-go="apply" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="top-t"><b>نقطة المراجعة</b><span>نهاية الدرس الثالث</span></div>
+  </div>
+  <p class="msg">في نهاية كل درس ترسل تلاوة واحدة. تسمعها المؤلّفة أو مراجِعة اعتمدتها، وتردّ عليك بملاحظة صوتية.</p>
+  <div class="card"><p class="ayat q">__AYAT_PLAIN__</p></div>
+  <div class="card" id="check-state" aria-live="polite"><p class="msg" id="check-msg">اقرأ الآيات كاملة مرة واحدة، ثم أرسلها.</p></div>
+  <div class="end">
+    <button class="btn pri" id="check-rec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="check-rec-l">سجّل التلاوة</span></button>
+    <button class="btn out" id="check-send" hidden style="flex:none;width:100%">أرسل للمراجعة</button>
+    <button class="btn ghost" data-go="home">العودة إلى مسار الدورة</button>
+  </div>
+</section>
+
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const APPLY = __APPLY_JSON__;
+const REC = __REC_JSON__;
+const player = new Audio();
+let playingBtn = null;
+function stopAudio() {
+  try { player.pause(); } catch (e) {}
+  if (playingBtn) { playingBtn.classList.remove('playing'); playingBtn = null; }
+}
+function playCode(code, btn, saidEl, saidLabel) {
+  const r = REC[code] || (AUDIO.has(code) ? { src: 'audio/' + code + '.mp3' } : null);
+  if (!r) return;
+  if (playingBtn === btn) { stopAudio(); return; }
+  stopAudio();
+  playingBtn = btn; btn.classList.add('playing');
+  if (saidEl && r.html) { saidEl.innerHTML = r.html; saidEl.hidden = false; }
+  if (saidLabel) saidLabel.hidden = false;
+  player.src = r.src;
+  const p = player.play();
+  if (p && p.catch) p.catch(() => { stopAudio(); if (saidEl) saidEl.textContent = 'تعذّر تشغيل التسجيل'; });
+}
+player.addEventListener('ended', () => stopAudio());
+
+const COURSE = __COURSE_JSON__;
+const AUDIO = new Set(__AUDIO_JSON__);
+const CH = {}, SEC = {};
+COURSE.chapters.forEach((c, i) => { CH[c.id] = c; c.n = i; c.sections.forEach((s, j) => { SEC[s.id] = s; s.ch = c; s.n = j; }); });
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const MODE_L = { wasl: 'وصلًا', waqf: 'وقفًا', ibtida: 'ابتداءً' };
+const READER_L = { author: 'بصوت المؤلّفة', minshawi: 'بقراءة المنشاوي' };
+const QMARK = /[ً-ْٰۖ-ۭ]/;
+function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function bookText(box, paras) {
+  box.textContent = '';
+  box.appendChild(mk('span', 'lab', 'من الكتاب'));
+  paras.forEach((t) => {
+    const p = mk('p');
+    t.split(/(\{[^}]*\})/).forEach((part) => { if (!part) return; p.appendChild(mk('span', part.startsWith('{') ? 'q' : '', part)); });
+    box.appendChild(p);
+  });
+}
+function recButtons(recs) {
+  const box = mk('div', 'recs');
+  recs.forEach((r) => {
+    const label = MODE_L[r.mode] + ' · ' + READER_L[r.reader];
+    if (AUDIO.has(r.code)) {
+      const b = mk('button', 'btn out', label); b.type = 'button';
+      b.addEventListener('click', () => playCode(r.code, b));
+      box.appendChild(b);
+    } else {
+      box.appendChild(mk('span', 'soon', label + ': التسجيل قريبًا'));
+    }
+  });
+  return box;
+}
+function renderHome() {
+  const ol = $('ch-list'); ol.textContent = '';
+  COURSE.chapters.forEach((c, i) => {
+    const li = mk('li'); const a = mk('a'); a.href = '#ch-' + c.id;
+    a.appendChild(mk('span', 'num', AR(i + 1)));
+    const tt = mk('span', 'nav-t'); tt.appendChild(mk('b', '', c.title));
+    const nrec = c.sections.reduce((k, s) => k + s.recs.length, 0);
+    tt.appendChild(mk('small', '', AR(c.sections.length) + ' أجزاء · ' + AR(nrec) + ' تسجيلًا'));
+    a.appendChild(tt); li.appendChild(a); ol.appendChild(li);
+  });
+}
+function renderIntro() { bookText($('intro-body'), COURSE.intro); }
+function renderChapter(id) {
+  const c = CH[id];
+  $('ch-title').textContent = AR(c.n + 1) + '. ' + c.title;
+  $('ch-sub').textContent = AR(c.sections.length) + ' أجزاء';
+  const ol = $('sec-list'); ol.textContent = '';
+  c.sections.forEach((s, j) => {
+    const li = mk('li'); const a = mk('a'); a.href = '#sec-' + s.id;
+    a.appendChild(mk('span', 'num', AR(j + 1)));
+    const tt = mk('span', 'nav-t'); tt.appendChild(mk('b', '', s.title));
+    const has = s.recs.filter((r) => AUDIO.has(r.code)).length;
+    tt.appendChild(mk('small', '', AR(s.recs.length) + ' تسجيلات' + (has ? ' · ' + AR(has) + ' جاهزة للاستماع' : '')));
+    a.appendChild(tt); li.appendChild(a); ol.appendChild(li);
+  });
+  const next = COURSE.chapters[c.n + 1];
+  $('ch-next').href = next ? '#ch-' + next.id : '#home';
+  $('ch-next').textContent = next ? 'الباب التالي: ' + next.title : 'العودة إلى الدروس';
+}
+function setTab(name) {
+  document.querySelectorAll('#s-section .seg [data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
+  ['learn', 'ex', 'ayah'].forEach((k) => { $('tab-' + k).hidden = k !== name; });
+  stopAudio();
+}
+function renderSection(id) {
+  const s = SEC[id], c = s.ch;
+  $('sec-title').textContent = s.title;
+  $('sec-sub').textContent = AR(c.n + 1) + '. ' + c.title;
+  $('sec-back').href = '#ch-' + c.id;
+  bookText($('sec-rule'), s.rule);
+  const ex = $('tab-ex'); ex.textContent = '';
+  s.tables.forEach((tb, ti) => {
+    const head = tb[0] || [];
+    tb.slice(1).forEach((row, k) => {
+      const ri = k + 1;
+      if (!row.some((x) => x)) return;
+      const card = mk('div', 'card rowc'); const dl = mk('dl');
+      row.forEach((cell, ci) => {
+        if (!cell) return;
+        const d = mk('div'); const lab = head[ci] || '';
+        if (lab) d.appendChild(mk('dt', '', lab));
+        d.appendChild(mk('dd', QMARK.test(cell) ? 'q' : '', cell));
+        dl.appendChild(d);
+      });
+      card.appendChild(dl);
+      const recs = s.recs.filter((r) => r.row && r.row[0] === ti && r.row[1] === ri);
+      if (recs.length) card.appendChild(recButtons(recs));
+      ex.appendChild(card);
+    });
+  });
+  const loose = s.recs.filter((r) => !r.row);
+  if (loose.length) {
+    const card = mk('div', 'card rowc');
+    card.appendChild(mk('span', 'lab', s.tables.length ? 'أمثلة أخرى من التسجيلات' : 'أمثلة من التسجيلات'));
+    loose.forEach((r) => {
+      const d = mk('div', 'rowc');
+      d.appendChild(mk('p', 'q ctx', r.hit || r.pre));
+      d.appendChild(recButtons([r]));
+      card.appendChild(d);
+    });
+    ex.appendChild(card);
+  }
+  if (!ex.children.length) ex.appendChild(mk('p', 'note', 'لا أمثلة لهذا الجزء بعد'));
+  const ay = $('tab-ayah'); ay.textContent = '';
+  ay.appendChild(mk('p', 'msg', 'اقرأ كل مثال في آيته، كما قرأته المؤلّفة.'));
+  s.recs.forEach((r) => {
+    const card = mk('div', 'card rowc');
+    card.appendChild(mk('span', 'meta', MODE_L[r.mode] + ' · ' + READER_L[r.reader]));
+    const p = mk('p', 'q ctx'); p.appendChild(document.createTextNode(r.pre));
+    if (r.hit) p.appendChild(mk('span', 'hit', r.hit));
+    p.appendChild(document.createTextNode(r.post)); card.appendChild(p);
+    const row = recButtons([r]);
+    const rec = mk('button', 'btn out', 'دورك: اقرأ'); rec.type = 'button';
+    rec.addEventListener('click', () => { const on = rec.dataset.on === '1'; rec.dataset.on = on ? '' : '1'; rec.textContent = on ? 'سُجّلت (تجربة: لا يُسجَّل صوت)' : 'يسجّل… اضغط عند الانتهاء'; rec.classList.toggle('playing', !on); });
+    row.appendChild(rec); card.appendChild(row); ay.appendChild(card);
+  });
+  $('sec-showcase').hidden = id !== 'L3-C';
+  const all = Object.keys(SEC); const nx = SEC[all[all.indexOf(id) + 1]];
+  $('sec-next').href = nx ? '#sec-' + nx.id : '#home';
+  $('sec-next').textContent = nx ? 'الجزء التالي: ' + nx.title : 'العودة إلى الدروس';
+  setTab('learn');
+}
+
+const S = { mode: 'wasl', rec: false, applyRec: false };
+let recTimer = null, applyTimer = null;
+const screens = ['home', 'learn', 'examples', 'try', 'record', 'result', 'apply', 'check'];
+const allScreens = screens.concat(['intro', 'chapter', 'section']);
+const sukunB = '__Q_B_WAQF__';
+const wasl = { b: '__Q_B__' };
+
+function show(name) {
+  stopRec(false); stopAudio();
+  let screen = name;
+  if (name === 'intro') { renderIntro(); }
+  else if (name.startsWith('ch-') && CH[name.slice(3)]) { renderChapter(name.slice(3)); screen = 'chapter'; }
+  else if (name.startsWith('sec-') && SEC[name.slice(4)]) { renderSection(name.slice(4)); screen = 'section'; }
+  else if (!screens.includes(name)) { name = 'home'; screen = 'home'; }
+  allScreens.forEach((n) => { $('s-' + n).hidden = n !== screen; });
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  if (name === 'record') resetRec();
+  window.scrollTo(0, 0);
+}
+
+function applyMode() {
+  const w = S.mode === 'wasl';
+  $('m-wasl').setAttribute('aria-pressed', String(w));
+  $('m-waqf').setAttribute('aria-pressed', String(!w));
+  $('tb-q').textContent = w ? wasl.b : sukunB;
+  $('tb-l').textContent = w ? 'الثاني المتحرّك' : 'الثاني ساكنًا · اهتزاز';
+  $('tb-t').textContent = w ? '1' : '+1';
+  $('ok-q').textContent = w ? wasl.b : sukunB;
+  $('rec-hint').textContent = w ? 'اقرأها وصلًا' : 'اقرأها وقفًا';
+  $('res-sub').textContent = 'الكلمة ١ من ٦ · ' + (w ? 'وصلًا' : 'وقفًا');
+  $('try-play-l').textContent = w ? 'استمع إلى المؤلّفة وصلًا' : 'استمع إلى المؤلّفة وقفًا';
+  $('try-said').hidden = true; $('try-said-l').hidden = true; stopAudio();
+}
+const tryCode = () => S.mode === 'wasl' ? 'L3-C-01-W' : 'L3-C-01-Q';
+
+function resetRec() {
+  $('rec-state').textContent = 'اضغط وابدأ القراءة';
+  $('mic').setAttribute('aria-label', 'ابدأ التسجيل');
+  $('mic-i').innerHTML = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+  $('mic-ring').classList.remove('rec');
+}
+
+function stopRec(goResult) {
+  if (recTimer) { clearInterval(recTimer); recTimer = null; }
+  if (S.rec) { S.rec = false; $('mic-ring').classList.remove('rec'); if (goResult) show('result'); }
+}
+
+function startRec() {
+  if (S.rec) { stopRec(true); return; }
+  S.rec = true;
+  $('mic-ring').classList.add('rec');
+  $('mic').setAttribute('aria-label', 'أوقف التسجيل');
+  $('mic-i').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+  let sec = 0;
+  $('rec-state').textContent = 'يسجّل · ٠:٠٠';
+  recTimer = setInterval(() => {
+    sec++;
+    $('rec-state').textContent = 'يسجّل · ٠:٠' + '٠١٢٣٤٥٦٧٨٩'[Math.min(9, sec)];
+    if (sec >= 4) stopRec(true);
+  }, 1000);
+}
+
+const A = { found: new Set(), current: null, wrong: 0 };
+const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+function showSplit(d) {
+  const body = $('panel-split');
+  body.textContent = '';
+  const part = (txt, label, t) => {
+    const p = document.createElement('span'); p.className = 'pt';
+    const q = document.createElement('span'); q.className = 'q r'; q.textContent = txt;
+    const sm = document.createElement('small'); sm.textContent = label + ' ';
+    const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = t;
+    sm.appendChild(tg); p.appendChild(q); p.appendChild(sm); return p;
+  };
+  body.appendChild(part(d.a, 'السّاكن الأول', '+1'));
+  body.appendChild(part(d.b, 'الثاني المتحرّك', '1'));
+  body.hidden = false;
+}
+
+function tapWord(btn) {
+  document.querySelectorAll('.aw').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const t = btn.dataset.t;
+  $('panel-q').hidden = true; $('panel-split').hidden = true;
+  if (t === '') {
+    $('panel-msg').textContent = btn.dataset.nm ? 'في هذه الكلمة نّ أو مّ، ولها الجزء التالي من الدرس.' : 'لا حرف مشدّد في هذه الكلمة.';
+    btn.classList.add('miss');
+    return;
+  }
+  const i = Number(t), d = APPLY[i];
+  btn.classList.add('found');
+  if (A.found.has(i)) {
+    $('panel-msg').textContent = 'وصلًا بما يليها:';
+    showSplit(d);
+    return;
+  }
+  A.current = i;
+  $('panel-msg').textContent = 'أحسنت، وجدت حرفًا مشدّدًا.';
+  $('panel-letter').textContent = d.c;
+  document.querySelectorAll('.opts button').forEach((o) => { o.className = ''; o.disabled = false; });
+  $('panel-q').hidden = false;
+}
+
+function answer(o) {
+  if (A.current === null) return;
+  const i = A.current, d = APPLY[i], ok = o.dataset.v === '+1';
+  document.querySelectorAll('.opts button').forEach((b) => { b.disabled = true; if (b.dataset.v === '+1') b.className = 'right'; });
+  if (!ok) { o.className = 'wrong'; A.wrong++; }
+  $('panel-msg').textContent = ok ? 'صحيح: السّاكن الأول بزمن حركة + بعض حركة.' : 'ليس كذلك. من الكتاب: الساكن الأول بزمن حركة + بعض حركة.';
+  showSplit(d);
+  A.found.add(i); A.current = null;
+  const n = A.found.size;
+  $('found-bar').style.width = (n / APPLY.length * 100) + '%';
+  $('found-l').textContent = 'وجدت ' + ar(n) + ' من ' + ar(APPLY.length);
+  if (n === APPLY.length) {
+    $('st1').classList.add('done');
+    $('st2').hidden = false;
+    $('found-l').textContent = 'وجدتها كلها. انتقل إلى الخطوة الثانية في الأسفل.';
+  }
+}
+
+function applyRecord() {
+  if (S.applyRec) {
+    clearInterval(applyTimer); applyTimer = null; S.applyRec = false;
+    $('apply-rec-l').textContent = 'سجّل مرة أخرى';
+    const ul = $('listen-for'); ul.textContent = '';
+    APPLY.forEach((d) => {
+      const li = document.createElement('li');
+      const q = document.createElement('span'); q.className = 'q'; q.textContent = d.word;
+      li.appendChild(document.createTextNode('السّاكن الأول من '));
+      const c = document.createElement('span'); c.className = 'q r'; c.textContent = d.c;
+      li.appendChild(c); li.appendChild(document.createTextNode(' في ')); li.appendChild(q);
+      ul.appendChild(li);
+    });
+    $('compare').hidden = false;
+    $('compare').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  S.applyRec = true; $('compare').hidden = true;
+  let sec = 0;
+  $('apply-rec-l').textContent = 'يسجّل · اضغط عند الانتهاء';
+  applyTimer = setInterval(() => { sec++; if (sec >= 15) applyRecord(); }, 1000);
+}
+
+const C = { rec: false, timer: null };
+function checkRecord() {
+  if (C.rec) {
+    clearInterval(C.timer); C.rec = false;
+    $('check-rec-l').textContent = 'سجّل من جديد';
+    $('check-msg').textContent = 'سُجّلت التلاوة. استمع إليها إن شئت، ثم أرسلها.';
+    $('check-send').hidden = false;
+    return;
+  }
+  C.rec = true; $('check-send').hidden = true;
+  $('check-rec-l').textContent = 'يسجّل · اضغط عند الانتهاء';
+  let sec = 0;
+  C.timer = setInterval(() => { sec++; if (sec >= 20) checkRecord(); }, 1000);
+}
+
+document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', () => show(el.dataset.go)));
+$('m-wasl').addEventListener('click', () => { S.mode = 'wasl'; applyMode(); });
+$('m-waqf').addEventListener('click', () => { S.mode = 'waqf'; applyMode(); });
+$('mic').addEventListener('click', startRec);
+document.querySelectorAll('.aw').forEach((b) => b.addEventListener('click', () => tapWord(b)));
+document.querySelectorAll('.opts button').forEach((o) => o.addEventListener('click', () => answer(o)));
+$('apply-rec').addEventListener('click', applyRecord);
+document.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => {
+  const card = b.closest('.ex');
+  playCode(b.dataset.play, b, card ? card.querySelector('.said') : null);
+}));
+$('try-play').addEventListener('click', () => playCode(tryCode(), $('try-play'), $('try-said'), $('try-said-l')));
+$('res-model').addEventListener('click', () => playCode(tryCode(), $('res-model')));
+$('check-rec').addEventListener('click', checkRecord);
+$('check-send').addEventListener('click', () => {
+  $('check-send').hidden = true;
+  $('check-rec').hidden = true;
+  $('check-msg').textContent = 'أُرسلت للمراجعة. يصلك ردّ المراجِعة هنا بملاحظة صوتية. (تجربة: لا يُرسَل شيء في هذه النسخة)';
+});
+document.querySelectorAll('#s-section [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+renderHome();
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+applyMode();
+show(location.hash.slice(1) || 'home');
+}
+</script>
+</body>
+</html>
