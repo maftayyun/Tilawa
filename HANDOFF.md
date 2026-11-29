@@ -8,7 +8,7 @@ https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
 - **Pilot:** two chapters in the full learner flow, الحروف السّاكنة and الوقف والسّكت, with 46 of her recordings.
 - **What Dr. Ayman confirmed on his phone, on the public site:** her audio plays, the microphone records, and he can listen back.
-- **Site:** commit `51985c8` on branch `gh-pages`, also pushed as branch `claude/baseline-pilot-site`.
+- **Site:** branch `gh-pages` at `41da666`, whose content is exactly the baseline `51985c8` (put back on 2026-11-29 with Dr. Ayman's yes); also pushed as branch `claude/baseline-pilot-site`.
 - **Code:** commit `12fda67`, which is this branch.
 - **Agreed next step:** bring the same flow to the seven other chapters, in the book's order: الحروف المتحرّكة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الابتداء. The course covers every lesson of the book, not only the slides.
 
