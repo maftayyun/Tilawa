@@ -1,81 +1,142 @@
 # Handoff — start here in a new session
 
-This branch (`claude/baseline-pilot`) is the last state Dr. Ayman confirmed works. Start from here.
-Read this file, then the project doc (Documentation and Decision log tabs):
-https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
+**Code branch:** `claude/amazing-cerf-1z47gd`. It is the confirmed baseline `claude/baseline-pilot` plus one new chapter.
 
-## The working state (the baseline)
+Read this file first. Then read the project doc, its Documentation and Decision log tabs: https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
-- **Pilot:** two chapters in the full learner flow, الحروف السّاكنة and الوقف والسّكت, with 46 of her recordings.
-- **What Dr. Ayman confirmed on his phone, on the public site:** her audio plays, the microphone records, and he can listen back.
-- **Site:** branch `gh-pages` at `41da666`, whose content is exactly the baseline `51985c8` (put back on 2026-11-29 with Dr. Ayman's yes); also pushed as branch `claude/baseline-pilot-site`.
-- **Code:** commit `12fda67`, which is this branch.
-- **Agreed next step:** bring the same flow to the seven other chapters, in the book's order: الحروف المتحرّكة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الابتداء. The course covers every lesson of the book, not only the slides.
+Reply to Dr. Ayman in Arabic, briefly.
+
+## State on 2026-11-29 (evening)
+
+**Site (staging):** https://maftayyun.github.io/Tilawa/, branch `gh-pages` at `db08e7e`.
+- **Three chapters**, in the book's order:
+  - **الحروف المتحرّكة** — new, waiting for Dr. Ayman's look.
+  - **الحروف السّاكنة** — confirmed by Dr. Ayman.
+  - **الوقف والسّكت** — confirmed by Dr. Ayman.
+- **The nine-chapter attempt is off the site**, with Dr. Ayman's yes. Commit `41da666` put the site back to exactly the baseline `51985c8`; the attempt is still in history.
+- Branch `claude/baseline-pilot-site` still points to the baseline site.
+
+**The new chapter (الحروف المتحرّكة):**
+- One section, one book table of 6 rows.
+- **Her 7 recordings:**
+  - Rows 1 and 2, joined and stopped.
+  - The author's November replacements for rows 3 and 4 (al-Baqarah 3): L2-A-08-W, L2-A-07-Q, L2-A-08-Q.
+- **Not included:** L2-A-07-W is al-Minshawi's, so it is left out. Rows 5 and 6 have no recordings and stay in the reference table.
+- **Checkpoint:** آل عمران ١١٠, the ayah of the book's rows 4–6.
+- **How it was built:** `pilot/add_haraka.py` reads the baseline page's data and adds the chapter. The two confirmed chapters are untouched.
+  - The template still reproduces the baseline byte for byte.
+  - The script asserts that every clip's marked words are the words shown and sit in the ayah under it.
+- **How the clips were checked:** each clip was checked with speech recognition (`pilot/asr_check.py`, faster-whisper `medium`). The words she says match the words shown, and each stop clip ends on the marked word.
+- **Not yet heard by a person.**
+
+**Sources** are in the Drive folder «Tilawa»:
+- The book, as a docx.
+- `approved-recording-2026-11-20.zip`: the reader list, list v3 and the al-Minshawi cuts.
+- `Sunniyarecordingfinalist`: 307 WAVs. Drive gives the file name in the tool result, so check sizes too.
+- To rebuild `course.json`, run `prototype/course_map.py book.docx sunniya_reader_menshawi_v3.xlsx content/recordings.csv course.json`.
+- The Uthmani text is from `npm pack quran-json@3.1.2`, file `dist/quran.json`.
+
+**New in this workspace:** Hugging Face model downloads work now. faster-whisper ran here. The doc was updated to say so.
+
+## Waiting on Dr. Ayman
+
+1. **His look at الحروف المتحرّكة on his phone.** No new chapter until then.
+2. **Yes or no on the five fixes below.** They are not applied yet; he was asked.
+3. **Whether to put the overall assessment (below) into the doc as a planning page.** He was asked.
+
+## Counsel review of the new chapter: five fixes, NOT applied yet
+
+Three read-only reviewers looked at the chapter: method fidelity, content correctness and rollout.
+- **Correct:** the words in every clip, the red letters, the stop and joined forms, the quiz answers, and the checkpoint text.
+- **To fix:**
+  1. **The quiz gives its answer away.** «تصل…» always means option 0 and «إذا وقفت…» always means option 1.
+     - Let the learner choose between the table's two forms, e.g. وَكَيۡفَتَكۡفُرُونَ or وَكَيۡفۡ.
+     - Word the options exactly as her column headers: «يُلفظ الحرف مع حركته بزمن= حركة واحدة» and «بالتّسكين للحرف بزمن= حركة + بعض حركة».
+  2. **Some wording is mine, not hers.** Replace «كما رُسمت», «دون توقّف» in listen_for, and the «جرّب» note with her words.
+  3. **The stop example ٱلصَّلَوٰةَ needs her footnote.** Show it on that example: «تُلفظ(التا المربوطة)(ها) بالتّسكين عند الوقف عليها».
+  4. **Counts and the chapter drill.**
+     - The template writes «١ أجزاء»; use «جزء واحد».
+     - The chapter drill has only 3 items, all repeats; draw it from all the examples.
+  5. **The start of L2-A-01-Q (وَكَيۡفَ) may be clipped.** Widen the cut slightly.
+
+Two images of the review were sent to Dr. Ayman: the findings with screenshots, and the deferred items. They are not in git because they hold book and Quran text.
+
+## Deferred (recorded in the Decision log, 2026-11-29)
+
+| Deferred | Comes back when |
+|---|---|
+| al-Minshawi's clips | Someone has listened to them, EveryAyah's terms are checked, and only where she has no recording |
+| Automatic correction of the learner | After the timing study and a test on real recordings; until then the note stays a sample |
+| Clicks or vibration | When the author says they help |
+| The app stack | When the learner flow holds across several chapters |
+| Fitting 9 chapters into 6 sessions | When all chapters are built, or on a decision by Dr. Ayman and the author |
+| The 7 remaining chapters | One a week, after he approves الحروف المتحرّكة. Next is التفخيم أو الترقيق, with one generic builder that checks itself |
+
+**Proposed and not yet approved:** speech recognition as a gate before publishing any chapter.
+
+## Overall assessment given to Dr. Ayman (his answer is pending)
+
+**The direction is right:**
+- The book is the authority.
+- Her words and her voice are used.
+- Staging comes before approval.
+- One chapter at a time.
+
+**The drift that has started:** we keep building chapter pages while deferring what makes it a product, the trustworthy feedback. Without it the course is an audiobook with quizzes.
+
+**Missed so far:**
+1. **No real learner has tried it.**
+2. **No feedback check has been tested.** It can be tried here now that Hugging Face works.
+3. **The author's review capacity at checkpoints.** How many learners can she review a week?
+4. **Recordings are missing for some rows.** Send her one gap list to record in one session.
+5. **The digital rights are not written down.** The site is public on her verbal agreement.
+6. **The Ministry of Awqaf has not been asked.**
+7. **The doc drifted from reality.** It claimed nine chapters on the site. The nightly update must check before it writes.
+
+**Proposed order before the next chapter:**
+1. The five fixes.
+2. A small test with 3–5 adult learners.
+3. A recording gap list for the author, with her open questions and the written agreement.
+4. A small trial of one automatic check here.
 
 ## Rules that do not change without Dr. Ayman's yes
 
-- Do not open, use or mention anything built for «زن الحرف». In the Drive file `readme.xlsx`, read only the book tables, the reviewed recordings and the al-Minshawi cuts.
-- Use the author's terms only, with no classical tajweed names. Quote her rules word for word from the book.
+- **زن الحرف:** do not open, use or mention anything built for it. In the Drive file `readme.xlsx`, read only the book tables, the reviewed recordings and the al-Minshawi cuts.
+- **Her terms only:** no classical tajweed names. Quote her rules word for word from the book.
 - **Learner flow:** تعلّم ← أمثلة ← جرّب ← في الآية, then the chapter review and the checkpoint.
-  - In the ayah, three layers: know before reciting, listen and compare, the chapter checkpoint.
-- The focus letter is red, as the book prints it. No clicks or vibration until the author answers. The audience is adult Arabic speakers.
-- New work goes to staging. The stable link changes only after Dr. Ayman approves. Record every decision in the Decision log.
-- Keep the book text, the built page and the audio out of the code branch. Only `gh-pages` holds them, published with the author's agreement.
-- Reply to Dr. Ayman in Arabic, briefly.
+  - The ayah step has three layers: know before reciting, listen and compare, the chapter checkpoint.
+- **Design:**
+  - The focus letter is red.
+  - No clicks or vibration until the author answers.
+  - The audience is adult Arabic speakers.
+- **How work goes out:**
+  - New work goes to staging. The stable link changes only after he approves.
+  - Record every decision in the Decision log.
+- **Keep content out of the code branch:** the book text, the built page and the audio. Only `gh-pages` holds them, published with the author's agreement.
+
+## What we learned, so we do not repeat it
+
+1. **Match each recording to its book row by whole words, then check.**
+   - The words she says must be the words shown. Use `pilot/asr_check.py` on every clip.
+   - `course.json`'s row matching is not reliable on its own. It put L2-A-02-Q on row 1 when it belongs on row 2.
+2. **Choose each section's rule quote by hand.** `course.json` puts some prose under the wrong section; for example, the ة footnote belongs to lesson 2.
+3. **Under each clip, show the text she marked in the reader list** (⟦ ⟧). For a stop clip, cut that text at the marked word.
+4. **Drive downloads.** Name each file by the file name in the tool result and check its exact byte size.
+   - These pairs share a size: L4-D-01-Q/L5-C-01-Q, L5-A-07-Q/L5-C-03-Q, MD-B-01-Q/MD-I-06-Q, TR-B-07-Q/TR-H-01-Q, L6-E-23-B/WS-B-05-Q.
+5. **Show Dr. Ayman one chapter first,** then roll out.
+6. **Check the doc against the repo before trusting it.**
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Site (staging) | https://maftayyun.github.io/Tilawa/, served from `gh-pages`. Pages is already set up. |
+| Site (staging) | https://maftayyun.github.io/Tilawa/ (`gh-pages`) |
 | Stable prototype (old) | https://claude.ai/artifact/6qcmqQYddTF9ckiTmszKcM |
-| Sources | Drive folder «Tilawa»: the book (docx), the approved zip `approved-2026-11-20` (reader list, al-Minshawi cuts, list v3), a folder of 307 WAVs of her voice named by code. |
-| Pilot build | `pilot/pilot_build.py` (data), `pilot/pilot_page.py` (page), `pilot/template.html`, `pilot/plan_cuts.py`, `pilot/cut.sh` |
-| Course map | `prototype/course_map.py`, which builds `course.json` from the book and list v3 |
+| Pilot build | `pilot/pilot_build.py`, `pilot/pilot_page.py`, `pilot/template.html`, `pilot/cut.sh`, `pilot/plan_cuts.py` |
+| New chapter | `pilot/add_haraka.py` (on top of the baseline page) |
+| Clip check | `pilot/asr_check.py` |
+| Course map | `prototype/course_map.py` |
 | Daily doc update | Scheduled task «Tilawa daily docs update», 22:08 Amman |
+| Earlier, unapproved nine-chapter attempt | Branch `claude/prototype-and-timing-study` (`site/red_tables.py`, quran-align notes). Reuse only after checking. |
 
 Pages inside the Claude app cannot play audio or use the microphone on his phone. Test on the GitHub Pages site.
-
-## What we learned, so we do not repeat it
-
-1. **Match each recording to its book row by whole words, then check.**
-   - Before publishing, check every example: its recording's words must be in its row and in the ayah shown under it.
-   - Comparing letters without marks as substrings fails: «إِذ» matched inside «ٱذۡهَب», and «وَدَّت» inside «رَٰوَدتُّنَّ».
-   - Some takes carry a pause mark, or a slightly different spelling, and then find no row at all.
-2. **Choose each section's rule quote by hand.** `course.json` puts some prose under the wrong section.
-3. **Under each clip, show the text she marked in the reader list** (⟦ ⟧), not the first matching word in the ayah.
-4. **Name Drive downloads by size.** Drive saves them as unnamed blobs, so match each one to its code by exact byte size.
-   - Five pairs share a size: L4-D-01-Q/L5-C-01-Q, L5-A-07-Q/L5-C-03-Q, MD-B-01-Q/MD-I-06-Q, TR-B-07-Q/TR-H-01-Q, L6-E-23-B/WS-B-05-Q.
-   - Match these by the file name shown in the tool result.
-5. **Show Dr. Ayman one chapter first,** then roll out. Do not publish many chapters before he has looked at one.
-
-## Since the baseline (2026-11-29, awaiting Dr. Ayman's look)
-
-- **Chapter الحروف المتحرّكة added** to the site, first in the list (book order): `gh-pages` commit `db08e7e`. Built by `pilot/add_haraka.py` on top of the baseline page, so the two confirmed chapters are unchanged.
-  - 7 of her recordings: book rows 1 and 2 (وصل and وقف), and the author's November replacements for rows 3 and 4 (al-Baqarah 3). L2-A-07-W is al-Minshawi's and is left out.
-  - Rows 5 and 6 have no recordings; they stay in the reference table. Checkpoint: آل عمران ١١٠, the ayah of rows 4–6.
-  - **Each clip was checked with speech recognition** (faster-whisper `medium`): the words she says match the words shown. Hugging Face downloads work in this workspace now.
-- Do not start the next chapter (التفخيم أو الترقيق) until Dr. Ayman has looked at this one.
-
-## After the baseline (not approved — do not build on it as is)
-
-A first attempt at all nine chapters was made on 2026-11-29: code commits `5a77f8d`, `5b64252` and `69708f8` on `claude/prototype-and-timing-study`, and the `gh-pages` commits after `51985c8`.
-
-**Why it is not approved:** it went out with recordings on the wrong rows (point 1 above). The fix that followed was not reviewed.
-
-These parts may be reused, after checking:
-- **`site/red_tables.py`** reads the book's tables with her red letters.
-- **307 cut MP3s of her voice** are on `gh-pages/audio`. The cuts were automatic and nobody has listened to them.
-- **Word timings for al-Minshawi's murattal:** GitHub release asset `quran-align-data-2016-11-24.zip` from cpfair/quran-align (CC BY 4.0). With them his phrases can play from EveryAyah in the learner's browser; this workspace cannot download audio from audio sites. Not heard, and EveryAyah's terms are not checked.
-
-## Open questions
-
-- **For the author:**
-  - Count the haraka aloud?
-  - Is «بعض حركة» a fixed amount?
-  - Clicks or vibration?
-  - Confirm the length rules.
-  - Digital rights agreement.
-- **Still open:** how the 9 chapters fit 6 sessions, and the app stack (Proposed).
-- **VM tasks:** the Minshawi timing study and the audio batch were never confirmed started.
-- **Visual notes:** Dr. Ayman has some he hasn't sent yet.
