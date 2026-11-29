@@ -38,6 +38,16 @@ Reply to Dr. Ayman in Arabic, briefly.
 
 **New in this workspace:** Hugging Face model downloads work now. faster-whisper ran here. The doc was updated to say so.
 
+## Version 2 test page (2026-11-29, late)
+
+Dr. Ayman approved fixing the three chapters, including the two confirmed ones. Built on a test link only; the confirmed site at the root of `gh-pages` is not touched.
+
+- **Build:** `python3 -I pilot/polish_v2.py <gh-pages index.html> pilot/template_v2.html pilot/app_v2.js ../audio/ v2/index.html`. It reads the data inside the current built page, so no Drive inputs are needed.
+- **Where:** `gh-pages/v2/index.html`, i.e. https://maftayyun.github.io/Tilawa/v2/ once pushed. Audio is shared from `../audio/`.
+- **Fixed:** answers no longer always in the same place; the red on the silent alif of فَتَمَنَّوُاْ; stop and pause marks now show red inside the ayah; the ة footnote with ٱلصَّلَوٰةَ; her column headers as the answers in الحروف المتحرّكة; «١ أجزاء» and «الآيتين»; the fake feedback note removed (the learner compares with her clip and the book's words); the fake «أُرسلت» removed (the recording can be saved on the phone); the microphone closes when leaving a screen and records the raw voice; play/stop shown on audio buttons; «قارن بقراءتها» plays hers then the learner's; the chapter drill covers every part and starts with last time's mistakes; the place is remembered («تابع من حيث توقّفت»).
+- **Checked:** every screen walked at 360 and 390 px, light and dark, no errors; the Quranic text and every clip are identical to the confirmed page.
+- **Not done (needs her raw takes or Dr. Ayman):** clipped endings in some الوقف والسّكت clips (WS-B-05-Q, WS-B-04-W, WS-B-02-W …), a possibly repeated word in WS-B-02-W, the end of L2-A-01-Q, «كـَلَّا» with a tatweel, noindex or a password until the rights are written.
+
 ## Waiting on Dr. Ayman
 
 1. **His look at الحروف المتحرّكة on his phone.** No new chapter until then.
