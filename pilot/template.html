@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilawa pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, one step at a time, in the author's order
+   IDEA her lesson as a course: learn, examples one by one, try, then the ayah in three layers, then a checkpoint
+   PICTURE the word itself, large, with the focus letter in red as the book prints it
+   COLOUR indigo for actions, red for the focus letter, amber for her time marks; night: deep indigo
+   TYPE Readex Pro for the interface, Amiri Quran for Quranic text
+   LAYOUT one phone-width column, full screen on a phone, centred on a laptop */
+:root{color-scheme:light dark;--bg:light-dark(#F4F5F9,#12152B);--card:light-dark(#FFFFFF,#1D2140);--ink:light-dark(#1B1F3B,#EEF0FA);--muted:light-dark(#4A5072,#B8BCD6);--line:light-dark(#D6D9E8,#343A66);--pri:light-dark(#2E3A8C,#9AA6FF);--on-pri:light-dark(#FFFFFF,#12152B);--red:light-dark(#C0262D,#FF8C86);--red-t:light-dark(#FDECEC,#3A1F28);--tag:light-dark(#FBE3B8,#4A3A22);--tag-ink:light-dark(#8A4B00,#FFD99A);--warn:light-dark(#FFF3E0,#2E2618);--warn-edge:light-dark(#E9B46A,#8A6526);--warn-ink:light-dark(#5C3300,#FFD99A);--ok:light-dark(#E8ECFB,#262C55)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Readex Pro','Amiri Quran',system-ui,sans-serif}
+.app{max-width:430px;min-height:100%;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column}
+.screen{display:flex;flex-direction:column;gap:12px;flex:1}
+.q{font-family:'Amiri Quran','Amiri',serif;font-weight:400}
+.r{color:var(--red)}
+.hit{color:var(--red);background:var(--red-t);border-radius:6px;padding:0 2px}
+.top{display:flex;align-items:center;gap:10px}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none}
+.top-t{display:flex;flex-direction:column;flex:1}
+.top-t b{font-size:16px;font-weight:600}
+.top-t span{font-size:13px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.steps li{font-size:13px;color:var(--muted);border-top:4px solid var(--line);padding-top:4px;text-align:center}
+.steps li.done{border-color:var(--pri);color:var(--ink)}
+.steps li.now{border-color:var(--pri);color:var(--pri);font-weight:600}
+.card{background:var(--card);border-radius:18px;padding:14px}
+.lab{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.book p{margin:0 0 6px;font-size:16px;line-height:1.85}
+.book .q{font-size:1.25em}
+h1{margin:0;font-size:26px;line-height:1.3}
+h2{margin:0;font-size:20px;line-height:1.35}
+.msg{margin:0;font-size:15px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:8px;padding:0 8px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.key{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.key .glyphs{font-size:34px;line-height:1.5;color:var(--red);letter-spacing:.1em}
+.key .say{font-size:17px;font-weight:600}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.case{background:var(--bg);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center}
+.case small{font-size:13px;color:var(--muted)}
+.case .q{font-size:30px;line-height:1.6}
+.marks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.marks li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:12px;padding:4px 12px;text-align:right}
+.marks .q{font-size:30px;line-height:1.6;color:var(--red);width:32px;text-align:center}
+.big{margin:0;text-align:center;font-size:clamp(44px,14vw,58px);line-height:1.75}
+.ctx{margin:0;font-size:25px;line-height:2.05;text-align:right}
+.form{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
+.form .q{font-size:28px;line-height:1.6}
+.counter{font-size:13px;color:var(--muted)}
+.btn{min-height:52px;border-radius:26px;font:600 15px 'Readex Pro',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 18px;text-decoration:none;border:0}
+.btn.out{border:2px solid var(--pri);background:var(--card);color:var(--pri);flex:1}
+.btn.out.playing{background:var(--pri);color:var(--on-pri)}
+.btn.pri{background:var(--pri);color:var(--on-pri);font-size:16px;width:100%}
+.btn.ghost{background:transparent;color:var(--pri);width:100%;min-height:48px}
+.btn.sm{min-height:44px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.icon-btn:focus-visible,.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.end{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.soon{font-size:13px;color:var(--muted)}
+.said{margin:0;font-size:22px;line-height:1.95;text-align:center;background:var(--bg);border-radius:12px;padding:4px 10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 15px 'Readex Pro',sans-serif;text-align:right;padding:8px 14px;cursor:pointer}
+.opt.right{border-color:var(--pri);background:var(--ok)}
+.opt.wrong{border-color:var(--warn-edge);background:var(--warn);color:var(--warn-ink)}
+.fix{background:var(--warn);border:2px solid var(--warn-edge);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;color:var(--warn-ink)}
+.good{background:var(--ok);border-radius:14px;padding:10px 14px;font-size:15px}
+.mic{width:120px;height:120px;border-radius:60px;background:var(--red-t);display:grid;place-items:center;align-self:center}
+.mic button{width:88px;height:88px;border-radius:44px;border:0;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;cursor:pointer}
+.mic.rec{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list a,.list button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:var(--card);border-radius:14px;color:var(--ink);text-decoration:none;border:0;width:100%;font:inherit;text-align:right;cursor:pointer}
+.num{width:28px;height:28px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+.num.done{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.nav-t{display:flex;flex-direction:column;flex:1}
+.nav-t b{font-size:15px;font-weight:600}
+.nav-t small{font-size:13px;color:var(--muted)}
+details.ref summary{cursor:pointer;color:var(--pri);font-size:14px;min-height:44px;display:flex;align-items:center}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl td,.tbl th{border:1px solid var(--line);padding:4px 8px;text-align:center;vertical-align:middle}
+.tbl .q{font-size:20px}
+.pilot{font-size:13px;background:var(--tag);color:var(--tag-ink);border-radius:10px;padding:6px 10px}
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<script>
+{
+const DATA = __DATA__;
+const TABLES = __TABLES__;
+const U = {}; DATA.units.forEach((u) => { U[u.id] = u; });
+const C = {}; DATA.chapters.forEach((c, i) => { C[c.id] = c; c.n = i; });
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const STEPS = ['تعلّم', 'أمثلة', 'جرّب', 'في الآية'];
+let done = {};
+try { done = JSON.parse(localStorage.getItem('tilawa-pilot-done') || '{}'); } catch (e) { done = {}; }
+const save = () => { try { localStorage.setItem('tilawa-pilot-done', JSON.stringify(done)); } catch (e) {} };
+const S = { unit: null, step: 0, ex: 0, tryState: 'idle', ai: 0, aiAnswered: false, mixI: 0, mixScore: 0, mixAnswered: false, rec: false };
+const app = document.getElementById('app');
+const player = new Audio();
+let playingBtn = null, timer = null;
+
+function stopAudio() { try { player.pause(); } catch (e) {} if (playingBtn) { playingBtn.classList.remove('playing'); playingBtn = null; } }
+player.addEventListener('ended', stopAudio);
+function play(a, btn, saidEl) {
+  if (playingBtn === btn) { stopAudio(); return; }
+  stopAudio(); playingBtn = btn; btn.classList.add('playing');
+  if (saidEl && a.said) { saidEl.innerHTML = a.said; saidEl.hidden = false; }
+  player.src = 'audio/' + a.code + '.mp3';
+  const p = player.play(); if (p && p.catch) p.catch(() => stopAudio());
+}
+function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const quran = (t) => esc(t).replace(/\{([^}]*)\}/g, '<span class="q">{$1}</span>');
+const back = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${label}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
+const micSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function audioRow(list, saidId) {
+  return '<div class="row">' + list.map((a, i) => a.ok
+    ? `<button type="button" class="btn out sm" data-a="${i}">${esc(a.label)}${a.reader === 'author' ? '' : ' · المنشاوي'}</button>`
+    : `<span class="soon">${esc(a.label)}: تسجيل المنشاوي يُضاف لاحقًا</span>`).join('') + '</div>' + `<p class="said q" id="${saidId}" hidden></p>`;
+}
+function wireAudio(root, list, saidId) {
+  root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => play(list[+b.dataset.a], b, document.getElementById(saidId))));
+}
+
+function renderHome() {
+  app.innerHTML = `<section class="screen">
+    <div><div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب</div><h1>السنية في التلاوة العملية</h1></div>
+    <p class="pilot">نسخة تجريبية: بابان كاملان في مسار المتعلّم، للمقارنة قبل تعميمه على الكتاب كله.</p>
+    <ul class="list">${DATA.chapters.map((c) => {
+      const n = c.units.filter((u) => done[u]).length;
+      return `<li><a href="#ch-${c.id}"><span class="num ${n === c.units.length ? 'done' : ''}">${AR(c.n + 1)}</span><span class="nav-t"><b>${esc(c.title)}</b><small>${AR(c.units.length)} أجزاء · أنهيت ${AR(n)}</small></span></a></li>`;
+    }).join('')}</ul>
+  </section>`;
+}
+
+function renderChapter(id) {
+  const c = C[id];
+  app.innerHTML = `<section class="screen">
+    <div class="top">${back('#home', 'رجوع إلى الأبواب')}<div class="top-t"><b>${esc(c.title)}</b><span>${AR(c.units.length)} أجزاء، ثم تدريب الباب ونقطة المراجعة</span></div></div>
+    <ul class="list">${c.units.map((uid, i) => `<li><a href="#u-${uid}"><span class="num ${done[uid] ? 'done' : ''}">${done[uid] ? '✓' : AR(i + 1)}</span><span class="nav-t"><b>${esc(U[uid].title)}</b><small>تعلّم · أمثلة · جرّب · في الآية</small></span></a></li>`).join('')}
+      <li><a href="#mix-${c.id}"><span class="num">${AR(c.units.length + 1)}</span><span class="nav-t"><b>تدريب الباب</b><small>${esc(c.mix)}</small></span></a></li>
+      <li><a href="#check-${c.id}"><span class="num">${AR(c.units.length + 2)}</span><span class="nav-t"><b>نقطة المراجعة</b><small>تلاوة واحدة تُرسل إلى المؤلّفة أو مراجِعة اعتمدتها</small></span></a></li>
+    </ul>
+  </section>`;
+}
+
+function unitTop(u) {
+  const c = C[u.chapter];
+  return `<div class="top">${back('#ch-' + c.id, 'رجوع إلى الباب')}<div class="top-t"><b>${esc(u.title)}</b><span>${esc(c.title)}</span></div></div>
+  <ol class="steps" aria-label="خطوات هذا الجزء">${STEPS.map((s, i) => `<li class="${i < S.step ? 'done' : i === S.step ? 'now' : ''}">${s}</li>`).join('')}</ol>`;
+}
+
+function renderUnit() {
+  const u = U[S.unit];
+  stopAudio(); clearInterval(timer);
+  let body = '';
+  if (S.step === 0) {
+    const k = u.learn.key;
+    let key = '';
+    if (k.marks) {
+      key = `<ul class="marks">${k.marks.map((m) => `<li><span class="q">${m.mark}</span><span>${esc(m.ruling)}</span></li>`).join('')}</ul>`;
+    } else {
+      key = `<div class="glyphs q">${esc(k.glyphs)}</div><div class="say">${esc(k.say)} <span class="tag">${k.tag}</span></div>
+        <div class="cases">${k.cases.map((x) => `<div class="case"><small>${esc(x.label)}</small><span class="q">${x.word}</span>${x.form ? `<small>← <span class="q" style="font-size:24px">${esc(x.form)}</span></small>` : ''}</div>`).join('')}</div>`;
+    }
+    body = `<div class="card book"><span class="lab">من الكتاب</span>${u.learn.quote.map((p) => `<p>${quran(p)}</p>`).join('')}</div>
+      <div class="card key">${key}</div>
+      <div class="end"><button class="btn pri" data-next>التالي: أمثلة من الكتاب</button></div>`;
+  } else if (S.step === 1) {
+    const e = u.examples[S.ex], n = u.examples.length;
+    let main = '';
+    if (e.kind === 'mark') {
+      main = `<p class="big q" style="color:var(--red)">${e.mark}</p><p class="ctx q">${e.word}</p><div class="good">${quran(e.ruling)}</div>`;
+    } else if (e.kind === 'sakt') {
+      main = `<p class="ctx q" style="text-align:center">${e.word}</p>
+        <div class="cases"><div class="case"><small>وصلًا: سكتة دون نفس <span class="tag">2</span></small><span class="q">${esc(e.form)}</span></div>
+        <div class="case"><small>وقفًا: تُلغى السكتة</small><span style="font-size:17px;line-height:1.9;text-align:center">${esc(e.form2)}</span></div></div>`;
+    } else {
+      main = `<p class="big q">${e.word}</p>` + (e.form ? `<div class="form"><span class="lab">تُقرأ وقفًا</span><span class="q">${esc(e.form)}</span><span class="tag">+1</span><span class="lab">${esc(e.quality)}</span></div>`
+        : `<div class="form"><span class="lab">الحرف الأحمر: ${esc(e.quality)}</span><span class="tag">+1</span></div>`);
+    }
+    body = `<div class="card"><span class="lab">${esc(e.label)} · <span class="counter">${AR(S.ex + 1)} من ${AR(n)}</span></span>${main}</div>
+      <div class="card">${audioRow(e.audio, 'ex-said')}</div>
+      ${TABLES[u.id] ? `<details class="ref card"><summary>الجدول كما في الكتاب</summary><div class="tbl">${TABLES[u.id]}</div></details>` : ''}
+      <div class="end"><div class="row"><button class="btn out" data-prev ${S.ex === 0 ? 'disabled' : ''}>السابق</button><button class="btn out" data-exnext>${S.ex === n - 1 ? 'إلى جرّب' : 'التالي'}</button></div></div>`;
+  } else if (S.step === 2) {
+    const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
+    const word = e.kind === 'mark' ? e.word : e.kind === 'sakt' ? e.word : e.word;
+    let state = '';
+    if (S.tryState === 'idle') state = `<button class="btn pri" data-rec>${micSvg} دورك: اقرأ</button>`;
+    else if (S.tryState === 'rec') state = `<div class="mic rec"><button data-rec aria-label="أوقف التسجيل"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><p class="note">يسجّل… اضغط عند الانتهاء. (تجربة: لا يُسجَّل صوت)</p>`;
+    else state = `<div class="fix"><b>${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">ملاحظة تجريبية لعرض الشكل فقط</span></div>
+      <div class="row"><button class="btn out" data-rec>أعد المحاولة</button></div>`;
+    body = `<div class="card"><span class="lab">اقرأ كما تقرأ المؤلّفة</span><p class="${e.kind === 'mark' || e.kind === 'sakt' ? 'ctx' : 'big'} q">${word}</p></div>
+      <div class="card">${audioRow(a ? [a] : [], 'try-said')}</div>
+      ${state}
+      <div class="end"><button class="btn ${S.tryState === 'done' ? 'pri' : 'ghost'}" data-next>التالي: في الآية</button></div>`;
+  } else {
+    const items = u.ayah, it = items[S.ai];
+    const opts = it.options.map((o, i) => `<button type="button" class="opt" data-o="${i}">${esc(o)}</button>`).join('');
+    body = `<div class="card"><span class="lab">١. اعرف قبل أن تقرأ · ${AR(S.ai + 1)} من ${AR(items.length)}</span>
+        <p class="${it.word.length > 40 ? 'ctx' : 'big'} q">${it.word}</p><p class="msg" style="margin:8px 0">${esc(it.q)}</p><div class="opts">${opts}</div>
+        <div class="good" id="explain" hidden></div></div>
+      <div class="card" id="layer2" hidden><span class="lab">٢. استمع، ثم اقرأ وقارن</span>
+        <p class="msg" style="margin-bottom:8px">انتبه إلى: ${esc(u.listen_for)}</p>
+        ${audioRow([it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said')}
+        <div class="row" style="margin-top:8px"><button class="btn out" data-myrec>${micSvg} دورك: اقرأ</button></div></div>
+      <div class="end"><button class="btn pri" data-ainext hidden>${S.ai === items.length - 1 ? 'أنهيت هذا الجزء' : 'التالي'}</button>
+        <p class="note">٣. في نهاية الباب: نقطة مراجعة مع المؤلّفة</p></div>`;
+  }
+  app.innerHTML = `<section class="screen">${unitTop(u)}${body}</section>`;
+  wire(u);
+  window.scrollTo(0, 0);
+}
+
+function wire(u) {
+  const q = (s) => app.querySelector(s);
+  app.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { S.step++; S.ex = 0; S.tryState = 'idle'; S.ai = 0; renderUnit(); }));
+  if (S.step === 1) {
+    const e = u.examples[S.ex];
+    wireAudio(app, e.audio, 'ex-said');
+    q('[data-prev]').addEventListener('click', () => { if (S.ex > 0) { S.ex--; renderUnit(); } });
+    q('[data-exnext]').addEventListener('click', () => { if (S.ex < u.examples.length - 1) S.ex++; else { S.step = 2; S.tryState = 'idle'; } renderUnit(); });
+  }
+  if (S.step === 2) {
+    const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
+    wireAudio(app, a ? [a] : [], 'try-said');
+    const r = q('[data-rec]');
+    if (r) r.addEventListener('click', () => {
+      if (S.tryState === 'rec') { clearInterval(timer); S.tryState = 'done'; }
+      else { S.tryState = 'rec'; let t = 0; timer = setInterval(() => { if (++t >= 6) { clearInterval(timer); S.tryState = 'done'; renderUnit(); } }, 1000); }
+      renderUnit();
+    });
+  }
+  if (S.step === 3) {
+    const it = u.ayah[S.ai];
+    wireAudio(app, [it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said');
+    app.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
+      if (S.aiAnswered) return; S.aiAnswered = true;
+      const ok = +b.dataset.o === it.correct;
+      app.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (+o.dataset.o === it.correct) o.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      const ex = q('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain); ex.hidden = false;
+      q('#layer2').hidden = false; q('[data-ainext]').hidden = false;
+    }));
+    const my = q('[data-myrec]');
+    my.addEventListener('click', () => { const on = my.dataset.on === '1'; my.dataset.on = on ? '' : '1'; my.classList.toggle('playing', !on); my.innerHTML = on ? 'سُجّلت (تجربة: لا يُسجَّل صوت)' : 'يسجّل… اضغط عند الانتهاء'; });
+    q('[data-ainext]').addEventListener('click', () => {
+      S.aiAnswered = false;
+      if (S.ai < u.ayah.length - 1) { S.ai++; renderUnit(); }
+      else { done[u.id] = true; save(); location.hash = '#ch-' + u.chapter; }
+    });
+  }
+}
+
+function renderMix(id) {
+  const c = C[id];
+  const pools = c.units.map((uid) => U[uid].review.concat(U[uid].ayah.slice(0, 2)));
+  const items = [];
+  for (let i = 0; items.length < 8 && pools.some((p) => i < p.length); i++) pools.forEach((p) => { if (i < p.length && items.length < 8) items.push(p.at(i)); });
+  const it = items[S.mixI % items.length];
+  stopAudio();
+  if (S.mixI >= items.length) {
+    app.innerHTML = `<section class="screen"><div class="top">${back('#ch-' + id, 'رجوع إلى الباب')}<div class="top-t"><b>تدريب الباب</b><span>${esc(c.title)}</span></div></div>
+      <div class="card" style="text-align:center"><h2>${AR(S.mixScore)} من ${AR(items.length)}</h2><p class="msg">ما أخطأت فيه يعود إليك أولًا في المرة القادمة.</p></div>
+      <div class="end"><a class="btn pri" href="#check-${id}">إلى نقطة المراجعة</a></div></section>`;
+    return;
+  }
+  app.innerHTML = `<section class="screen"><div class="top">${back('#ch-' + id, 'رجوع إلى الباب')}<div class="top-t"><b>تدريب الباب</b><span>${esc(c.mix)} · ${AR(S.mixI + 1)} من ${AR(items.length)}</span></div></div>
+    <div class="card"><p class="${it.word.length > 40 ? 'ctx' : 'big'} q">${it.word}</p><p class="msg" style="margin:8px 0">${esc(it.q)}</p>
+    <div class="opts">${it.options.map((o, i) => `<button type="button" class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><div class="good" id="explain" hidden></div></div>
+    <div class="end"><button class="btn pri" data-mixnext hidden>التالي</button></div></section>`;
+  S.mixAnswered = false;
+  app.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
+    if (S.mixAnswered) return; S.mixAnswered = true;
+    const ok = +b.dataset.o === it.correct; if (ok) S.mixScore++;
+    app.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (+o.dataset.o === it.correct) o.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    const ex = app.querySelector('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain); ex.hidden = false;
+    app.querySelector('[data-mixnext]').hidden = false;
+  }));
+  app.querySelector('[data-mixnext]').addEventListener('click', () => { S.mixI++; renderMix(id); });
+}
+
+function renderCheck(id) {
+  const c = C[id];
+  app.innerHTML = `<section class="screen"><div class="top">${back('#ch-' + id, 'رجوع إلى الباب')}<div class="top-t"><b>نقطة المراجعة</b><span>${esc(c.title)} · ${esc(c.check.ref)}</span></div></div>
+    <p class="msg">في نهاية الباب ترسل تلاوة واحدة. تسمعها المؤلّفة أو مراجِعة اعتمدتها، وتردّ عليك بملاحظة صوتية.</p>
+    <div class="card"><p class="ctx q">${esc(c.check.text)}</p></div>
+    <div class="card" aria-live="polite"><p class="msg" id="chk">اقرأ الآيتين مرة واحدة، ثم أرسلهما.</p></div>
+    <div class="end"><button class="btn pri" id="chk-rec">${micSvg} سجّل التلاوة</button><button class="btn out" id="chk-send" hidden style="flex:none">أرسل للمراجعة</button></div></section>`;
+  const r = app.querySelector('#chk-rec'), s = app.querySelector('#chk-send'), m = app.querySelector('#chk');
+  r.addEventListener('click', () => {
+    if (S.rec) { S.rec = false; r.innerHTML = micSvg + ' سجّل من جديد'; m.textContent = 'سُجّلت التلاوة. أرسلها حين تكون جاهزًا.'; s.hidden = false; }
+    else { S.rec = true; r.textContent = 'يسجّل… اضغط عند الانتهاء'; s.hidden = true; }
+  });
+  s.addEventListener('click', () => { s.hidden = true; r.hidden = true; m.textContent = 'أُرسلت للمراجعة، ويصلك الردّ هنا بملاحظة صوتية. (تجربة: لا يُرسَل شيء)'; });
+}
+
+function route() {
+  const hsh = location.hash.slice(1) || 'home';
+  stopAudio(); clearInterval(timer); S.rec = false;
+  if (hsh.startsWith('ch-') && C[hsh.slice(3)]) renderChapter(hsh.slice(3));
+  else if (hsh.startsWith('u-') && U[hsh.slice(2)]) { if (S.unit !== hsh.slice(2)) { S.unit = hsh.slice(2); S.step = 0; S.ex = 0; S.ai = 0; S.tryState = 'idle'; } renderUnit(); }
+  else if (hsh.startsWith('mix-') && C[hsh.slice(4)]) { S.mixI = 0; S.mixScore = 0; renderMix(hsh.slice(4)); }
+  else if (hsh.startsWith('check-') && C[hsh.slice(6)]) renderCheck(hsh.slice(6));
+  else renderHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

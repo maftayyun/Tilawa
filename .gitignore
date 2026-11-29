@@ -3,3 +3,5 @@ audio/
 *.m4a
 *.mp3
 prototype/index.html
+pilot/index.html
+pilot/data.json
