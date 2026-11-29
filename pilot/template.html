@@ -114,14 +114,38 @@ const app = document.getElementById('app');
 const player = new Audio();
 let playingBtn = null, timer = null;
 
+player.preload = 'auto';
+const blobs = {};
+function preload(codes) {
+  codes.forEach((c) => {
+    if (c in blobs) return;
+    blobs[c] = '';
+    fetch('audio/' + c + '.mp3').then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+      .then((b) => { blobs[c] = URL.createObjectURL(b); }).catch(() => { blobs[c] = ''; });
+  });
+}
 function stopAudio() { try { player.pause(); } catch (e) {} if (playingBtn) { playingBtn.classList.remove('playing'); playingBtn = null; } }
 player.addEventListener('ended', stopAudio);
-function play(a, btn, saidEl) {
+function audioHelp(btn) {
+  const box = btn && btn.closest('.card');
+  if (!box || box.querySelector('.audio-help')) return;
+  const p = document.createElement('p');
+  p.className = 'note audio-help';
+  p.textContent = 'لم يعمل الصوت. إن كان الهاتف على الوضع الصامت فأوقفه وارفع الصوت، ثم جرّب مرة أخرى.';
+  box.appendChild(p);
+}
+function playSrc(src, btn, onFail) {
   if (playingBtn === btn) { stopAudio(); return; }
   stopAudio(); playingBtn = btn; btn.classList.add('playing');
+  player.src = src;
+  const fail = () => { stopAudio(); audioHelp(btn); if (onFail) onFail(); };
+  player.onerror = fail;
+  try { const p = player.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
+}
+function play(a, btn, saidEl) {
   if (saidEl && a.said) { saidEl.innerHTML = a.said; saidEl.hidden = false; }
-  player.src = 'audio/' + a.code + '.mp3';
-  const p = player.play(); if (p && p.catch) p.catch(() => stopAudio());
+  const file = 'audio/' + a.code + '.mp3', b = blobs[a.code];
+  playSrc(b || file, btn, b ? null : undefined);
 }
 function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -134,18 +158,41 @@ function audioRow(list, saidId) {
     : `<span class="soon">${esc(a.label)}: تسجيل المنشاوي يُضاف لاحقًا</span>`).join('') + '</div>' + `<p class="said q" id="${saidId}" hidden></p>`;
 }
 function wireAudio(root, list, saidId) {
+  preload(list.filter((a) => a.ok).map((a) => a.code));
   root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => play(list[+b.dataset.a], b, document.getElementById(saidId))));
+}
+// the learner's own recording, picked from the phone (the page itself cannot use the microphone)
+function myRecording() {
+  return `<div class="row" style="margin-top:8px"><label class="btn out sm" style="flex:1">${micSvg} سجّل بهاتفك وقارن<input type="file" accept="audio/*" capture hidden data-mine></label>
+    <button type="button" class="btn out sm" data-mineplay hidden>استمع لقراءتك</button></div>
+    <p class="note" style="margin-top:4px">يفتح مسجّل الهاتف أو ملفاته إن أتاح ذلك. التسجيل والتصحيح الآلي في التطبيق نفسه.</p>`;
+}
+function wireMine(root) {
+  const inp = root.querySelector('[data-mine]'), pb = root.querySelector('[data-mineplay]');
+  if (!inp) return;
+  let url = '';
+  inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); pb.hidden = false; });
+  pb.addEventListener('click', () => playSrc(url, pb));
 }
 
 function renderHome() {
   app.innerHTML = `<section class="screen">
     <div><div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب</div><h1>السنية في التلاوة العملية</h1></div>
     <p class="pilot">نسخة تجريبية: بابان كاملان في مسار المتعلّم، للمقارنة قبل تعميمه على الكتاب كله.</p>
+    <div class="card"><span class="lab">قبل أن تبدأ: اختبر الصوت</span><div class="row"><button type="button" class="btn out sm" id="snd">استمع: <span class="q">قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ</span></button></div>
+      <p class="note" id="snd-ok" style="margin-top:6px">إن لم تسمع شيئًا فأوقف الوضع الصامت وارفع الصوت.</p></div>
     <ul class="list">${DATA.chapters.map((c) => {
       const n = c.units.filter((u) => done[u]).length;
       return `<li><a href="#ch-${c.id}"><span class="num ${n === c.units.length ? 'done' : ''}">${AR(c.n + 1)}</span><span class="nav-t"><b>${esc(c.title)}</b><small>${AR(c.units.length)} أجزاء · أنهيت ${AR(n)}</small></span></a></li>`;
     }).join('')}</ul>
   </section>`;
+}
+
+function wireHome() {
+  const b = document.getElementById('snd');
+  if (!b) return;
+  preload(['L3-A2-01-Q']);
+  b.addEventListener('click', () => play({ code: 'L3-A2-01-Q' }, b));
 }
 
 function renderChapter(id) {
@@ -207,7 +254,7 @@ function renderUnit() {
     else state = `<div class="fix"><b>${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">ملاحظة تجريبية لعرض الشكل فقط</span></div>
       <div class="row"><button class="btn out" data-rec>أعد المحاولة</button></div>`;
     body = `<div class="card"><span class="lab">اقرأ كما تقرأ المؤلّفة</span><p class="${e.kind === 'mark' || e.kind === 'sakt' ? 'ctx' : 'big'} q">${word}</p></div>
-      <div class="card">${audioRow(a ? [a] : [], 'try-said')}</div>
+      <div class="card">${audioRow(a ? [a] : [], 'try-said')}${myRecording()}</div>
       ${state}
       <div class="end"><button class="btn ${S.tryState === 'done' ? 'pri' : 'ghost'}" data-next>التالي: في الآية</button></div>`;
   } else {
@@ -219,7 +266,7 @@ function renderUnit() {
       <div class="card" id="layer2" hidden><span class="lab">٢. استمع، ثم اقرأ وقارن</span>
         <p class="msg" style="margin-bottom:8px">انتبه إلى: ${esc(u.listen_for)}</p>
         ${audioRow([it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said')}
-        <div class="row" style="margin-top:8px"><button class="btn out" data-myrec>${micSvg} دورك: اقرأ</button></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn out" data-myrec>${micSvg} دورك: اقرأ</button></div>${myRecording()}</div>
       <div class="end"><button class="btn pri" data-ainext hidden>${S.ai === items.length - 1 ? 'أنهيت هذا الجزء' : 'التالي'}</button>
         <p class="note">٣. في نهاية الباب: نقطة مراجعة مع المؤلّفة</p></div>`;
   }
@@ -239,7 +286,7 @@ function wire(u) {
   }
   if (S.step === 2) {
     const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
-    wireAudio(app, a ? [a] : [], 'try-said');
+    wireAudio(app, a ? [a] : [], 'try-said'); wireMine(app);
     const r = q('[data-rec]');
     if (r) r.addEventListener('click', () => {
       if (S.tryState === 'rec') { clearInterval(timer); S.tryState = 'done'; }
@@ -249,7 +296,7 @@ function wire(u) {
   }
   if (S.step === 3) {
     const it = u.ayah[S.ai];
-    wireAudio(app, [it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said');
+    wireAudio(app, [it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said'); wireMine(app);
     app.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
       if (S.aiAnswered) return; S.aiAnswered = true;
       const ok = +b.dataset.o === it.correct;
@@ -319,7 +366,7 @@ function route() {
   else if (hsh.startsWith('u-') && U[hsh.slice(2)]) { if (S.unit !== hsh.slice(2)) { S.unit = hsh.slice(2); S.step = 0; S.ex = 0; S.ai = 0; S.tryState = 'idle'; } renderUnit(); }
   else if (hsh.startsWith('mix-') && C[hsh.slice(4)]) { S.mixI = 0; S.mixScore = 0; renderMix(hsh.slice(4)); }
   else if (hsh.startsWith('check-') && C[hsh.slice(6)]) renderCheck(hsh.slice(6));
-  else renderHome();
+  else { renderHome(); wireHome(); }
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
