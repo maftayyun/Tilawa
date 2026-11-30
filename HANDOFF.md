@@ -31,6 +31,13 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
   - `site-build-inputs-2026-11-30.zip`: course.json, red.json, asr.json, clip-check.txt, README.
   - `HANDOFF.md`: a copy of this file.
 
+## Works without internet
+
+- On first opening the index, the whole course downloads once (pages, images, fonts and every clip the lessons name: 402 files, about 31 MB), with the progress shown under the vibration switch. After that it works offline.
+- `site3/sw.js` (service worker, answers from the cache first) and `site3/offline.js` (the download, four files at a time); build.py writes the file list, a version hash, `manifest.json` and the icons. A new build changes the version, so phones fetch the course again once and the old cache is removed.
+- Still online only: al-Minshawi's whole-ayah trial button (EveryAyah).
+- Tested: download, then offline: index, lessons, her clips, his clips, images and both fonts load, on the live site.
+
 ## How to rebuild
 
 1. Images dir: the 8 webp files from Drive.
