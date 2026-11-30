@@ -96,6 +96,7 @@ function render() {
   app.classList.toggle('arch', !['cover', 'chapter', 'end'].includes(s.t));
   app.classList.toggle('chap', s.t === 'chapter');
   app.classList.toggle('fin', s.t === 'end');
+  app.style.backgroundImage = s.t === 'end' && C.endImg ? `url(${C.endImg})` : ''; // each chapter may end on its own scene
   let h = '';
   if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
       <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">${C.title}</div></div>

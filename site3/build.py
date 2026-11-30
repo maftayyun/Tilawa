@@ -4,7 +4,7 @@ The chapters already confirmed stay available in their earlier form under classi
 Every Quranic word, form, rule and clip comes from the data inside the confirmed page; nothing Quranic is typed here.
 
 usage: build.py <confirmed index.html> <images dir> <out dir>
-  images dir holds bg.webp arch.webp lens.webp page.webp cover.webp end.webp (Dr. Ayman's Higgsfield images)
+  images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp cover.webp end.webp end2.webp (Dr. Ayman's Higgsfield images)
   out dir receives index.html, lesson.html, assets/, classic/index.html
 """
 import json, os, re, shutil, sys
@@ -123,7 +123,7 @@ assert marks[1]['clips'][-1]['mode'] == 'Q'
 
 chapters = {
     'haraka': {'title': 'الحروف المتحرّكة', 'steps': haraka, 'sum': [{'label': 'وصلًا', 'beads': 1}, {'label': 'وقفًا', 'beads': 1.5}]},
-    'sakin': {'title': 'الحروف السّاكنة', 'steps': sakin, 'sum': [{'label': 'تهتزّ', 'beads': 1.5}, {'label': 'تثبت', 'beads': 1.5}]},
+    'sakin': {'title': 'الحروف السّاكنة', 'endImg': 'assets/end2.webp', 'steps': sakin, 'sum': [{'label': 'تهتزّ', 'beads': 1.5}, {'label': 'تثبت', 'beads': 1.5}]},
     'waqf': {'title': 'الوقف والسّكت', 'steps': waqf, 'sum': [{'label': 'السّكت', 'beads': 2}]},
 }
 # her rules put Quranic words in braces; show them in the Quranic font, as the confirmed page did
@@ -141,7 +141,7 @@ print('clips used', len(codes))
 
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
-for n in ('bg', 'arch', 'lens', 'page', 'cover', 'end'):
+for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'cover', 'end', 'end2'):
     shutil.copy(os.path.join(imgs, n + '.webp'), os.path.join(out, 'assets', n + '.webp'))
 
 lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
@@ -162,7 +162,8 @@ assert titles == [chapters[c['id']]['title'] for c in DATA['chapters']]
 ch = [{'id': c['id'], 'title': c['title'], 'href': 'lesson.html#' + c['id'], 'desc': DESC[c['id']][0], 'tags': DESC[c['id']][1]} for c in DATA['chapters']]
 ch += [{'title': t, 'lock': True} for t in rest]
 idx = open(os.path.join(here, 'index_tpl.html'), encoding='utf-8').read().replace('__CH__', json.dumps(ch, ensure_ascii=False))
-for k in ('BG', 'LENS', 'PAGE', 'COVER'):
+idx = idx.replace('__BG__', A('bgplain.webp'))  # the index: the same paper below its saffron corner, so the title sits on teal
+for k in ('LENS', 'PAGE', 'COVER'):
     idx = idx.replace('__%s__' % k, A(k.lower() + '.webp'))
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(idx)
 
