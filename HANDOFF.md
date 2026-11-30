@@ -54,7 +54,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - **The cause:** clips were placed on table rows by course.json's automatic row matching, and the check only confirmed that each clip said its own words, not that they were the words on the card. 31 cards were affected.
 - **Now:** every card starts from its code in the approved list (her marked words and their ayah, or al-Minshawi's from menshawi_cuts.csv). A book table row lends its joined, stop and start forms only when its word equals the code's words and sits in that ayah.
 - **The gate:** site3/book_chapters.py stops the build if any card's word differs from its clip's words or is not in the clip's ayah. An independent check after the build found 0 mismatches in 369 cards with a clip.
-- **Al-Minshawi:** site3/minshawi_cuts.py downloads each approved ayah from EveryAyah and cuts it at the listed words by quran-align's word timings. 132 of his 158 clips passed the speech check and are on the site, marked «بصوت المنشاوي». On Drive: «Tilawa/menshawi-cuts (approved codes)/menshawi-index.csv»; the clips themselves are on gh-pages audio/ (the zip of 7 MB was over the upload limit here).
+- **Al-Minshawi:** site3/minshawi_cuts.py downloads each approved ayah from EveryAyah and cuts it at the listed words by quran-align's word timings. 132 of his 158 clips passed the speech check and are on the site, marked «بصوت المنشاوي». On Drive, «Tilawa/menshawi-cuts (approved codes)/», so nothing is downloaded again: the 158 clips named by code (3 zips), the 152 whole ayat they were cut from (22 zips in a subfolder), quran-align's word timings, the index and a README. Each zip opens on its own; unzip the parts of a set into one folder.
 
 ## How the clips are checked
 
