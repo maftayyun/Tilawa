@@ -53,7 +53,7 @@ Dr. Ayman approved fixing the three chapters, including the two confirmed ones. 
 Dr. Ayman approved the new look and asked for it on the site, with the deferred items working.
 
 - **Build:** `python3 -I site3/build.py <confirmed index.html> <images dir> <out dir>`; the images dir holds his six Higgsfield images as webp (bg, arch, lens, page, cover, end). They are on `gh-pages/assets/`.
-- **On the site:** `index.html` (the path of chapters), `lesson.html` (الحروف المتحرّكة in ten steps, her voice), `classic/` (the confirmed page, unchanged except for the audio path). Chapters 2 and 3 on the path open their classic pages.
+- **On the site:** `index.html` (the path of chapters) and `lesson.html#haraka`, `#sakin`, `#waqf`: all three chapters in the new look, her voice only (28 clips, each checked to exist). `classic/` keeps the confirmed page, unchanged except for the audio path. Build from `classic/index.html` now: `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir>`.
 - **Deferred items now running as trials:**
   - al-Minshawi: the whole ayah (Aal Imran 101) from EveryAyah on the join steps. EveryAyah's terms are still not checked.
   - Automatic check: after «دورك» the page compares how long the learner's reading lasts with hers. It does not judge pronunciation.

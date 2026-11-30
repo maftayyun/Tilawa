@@ -11,7 +11,8 @@ import json, os, re, shutil, sys
 
 src, imgs, out = sys.argv[1:4]
 here = os.path.dirname(os.path.abspath(__file__))
-page = open(src, encoding='utf-8').read()
+page = open(src, encoding='utf-8').read().replace("'../audio/' +", "'audio/' +")  # the confirmed page, at the root or under classic/
+AUD = next(d for d in (os.path.join(os.path.dirname(src), 'audio'), os.path.join(os.path.dirname(src), '..', 'audio')) if os.path.isdir(d))
 DATA = json.loads(re.search(r'const DATA = (\{.*?\});\n', page).group(1).replace('<\\/', '</'))
 h = next(u for u in DATA['units'] if u['id'] == 'haraka')
 EX = {e['audio'][0]['code']: e for e in h['examples']}
@@ -39,22 +40,104 @@ q_ta = next(p for p in h['learn']['quote'] if 'التا المربوطة' in p).
 salat = EX['L2-A-08-Q']['word']
 assert EX['L2-A-08-W']['word'].startswith(salat)
 p1, p2 = pair('L2-A-01-W', 'L2-A-01-Q'), pair('L2-A-02-W', 'L2-A-02-Q')
-steps = [
+haraka = [
     {'t': 'chapter'},
     {'t': 'cover', 'focus': re.search(r'<span class="r">(.*?)</span>', p1['first']).group(1)},
-    {'t': 'learn', 'glyphs': '   '.join('ف' + m for m in ('َ', 'ُ', 'ِ')), 'quote': q_def},
+    {'t': 'learn', 'tag': 'حرف عليه حركة', 'glyphs': '   '.join('ف' + m for m in ('َ', 'ُ', 'ِ')), 'names': ['فتحة', 'ضمة', 'كسرة'], 'quote': q_def},
     dict(p1, t='join'), dict(p1, t='stop'),
     dict(p2, t='join'), dict(p2, t='stop'),
     {'t': 'listen', 'items': [
-        {'word': salat, 'code': 'L2-A-08-Q', 'stop': True, 'said': EX['L2-A-08-Q']['audio'][0]['said'], 'note': q_ta},
-        {'word': salat, 'code': 'L2-A-08-W', 'stop': False, 'said': EX['L2-A-08-W']['audio'][0]['said']},
-        {'word': EX['L2-A-07-Q']['word'], 'code': 'L2-A-07-Q', 'stop': True, 'said': EX['L2-A-07-Q']['audio'][0]['said']},
+        {'word': salat, 'code': 'L2-A-08-Q', 'yes': True, 'why': 'وقفت عليها: سكّنت آخرها', 'said': EX['L2-A-08-Q']['audio'][0]['said'], 'note': q_ta},
+        {'word': salat, 'code': 'L2-A-08-W', 'yes': False, 'why': 'وصلتها بما بعدها: بحركتها', 'said': EX['L2-A-08-W']['audio'][0]['said']},
+        {'word': EX['L2-A-07-Q']['word'], 'code': 'L2-A-07-Q', 'yes': True, 'why': 'وقفت عليها: سكّنت آخرها', 'said': EX['L2-A-07-Q']['audio'][0]['said']},
     ]},
-    {'t': 'say', 'word': p1['first'], 'code': 'L2-A-01-Q', 'stopRed': p1['stopRed']},
+    {'t': 'say', 'tag': 'دورك: قِف عليها كما وقفت', 'word': p1['first'], 'code': 'L2-A-01-Q'},
     {'t': 'end'},
 ]
-assert all(os.path.exists(os.path.join(os.path.dirname(src), 'audio', c + '.mp3'))
-           for c in re.findall(r'L2-A-\d\d-[WQ]', json.dumps(steps))), 'a clip is missing'
+
+# ---------- الحروف السّاكنة ----------
+UN = {u['id']: u for u in DATA['units']}
+ALL_EX = {e['audio'][0]['code']: (u['id'], e) for u in DATA['units'] for e in u['examples']}
+have = lambda c: os.path.exists(os.path.join(AUD, c + '.mp3'))
+ALIF = re.compile(r'([ء-يٱ][ً-ٰٟۖ-ۭ]*)<span class="r">(ا[ً-ٰٟۖ-ۭ]*)</span>')
+fix_alif = lambda w: ALIF.sub(r'<span class="r">\1</span>\2', w)
+MARK = re.compile(r'([^\s<>]*?)([ء-يٱ][ً-ٰٟۖ-ۭ]*?)<span class="r">([ۖ-ۜ])</span>')
+fix_mark = lambda w: MARK.sub(r'<span class="mkw">\1<span class="r">\2\3</span></span>', w)
+red_letter = lambda w: re.search(r'<span class="r">([ء-يٱ])', w).group(1)
+km, kt = UN['sak-m']['learn']['key'], UN['sak-t']['learn']['key']
+
+def shake(code):
+    uid, e = ALL_EX[code]; assert have(code) and e['form'], code
+    return {'t': 'shake', 'word': fix_alif(e['word']), 'stopRed': red_last(e['form']), 'shakes': uid == 'sak-m', 'code': code,
+            'say': km['say'] if uid == 'sak-m' else kt['say']}
+
+def pick(code):
+    uid, e = ALL_EX[code]; assert have(code), code
+    yes = uid == 'sak-m'; L = red_letter(e['word'])
+    return {'word': fix_alif(e['word']), 'code': code, 'yes': yes, 'form': e['form'],
+            'why': f'«{L}» من ق ط ب ج د: يهتزّ في مخرجه' if yes else f'«{L}» ليس من ق ط ب ج د: يثبت في مخرجه'}
+
+anchor = shake('L3-A2-01-Q')
+sakin = [
+    {'t': 'chapter'},
+    {'t': 'cover', 'focus': re.search(r'<span class="r">(.*?)</span>', anchor['word']).group(1)},
+    {'t': 'letters', 'shake': km['glyphs'], 'sayShake': km['say'], 'rest': kt['glyphs'], 'sayRest': kt['say'], 'quote': UN['sak-m']['learn']['quote'][0]},
+    anchor, shake('L3-B2-03-Q'), shake('L3-A2-02-Q'),
+    {'t': 'pick', 'items': [pick(c) for c in ('L3-A2-05-Q', 'L3-B2-06-Q', 'L3-A1-01-W', 'L3-B2-12-Q', 'L3-A2-04-Q', 'L3-B1-01-W')]},
+    {'t': 'say', 'tag': 'دورك: قِف عليها كما وقفت', 'word': anchor['word'], 'code': 'L3-A2-01-Q'},
+    {'t': 'end'},
+]
+
+# ---------- الوقف والسّكت ----------
+MODE = lambda code: code[-1]   # W joined, Q stopped, B starting again
+def split_mark(w):
+    w = fix_mark(w); k = w.index('</span></span>') + len('</span></span>')
+    return w[:k], w[k:]
+rulings = {m['mark'].replace('ـ', ''): m['ruling'] for m in UN['waqf']['learn']['key']['marks']}
+marks = []
+for e in UN['waqf']['examples']:
+    pre, post = split_mark(e['word'])
+    clips = [{'code': a['code'], 'label': a['label'], 'mode': MODE(a['code'])} for a in e['audio'] if have(a['code'])]
+    assert clips, e['mark']
+    m = e['mark'].replace('ـ', '')
+    marks.append({'t': 'mark', 'mark': m, 'ruling': rulings[m], 'pre': pre, 'post': post, 'clips': clips, 'note': e['ruling']})
+sk = UN['sakt']
+sk_item = next(q for q in sk['quiz'] if 'مَالِيَهۡ' in q['word'])
+spre, spost = split_mark(sk_item['word'])
+sakt = {'t': 'sakt', 'pre': spre, 'post': spost, 'quote': next(p for p in sk['learn']['quote'] if p.startswith('-وصلًا')),
+        'clips': [{'code': c, 'label': l, 'mode': MODE(c)} for c, l in (('WS-B-01-W', 'وصلًا بسكتة'), ('WS-B-01-Q', 'وقفًا')) if have(c)]}
+mq = [dict(q, word=fix_mark(q['word'])) for q in UN['waqf']['quiz'] if re.search('[ۖۗۘ]</span>', q['word'])][:3] + [dict(sk_item, word=fix_mark(sk_item['word']))]
+for q in mq:
+    assert 0 <= q['correct'] < len(q['options'])
+say_pre = marks[1]['pre']
+waqf = [
+    {'t': 'chapter'},
+    {'t': 'cover', 'focus': marks[1]['mark'], 'mark': True},
+    {'t': 'marks', 'marks': [{'mark': m, 'ruling': r} for m, r in rulings.items()], 'quote': UN['waqf']['learn']['quote'][0]},
+    *marks, sakt,
+    {'t': 'mq', 'items': [{k: q[k] for k in ('word', 'q', 'options', 'correct', 'explain')} for q in mq]},
+    {'t': 'say', 'tag': 'دورك: قِف عند الإشارة كما وقفت', 'word': say_pre, 'code': marks[1]['clips'][-1]['code'], 'long': True},
+    {'t': 'end'},
+]
+assert marks[1]['clips'][-1]['mode'] == 'Q'
+
+chapters = {
+    'haraka': {'title': 'الحروف المتحرّكة', 'steps': haraka, 'sum': [{'label': 'وصلًا', 'beads': 1}, {'label': 'وقفًا', 'beads': 1.5}]},
+    'sakin': {'title': 'الحروف السّاكنة', 'steps': sakin, 'sum': [{'label': 'تهتزّ', 'beads': 1.5}, {'label': 'تثبت', 'beads': 1.5}]},
+    'waqf': {'title': 'الوقف والسّكت', 'steps': waqf, 'sum': [{'label': 'السّكت', 'beads': 2}]},
+}
+# her rules put Quranic words in braces; show them in the Quranic font, as the confirmed page did
+QB = lambda t: re.sub(r'\{([^}]*)\}', r'<span class="q">\1</span>', t) if isinstance(t, str) else t
+for st in haraka + sakin + waqf:
+    for k in ('quote', 'note'):
+        if k in st: st[k] = QB(st[k])
+    for it in st.get('items', []):
+        for k in ('explain', 'note'):
+            if k in it: it[k] = QB(it[k])
+assert '{' not in json.dumps([st.get('note', '') + st.get('quote', '') for st in waqf], ensure_ascii=False)
+codes = set(re.findall(r'"(?:code|wasl|waqf)": "([A-Z0-9-]+)"', json.dumps(chapters)))
+assert all(have(c) for c in codes), [c for c in codes if not have(c)]
+print('clips used', len(codes))
 
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
@@ -63,7 +146,7 @@ for n in ('bg', 'arch', 'lens', 'page', 'cover', 'end'):
 
 lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
 js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
-js = js.replace('__STEPS__', json.dumps(steps, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/')
+js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/')
 lesson = lesson.replace('__JS__', js)
 for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'COVER', 'END'):
     lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
@@ -72,9 +155,12 @@ open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson)
 # the index: the confirmed chapters first, in the site's order; the rest locked
 titles = [c['title'] for c in DATA['chapters']]
 rest = ['التفخيم أو الترقيق', 'الحروف المشدّدة', 'الحروف المعرّاة', 'الحروف المنوّنة', 'الأصوات المدّيّة', 'الابتداء']
-ch = [{'title': titles[0], 'state': 'now'}]
-ch += [{'title': c['title'], 'state': 'soon', 'href': 'classic/#ch-' + c['id']} for c in DATA['chapters'][1:]]
-ch += [{'title': t, 'state': 'lock'} for t in rest]
+DESC = {'haraka': ('حرف عليه فتحة أو ضمة أو كسرة: كيف تقرؤه إذا وصلت، وكيف تقرؤه إذا وقفت.', ['صِل وقِف', 'اسمع وميّز', 'دورك']),
+        'sakin': ('حرف فوقه سكون: خمسة حروف تهتزّ في مخرجها، وسائرها يثبت.', ['قِف وانظر', 'يهتزّ أم يثبت؟', 'دورك']),
+        'waqf': ('إشارات الوقف الخمس في آياتها، والسّكت: سكتة دون نفس.', ['الإشارات', 'السّكت', 'دورك'])}
+assert titles == [chapters[c['id']]['title'] for c in DATA['chapters']]
+ch = [{'id': c['id'], 'title': c['title'], 'href': 'lesson.html#' + c['id'], 'desc': DESC[c['id']][0], 'tags': DESC[c['id']][1]} for c in DATA['chapters']]
+ch += [{'title': t, 'lock': True} for t in rest]
 idx = open(os.path.join(here, 'index_tpl.html'), encoding='utf-8').read().replace('__CH__', json.dumps(ch, ensure_ascii=False))
 for k in ('BG', 'LENS', 'PAGE', 'COVER'):
     idx = idx.replace('__%s__' % k, A(k.lower() + '.webp'))
@@ -87,4 +173,4 @@ assert n == 2, n
 open(os.path.join(out, 'classic', 'index.html'), 'w', encoding='utf-8').write(page.replace("'audio/' +", "'../audio/' +"))
 for f in ('index.html', 'lesson.html'):
     assert '__' not in re.sub(r'__proto__', '', open(os.path.join(out, f), encoding='utf-8').read().split('<body>')[1]), f
-print('built', out, 'steps', len(steps))
+print('built', out, {k: len(v['steps']) for k, v in chapters.items()})

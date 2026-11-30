@@ -1,25 +1,33 @@
-const STEPS = __STEPS__;
+const ALL = __CHAPTERS__;
 const AUDIO = '__AUDIO__';
+const CID = ALL[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(ALL)[0];
+const C = ALL[CID], STEPS = C.steps;
 const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
 const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
-let i = 0, li = 0, score = 0, mine = '';
+let i = 0, li = 0, score = 0, asked = 0, mine = '';
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const COLORS = ['#F0B12E', '#A8231D', '#1F6B6F', '#FBF3E2'];
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-// ---- audio: one player, a list plays in turn ----
+// ---- audio: one player, a list plays in turn; hooks run when it starts and stops ----
 const player = new Audio(); player.preload = 'auto';
-let cur = null, queue = [];
-function stopAll() { queue = []; try { player.pause(); } catch (e) {} if (cur) { cur.classList.remove('on'); cur.innerHTML = cur.dataset.label || PLAY; cur = null; } }
-function playList(srcs, btn) {
-  if (cur === btn) { stopAll(); return; }
-  stopAll(); cur = btn; btn.classList.add('on'); btn.innerHTML = btn.dataset.label ? STOP + ' إيقاف' : STOP; queue = srcs.slice(); next();
+let cur = null, queue = [], onStop = null;
+function stopAll() {
+  queue = []; try { player.pause(); } catch (e) {}
+  if (cur) { cur.classList.remove('on'); cur.innerHTML = cur.dataset.label || PLAY; cur = null; }
+  if (onStop) { const f = onStop; onStop = null; f(); }
 }
-function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player.src = s; const p = player.play(); if (p && p.catch) p.catch(stopAll); }
+function playList(srcs, btn, start, end) {
+  if (cur === btn) { stopAll(); return; }
+  stopAll(); cur = btn; btn.classList.add('on'); btn.innerHTML = btn.dataset.label ? STOP + ' إيقاف' : STOP; queue = srcs.slice();
+  if (start) start(); onStop = end || null; next();
+}
+function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player.src = s; const p = player.play(); if (p && p.catch) p.catch(() => stopAll()); }
 player.addEventListener('ended', () => { if (queue.length) setTimeout(next, 500); else stopAll(); });
-player.addEventListener('error', stopAll);
+player.addEventListener('error', () => stopAll());
 const her = (c) => AUDIO + c + '.mp3';
 
 // ---- deferred 1: a soft click and a short vibration, off unless turned on in the index ----
@@ -48,7 +56,7 @@ async function speechSpan(url) {
   const a = rms.findIndex((v) => v > thr), b = rms.length - 1 - [...rms].reverse().findIndex((v) => v > thr);
   return a < 0 ? 0 : (b - a + 1) * 0.01;
 }
-const sec = (x) => x.toFixed(1).replace('.', '٫').replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+const sec = (x) => AR(x.toFixed(1).replace('.', '٫'));
 
 // ---- microphone: the voice stays on this phone ----
 let R = null;
@@ -65,9 +73,9 @@ function record(btn, onDone) {
 }
 
 const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
-const beads = (half, shown) => `<span class="bead${shown ? ' in' : ''}"></span>${half ? `<span class="bead half${shown ? ' in' : ''}"></span>` : ''}`;
+const beads = (n, shown) => { let h = ''; for (let k = 0; k < Math.floor(n); k++) h += `<span class="bead${shown ? ' in' : ''}"></span>`; if (n % 1) h += `<span class="bead half${shown ? ' in' : ''}"></span>`; return h; };
 function burst(el) {
-  const r = el.getBoundingClientRect();
+  if (!el) return; const r = el.getBoundingClientRect();
   for (let k = 0; k < 26; k++) {
     const s = document.createElement('span'); s.className = 'spark'; s.style.background = COLORS[k % 4];
     const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
@@ -78,6 +86,9 @@ function burst(el) {
 }
 const layer = (mid, foot) => `<div class="layer fade">${thread()}<div class="mid">${mid}</div><div class="foot">${foot}</div></div>`;
 const nextBtn = (label = 'التالي', show = false) => `<button class="next${show ? ' show' : ''}" id="nx">${label}</button>`;
+const hearBtn = (code, label, hidden) => `<div class="hear"${hidden ? ' id="hear" style="visibility:hidden"' : ''}><button class="play" data-p="${code}" aria-label="استمع">${PLAY}</button>${label}</div>`;
+const pills = (clips) => `<div class="cmp">${clips.map((a) => `<button class="pill" data-p="${a.code}" data-mode="${a.mode || ''}" data-label="1">${PLAY} ${a.label}</button>`).join('')}</div>`;
+const book = (q) => q ? `<p class="book"><b>من الكتاب: </b>${q}</p>` : '';
 
 function render() {
   stopAll(); if (R) R.stop();
@@ -87,49 +98,74 @@ function render() {
   app.classList.toggle('fin', s.t === 'end');
   let h = '';
   if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
-      <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">الحروف المتحرّكة</div></div>
-      <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}</div></div>`;
+      <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">${C.title}</div></div>
+      <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}<a class="again" href="./">إلى الفهرس</a></div></div>`;
   if (s.t === 'cover') h = `<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
-      <div class="tag" style="color:var(--saffron)">بابك الآن</div><div class="title">الحروف<br>المتحرّكة</div></div>
+      <div class="tag" style="color:var(--saffron)">الباب</div><div class="title">${C.title.replace(' ', '<br>')}</div></div>
       <div class="foot">${nextBtn('ابدأ', true)}</div></div>
-      <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass"><span class="q">${s.focus}</span></div></div>`;
-  if (s.t === 'learn') h = layer(`<div class="tag">حرف عليه حركة</div>
-      <div class="slip"><div class="glyphs q">${s.glyphs}</div><div class="names"><span>فتحة</span><span>ضمة</span><span>كسرة</span></div></div>
-      <p class="book"><b>من الكتاب: </b>${s.quote}</p>`, nextBtn('التالي', true));
-  if (s.t === 'join') h = layer(`<div class="tag">صِل الكلمتين</div>
-      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt j"><span class="w q">${s.joinedRed}</span></div></div></div>
-      <div class="beads" id="bd">${beads(false)}</div><div class="cap" id="cap"></div>
-      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.wasl}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>
-      ${s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
-      `<button class="act" id="act">صِل</button>${nextBtn()}`);
-  if (s.t === 'stop') h = layer(`<div class="tag">والآن قِف عليها</div>
-      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt s"><span class="w q">${s.stopRed}</span></div></div></div>
-      <div class="beads" id="bd">${beads(true)}</div><div class="cap" id="cap"></div>
-      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.waqf}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>`,
-      `<button class="act" id="act">قِف</button>${nextBtn()}`);
-  if (s.t === 'listen') {
-    const it = s.items[li];
-    h = layer(`<div class="tag">اسمع: وصلت أم وقفت؟</div>
+      <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass${s.mark ? ' gmark' : ''}"><span class="q">${s.focus}</span></div></div>`;
+  if (s.t === 'learn') h = layer(`<div class="tag">${s.tag}</div>
+      <div class="slip"><div class="glyphs q">${s.glyphs}</div><div class="names">${s.names.map((x) => `<span>${x}</span>`).join('')}</div></div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'letters') h = layer(`<div class="tag">حرف فوقه سكون</div>
+      <div class="slip lt"><div class="row shake"><span class="ls">${s.shake.split(' ').map((x) => `<b class="r">${x}</b>`).join('')}</span><span class="lsay">${s.sayShake}</span></div>
+        <div class="row"><span class="ls rest">${s.rest}</span><span class="lsay">${s.sayRest}</span></div></div>
+      <div class="beads">${beads(1.5, true)}</div><div class="cap">حركة + بعض حركة، في الحالتين</div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'join' || s.t === 'stop') {
+    const stop = s.t === 'stop';
+    h = layer(`<div class="tag">${stop ? 'والآن قِف عليها' : 'صِل الكلمتين'}</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt ${stop ? 's' : 'j'}"><span class="w q">${stop ? s.stopRed : s.joinedRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(stop ? 1.5 : 1)}</div><div class="cap" id="cap"></div>
+      ${hearBtn(stop ? s.waqf : s.wasl, 'بصوت المؤلّفة', true)}
+      ${!stop && s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
+      `<button class="act" id="act">${stop ? 'قِف' : 'صِل'}</button>${nextBtn()}`);
+  }
+  if (s.t === 'shake') h = layer(`<div class="tag">قِف عليها، وانظر إلى الحرف الأحمر</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.word}</span></div><div class="alt s ${s.shakes ? 'shake' : 'still'}"><span class="w q">${s.stopRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(1.5)}</div><div class="cap" id="cap"></div>
+      ${hearBtn(s.code, 'بصوت المؤلّفة', true)}`, `<button class="act" id="act">قِف</button>${nextBtn()}`);
+  if (s.t === 'listen' || s.t === 'pick') {
+    const it = s.items[li], pick = s.t === 'pick';
+    h = layer(`<div class="tag">${pick ? 'اسمع: يهتزّ أم يثبت؟' : 'اسمع: وصلت أم وقفت؟'}</div>
       <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
       <div class="slip"><div class="words" style="height:100px"><span class="w q">${it.word}</span></div><div id="said"></div></div>
-      <div class="hear"><button class="play" data-p="${it.code}" aria-label="استمع">${PLAY}</button>استمع إليها</div>
-      <div class="tiles"><button class="tile" data-stop="0"><span class="lab">وصلت</span><span class="beads">${beads(false, true)}</span></button>
-        <button class="tile" data-stop="1"><span class="lab">وقفت</span><span class="beads">${beads(true, true)}</span></button></div>
+      ${hearBtn(it.code, 'استمع إليها')}
+      <div class="tiles">${pick
+        ? `<button class="tile" data-ans="1"><span class="lab">يهتزّ</span><span class="mini shake"><b>ق</b></span><small>في مخرجه</small></button><button class="tile" data-ans="0"><span class="lab">يثبت</span><span class="mini"><b>ع</b></span><small>في مخرجه</small></button>`
+        : `<button class="tile" data-ans="0"><span class="lab">وصلت</span><span class="beads">${beads(1, true)}</span></button><button class="tile" data-ans="1"><span class="lab">وقفت</span><span class="beads">${beads(1.5, true)}</span></button>`}</div>
       <div class="cap" id="cap"></div>`, nextBtn());
   }
-  if (s.t === 'say') h = layer(`<div class="tag">دورك: قِف عليها كما وقفت</div>
-      <div class="slip"><div class="words"><span class="w q">${s.word}</span></div></div>
-      <div class="hear"><button class="play" data-p="${s.code}" aria-label="استمع">${PLAY}</button>اسمعها أولًا</div>
+  if (s.t === 'marks') h = layer(`<div class="tag">إشارات الوقف</div>
+      <div class="slip marklist">${s.marks.map((m) => `<div><span class="mk q"><span>${m.mark}</span></span><span>${m.ruling}</span></div>`).join('')}</div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'mark') h = layer(`<div class="tag">${s.ruling}</div>
+      <div class="slip ay"><div class="mkbig q"><span>${s.mark}</span></div><div class="ayah q" id="ay"><span class="pre">${s.pre}</span><span class="post">${s.post}</span></div></div>
+      ${pills(s.clips)}${book(s.note)}`, nextBtn('التالي', true));
+  if (s.t === 'sakt') h = layer(`<div class="tag">السّكت: سكتة دون نفس</div>
+      <div class="slip ay"><div class="ayah q" id="ay"><span class="pre">${s.pre}</span><span class="sgap" id="gap">${beads(2)}</span><span class="post">${s.post}</span></div></div>
+      <div class="cap" id="cap"></div><div id="after" style="visibility:hidden">${pills(s.clips)}</div>${book(s.quote)}`,
+      `<button class="act" id="act">صِل</button>${nextBtn()}`);
+  if (s.t === 'mq') {
+    const it = s.items[li];
+    h = layer(`<div class="tag">${it.q}</div>
+      <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="slip ay"><div class="ayah q">${it.word}</div></div>
+      <div class="olist">${it.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="cap" id="cap"></div>`, nextBtn());
+  }
+  if (s.t === 'say') h = layer(`<div class="tag">${s.tag}</div>
+      <div class="slip"><div class="words ${s.long ? 'long' : ''}"><span class="w q">${s.word}</span></div></div>
+      ${hearBtn(s.code, 'اسمعها أولًا')}
       <button class="mic" id="mic" aria-label="سجّل">${MIC}</button>
-      <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="قراءتك">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="هي ثم أنت">${PLAY} هي ثم أنت</button></div>
+      <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="1">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="1">${PLAY} هي ثم أنت</button></div>
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
       <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
   if (s.t === 'end') h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
-      <div class="sum slip" style="padding:18px 22px"><div><b>وصلًا</b><span class="beads">${beads(false, true)}</span></div><div><b>وقفًا</b><span class="beads">${beads(true, true)}</span></div></div>
-      <div class="cap">سمعت وميّزت ${'٠١٢٣'[score]} من ٣</div>`, `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الدرس</button>`);
+      <div class="sum slip" style="padding:18px 22px">${C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('')}</div>
+      ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
+      `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   app.innerHTML = h;
   wire(s);
 }
+
 function wire(s) {
   const $ = (q) => app.querySelector(q);
   const nx = $('#nx'), act = $('#act'), cap = $('#cap');
@@ -137,29 +173,48 @@ function wire(s) {
   app.querySelectorAll('[data-p]').forEach((b) => {
     if (b.dataset.label) b.dataset.label = b.innerHTML;
     b.addEventListener('click', () => {
-      const p = b.dataset.p;
-      playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b);
+      const p = b.dataset.p, m = b.dataset.mode, ay = $('#ay');
+      // stop marks: her stop dims what follows the mark, her new start dims what came before
+      const start = ay && m ? () => { ay.classList.remove('cut', 'from', 'full'); ay.classList.add(m === 'Q' ? 'cut' : m === 'B' ? 'from' : 'full'); } : null;
+      const end = ay && m ? () => ay.classList.remove('cut', 'from', 'full') : null;
+      playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b, start, end);
     });
   });
   app.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => playList([b.dataset.u], b)));
   if (act) act.addEventListener('click', () => {
     act.style.display = 'none';
+    if (s.t === 'sakt') {
+      $('#ay').classList.add('open'); const bs = [...app.querySelectorAll('#gap .bead')];
+      bs.forEach((b, k) => setTimeout(() => { b.classList.add('in'); fx('tick'); }, 700 + k * 450));
+      setTimeout(() => { cap.textContent = 'بزمن حركتين، ثم تتابع'; $('#after').style.visibility = 'visible'; nx.classList.add('show'); }, 1700);
+      return;
+    }
     $('#wd').classList.add(s.t === 'join' ? 'joined' : 'stopped');
     const bs = [...app.querySelectorAll('#bd .bead')];
     setTimeout(() => { bs[0].classList.add('in'); fx('tick'); if (s.t === 'join') cap.textContent = 'حركة واحدة'; }, 900);
-    if (s.t === 'stop') setTimeout(() => { bs[1].classList.add('in'); fx('tick'); cap.textContent = 'حركة + بعض حركة'; }, 1450);
+    if (bs[1]) setTimeout(() => { bs[1].classList.add('in'); fx('tick'); cap.textContent = s.t === 'shake' ? s.say : 'حركة + بعض حركة'; }, 1450);
     setTimeout(() => { $('#hear').style.visibility = 'visible'; const m = $('#minsh'); if (m) m.style.visibility = 'visible'; nx.classList.add('show'); }, 1700);
   });
-  if (s.t === 'listen') {
+  if (s.t === 'listen' || s.t === 'pick') {
     const it = s.items[li]; let tried = false;
     app.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
       if (nx.classList.contains('show')) return;
-      if ((t.dataset.stop === '1') === it.stop) {
-        if (!tried) score++;
+      if ((t.dataset.ans === '1') === it.yes) {
+        if (!tried) score++; asked++;
         t.classList.add('right'); burst(t); fx('yes'); nx.classList.add('show');
-        $('#said').innerHTML = `<div class="said q">${it.said}</div>` + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
-        cap.textContent = it.stop ? 'وقفت عليها: سكّنت آخرها' : 'وصلتها بما بعدها: بحركتها';
+        $('#said').innerHTML = (it.form ? `<div class="said q">تقف عليها: ${it.form}</div>` : '') + (it.said ? `<div class="said q">${it.said}</div>` : '') + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
+        cap.textContent = it.why;
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
+  if (s.t === 'mq') {
+    const it = s.items[li]; let tried = false;
+    app.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      if (+o.dataset.k === it.correct) {
+        if (!tried) score++; asked++;
+        o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show'); cap.innerHTML = `<span class="book" style="display:block">من الكتاب: ${it.explain}</span>`;
+      } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); }
     }));
   }
   if (s.t === 'say') {
@@ -179,11 +234,12 @@ function wire(s) {
       }).catch(() => { box.innerHTML = '<div class="mrow">تعذّر القياس في هذا المتصفح</div>'; });
     }));
   }
+  if (s.t === 'end') { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
   if (nx) nx.addEventListener('click', () => {
-    if (s.t === 'listen' && li < s.items.length - 1) { li++; render(); return; }
-    li = 0; i = (i + 1) % STEPS.length; if (i === 0) score = 0;
+    if ((s.t === 'listen' || s.t === 'pick' || s.t === 'mq') && li < s.items.length - 1) { li++; render(); return; }
+    li = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
     render();
-    if (STEPS[i].t === 'end') setTimeout(() => burst($('#well') || document.getElementById('well')), 200);
   });
 }
+window.addEventListener('hashchange', () => location.reload());
 render();
