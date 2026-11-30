@@ -27,6 +27,8 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
   background:repeating-conic-gradient(from 0deg,#A8231D 0 15deg,#F0B12E 15deg 30deg,#1F6B6F 30deg 45deg);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
 .node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
 .node b{position:relative;font-size:28px;color:var(--red);font-weight:700}
+.node.done{filter:saturate(.8)}
+.node.done b{color:#0E5A4E}
 .node.lock{filter:grayscale(.85) brightness(.75);cursor:default}
 .node.lock b{color:#6B5A44;font-size:22px}
 .node.now{width:104px;height:104px;animation:float 3s ease-in-out infinite}
@@ -72,13 +74,20 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
   <div class="steps"><span>صِل وقِف</span><span>اسمع وميّز</span><span>دورك</span><span>بصوت المؤلّفة</span></div>
   <a class="go" href="lesson.html">ابدأ الباب</a></div></div>
 <script>
-const CH = [{"title": "الحروف المتحرّكة", "state": "now"}, {"title": "الحروف السّاكنة", "state": "soon", "href": "classic/#ch-sakin"}, {"title": "الوقف والسّكت", "state": "soon", "href": "classic/#ch-waqf"}, {"title": "التفخيم أو الترقيق", "state": "lock"}, {"title": "الحروف المشدّدة", "state": "lock"}, {"title": "الحروف المعرّاة", "state": "lock"}, {"title": "الحروف المنوّنة", "state": "lock"}, {"title": "الأصوات المدّيّة", "state": "lock"}, {"title": "الابتداء", "state": "lock"}];
+const CH = [{"id": "haraka", "title": "الحروف المتحرّكة", "href": "lesson.html#haraka", "desc": "حرف عليه فتحة أو ضمة أو كسرة: كيف تقرؤه إذا وصلت، وكيف تقرؤه إذا وقفت.", "tags": ["صِل وقِف", "اسمع وميّز", "دورك"]}, {"id": "sakin", "title": "الحروف السّاكنة", "href": "lesson.html#sakin", "desc": "حرف فوقه سكون: خمسة حروف تهتزّ في مخرجها، وسائرها يثبت.", "tags": ["قِف وانظر", "يهتزّ أم يثبت؟", "دورك"]}, {"id": "waqf", "title": "الوقف والسّكت", "href": "lesson.html#waqf", "desc": "إشارات الوقف الخمس في آياتها، والسّكت: سكتة دون نفس.", "tags": ["الإشارات", "السّكت", "دورك"]}, {"title": "التفخيم أو الترقيق", "lock": true}, {"title": "الحروف المشدّدة", "lock": true}, {"title": "الحروف المعرّاة", "lock": true}, {"title": "الحروف المنوّنة", "lock": true}, {"title": "الأصوات المدّيّة", "lock": true}, {"title": "الابتداء", "lock": true}];
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+let done = {}; try { done = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); } catch (e) {}
+const nowK = Math.max(0, CH.findIndex((c) => !c.lock && !done[c.id]));
+CH.forEach((c, k) => { c.state = c.lock ? 'lock' : done[c.id] ? 'done' : k === nowK ? 'now' : 'open'; });
+const ndone = CH.filter((c) => c.state === 'done').length;
+document.querySelector('.prog i').style.width = Math.max(6, ndone / CH.length * 100) + '%';
+document.querySelector('.prog span').textContent = CH[nowK].state === 'now' ? 'بابك الآن: ' + CH[nowK].title : 'أنهيت ' + AR(ndone) + ' من ' + AR(CH.length);
 const path = document.getElementById('path');
 path.innerHTML = CH.map((c, k) => {
   const side = k % 2 ? 'l' : 'r', now = c.state === 'now', lock = c.state === 'lock';
-  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '🔒︎' : AR(k + 1)}</b></button>
-    <div class="label ${now ? 'now' : ''}"><b>${c.title}</b><small>${now ? 'ابدأ من هنا' : c.state === 'soon' ? 'بالشكل السابق' : 'يُفتح لاحقًا'}</small></div>
+  const sub = now ? 'ابدأ من هنا' : c.state === 'done' ? 'أنهيته' : c.state === 'open' ? 'مفتوح' : 'يُفتح لاحقًا';
+  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '🔒︎' : c.state === 'done' ? '✓' : AR(k + 1)}</b></button>
+    <div class="label ${now ? 'now' : ''}"><b>${c.title}</b><small>${sub}</small></div>
     ${now ? '<div class="lens" style="' + (side === 'r' ? 'right:118px' : 'left:118px') + ';top:4px"></div>' : ''}</div>`;
 }).join('');
 // the thread that links the stops, drawn through their centres
@@ -93,8 +102,13 @@ const sheet = document.getElementById('sheet'), shade = document.getElementById(
 path.addEventListener('click', (e) => {
   const n = e.target.closest('.node'); if (!n || n.disabled) return;
   const c = CH[+n.dataset.k];
-  if (c.state === 'now') { sheet.classList.add('open'); shade.classList.add('open'); } else if (c.href) location.href = c.href;
+  sheet.querySelector('h2').textContent = c.title;
+  sheet.querySelector('p').textContent = c.desc;
+  sheet.querySelector('.steps').innerHTML = c.tags.concat('بصوت المؤلّفة').map((t) => `<span>${t}</span>`).join('');
+  const go = sheet.querySelector('.go'); go.href = c.href; go.textContent = c.state === 'done' ? 'أعد الباب' : 'ابدأ الباب';
+  sheet.classList.add('open'); shade.classList.add('open');
 });
+shade.addEventListener('click', () => { sheet.classList.remove('open'); shade.classList.remove('open'); });
 // clicks and vibration stay off unless the learner turns them on (the author has not decided yet)
 const fxb = document.getElementById('fx');
 const fxShow = (on) => { fxb.setAttribute('aria-pressed', on); fxb.querySelector('b').textContent = on ? 'مشغّل' : 'مطفأ'; };

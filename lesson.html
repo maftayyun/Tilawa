@@ -115,33 +115,81 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .again{background:none;border:0;color:var(--cream);font:600 15px 'Readex Pro';padding:6px;cursor:pointer;text-decoration:underline}
 .app.fin .again{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .foot:has(.again){height:auto;gap:6px}
+
+/* a letter that vibrates trembles; a steady one stays still */
+/* position:relative keeps the letter joined to its word (an inline-block would cut it off) */
+@keyframes tremble{0%,100%{left:0;top:0}20%{left:-1.5px;top:1px}40%{left:1.5px;top:-1px}60%{left:-1px;top:-1px}80%{left:1px;top:1px}}
+.stopped .alt.shake .r,.shake .r,.mini.shake b{position:relative;animation:tremble .16s linear infinite}
+.lt{display:flex;flex-direction:column;gap:10px;padding:16px}
+.lt .row{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.lt .ls{display:flex;gap:10px;font:700 30px 'Readex Pro'}
+.lt .ls.rest{font-size:16px;color:var(--ink);font-weight:600}
+.lt .row+.row{border-top:1px dashed rgba(91,69,40,.3);padding-top:10px}
+.book .q,.cap .q,.note .q{font-size:1.35em;line-height:1.6}
+.lt .lsay{font-size:15px;font-weight:600;color:#5b4528}
+.mini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(168,35,29,.12)}
+.mini b{font:700 24px 'Readex Pro';color:var(--red)}
+.tile small{font-size:12px;color:#5b4528;font-weight:500}
+/* stop marks */
+.marklist{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.marklist>div{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--ink)}
+.mk{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:rgba(168,35,29,.1);overflow:hidden}
+.mk span{display:block;font-size:52px;line-height:1;color:var(--red);transform:translateY(92%)}
+.mkbig{display:grid;place-items:center;width:84px;height:84px;margin:-4px auto 2px;border-radius:50%;background:rgba(168,35,29,.1);overflow:hidden}
+.mkbig span{display:block;font-size:92px;line-height:1;color:var(--red);transform:translateY(92%)}
+.slip.ay{padding:12px 16px}
+.ayah{font-size:clamp(24px,7vw,29px);line-height:2.15;color:var(--ink);text-align:center}
+.ayah .mkw{background:rgba(168,35,29,.12);border-radius:8px;padding:0 3px}
+.ayah .pre,.ayah .post{transition:opacity .4s,filter .4s}
+.ayah.cut .post,.ayah.from .pre{opacity:.18;filter:blur(1px)}
+.ayah.full .pre,.ayah.full .post,.ayah.cut .pre,.ayah.from .post{background:rgba(240,177,46,.22);border-radius:8px}
+.sgap{display:inline-flex;gap:4px;align-items:center;justify-content:center;width:0;overflow:hidden;vertical-align:middle;transition:width .7s cubic-bezier(.6,0,.2,1)}
+.ayah.open .sgap{width:74px}
+.sgap .bead{width:24px;height:24px}
+.olist{display:flex;flex-direction:column;gap:8px;width:100%;max-width:330px}
+.opt{border:0;border-radius:12px;background:var(--paper);color:var(--ink);font:600 15px 'Readex Pro';padding:12px 14px;text-align:right;cursor:pointer;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
+.opt.right{box-shadow:0 0 0 3px var(--saffron)}
+.opt.wrong{animation:shake .45s}
+.words.long{height:auto;padding:14px 0}
+.words.long .w{font-size:clamp(26px,7.5vw,32px);white-space:normal;line-height:2}
+.glass.gmark span{font-size:96px!important;transform:translateY(60%)!important}
+.lens.home .glass.gmark span{transform:translateY(58%) scale(1.02)!important}
+.cap .book{background:rgba(8,52,56,.85);padding:6px 10px;border-radius:10px;color:var(--cream);font-size:13.5px}
 </style>
 </head>
 <body>
 <main class="app" id="app"></main>
 <script>
-const STEPS = [{"t": "chapter"}, {"t": "cover", "focus": "فَ"}, {"t": "learn", "glyphs": "فَ   فُ   فِ", "quote": "رسمًا: هي كل حرف متحرك بحركة إعرابية (فتحة، أو ضمة، أو كسرة)"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"t": "listen", "items": [{"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-Q", "stop": true, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ<\/span>", "note": "تُلفظ(التا المربوطة)(هـا) بالتّسكين عند الوقف عليها."}, {"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-W", "stop": false, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ وَمِمَّا<\/span> رَزَقۡنَٰهُمۡ يُنفِقُونَ ٣"}, {"word": "وَيُقِيمُو<span class=\"r\">نَ<\/span>", "code": "L2-A-07-Q", "stop": true, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ <span class=\"hit\">وَيُقِيمُونَ<\/span>"}]}, {"t": "say", "word": "وَكَيۡ<span class=\"r\">فَ<\/span>", "code": "L2-A-01-Q", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>"}, {"t": "end"}];
+const ALL = {"haraka": {"title": "الحروف المتحرّكة", "steps": [{"t": "chapter"}, {"t": "cover", "focus": "فَ"}, {"t": "learn", "tag": "حرف عليه حركة", "glyphs": "فَ   فُ   فِ", "names": ["فتحة", "ضمة", "كسرة"], "quote": "رسمًا: هي كل حرف متحرك بحركة إعرابية (فتحة، أو ضمة، أو كسرة)"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"t": "listen", "items": [{"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-Q", "yes": true, "why": "وقفت عليها: سكّنت آخرها", "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ<\/span>", "note": "تُلفظ(التا المربوطة)(هـا) بالتّسكين عند الوقف عليها."}, {"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-W", "yes": false, "why": "وصلتها بما بعدها: بحركتها", "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ وَمِمَّا<\/span> رَزَقۡنَٰهُمۡ يُنفِقُونَ ٣"}, {"word": "وَيُقِيمُو<span class=\"r\">نَ<\/span>", "code": "L2-A-07-Q", "yes": true, "why": "وقفت عليها: سكّنت آخرها", "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ <span class=\"hit\">وَيُقِيمُونَ<\/span>"}]}, {"t": "say", "tag": "دورك: قِف عليها كما وقفت", "word": "وَكَيۡ<span class=\"r\">فَ<\/span>", "code": "L2-A-01-Q"}, {"t": "end"}], "sum": [{"label": "وصلًا", "beads": 1}, {"label": "وقفًا", "beads": 1.5}]}, "sakin": {"title": "الحروف السّاكنة", "steps": [{"t": "chapter"}, {"t": "cover", "focus": "قِ"}, {"t": "letters", "shake": "ق ط ب ج د", "sayShake": "تهتزّ في مخرجها", "rest": "كل الحروف عدا ق ط ب ج د", "sayRest": "تثبت في مخرجها", "quote": "رسمًا: الحروف التي فوقها سكون أو سُكّنت بالوقف عليها، تُلفظ بزمن= حركة + بعض حركة؛ وصلًا أو وقفًا."}, {"t": "shake", "word": "ٱلۡفَلَ<span class=\"r\">قِ<\/span>", "stopRed": "ٱلۡفَلَ<span class=\"r\">قۡ<\/span>", "shakes": true, "code": "L3-A2-01-Q", "say": "تهتزّ في مخرجها"}, {"t": "shake", "word": "سَمِ<span class=\"r\">عَ<\/span>", "stopRed": "سَمِ<span class=\"r\">عۡ<\/span>", "shakes": false, "code": "L3-B2-03-Q", "say": "تثبت في مخرجها"}, {"t": "shake", "word": "أَعۡبُ<span class=\"r\">دُ<\/span>", "stopRed": "أَعۡبُ<span class=\"r\">دۡ<\/span>", "shakes": true, "code": "L3-A2-02-Q", "say": "تهتزّ في مخرجها"}, {"t": "pick", "items": [{"word": "بِٱلۡحَ<span class=\"r\">جِّ<\/span>", "code": "L3-A2-05-Q", "yes": true, "form": "بِٱلۡحَجۡ", "why": "«ج» من ق ط ب ج د: يهتزّ في مخرجه"}, {"word": "لِلشَّمۡ<span class=\"r\">سِ<\/span>", "code": "L3-B2-06-Q", "yes": false, "form": "لِلشَّمۡسۡ", "why": "«س» ليس من ق ط ب ج د: يثبت في مخرجه"}, {"word": "خَلَ<span class=\"r\">قۡ<\/span>نَا", "code": "L3-A1-01-W", "yes": true, "form": "", "why": "«ق» من ق ط ب ج د: يهتزّ في مخرجه"}, {"word": "تَمۡ<span class=\"r\">شِ<\/span>", "code": "L3-B2-12-Q", "yes": false, "form": "تَمۡشۡ", "why": "«ش» ليس من ق ط ب ج د: يثبت في مخرجه"}, {"word": "كَسَ<span class=\"r\">بَ<\/span>", "code": "L3-A2-04-Q", "yes": true, "form": "كَسَبۡ", "why": "«ب» من ق ط ب ج د: يهتزّ في مخرجه"}, {"word": "يُ<span class=\"r\">تۡ<\/span>لَىٰ", "code": "L3-B1-01-W", "yes": false, "form": "", "why": "«ت» ليس من ق ط ب ج د: يثبت في مخرجه"}]}, {"t": "say", "tag": "دورك: قِف عليها كما وقفت", "word": "ٱلۡفَلَ<span class=\"r\">قِ<\/span>", "code": "L3-A2-01-Q"}, {"t": "end"}], "sum": [{"label": "تهتزّ", "beads": 1.5}, {"label": "تثبت", "beads": 1.5}]}, "waqf": {"title": "الوقف والسّكت", "steps": [{"t": "chapter"}, {"t": "cover", "focus": "ۖ", "mark": true}, {"t": "marks", "marks": [{"mark": "ۚ", "ruling": "يجوز الوقف، ويجوز الوصل"}, {"mark": "ۖ", "ruling": "يجوز الوقف، ويُستحب الوصل"}, {"mark": "ۗ", "ruling": "يجوز الوقف، ويُستحب الوقف"}, {"mark": "ۛ", "ruling": "إن وقفت على الأولى فلا تقف على الثانية"}, {"mark": "ۘ", "ruling": "يلزم الوقف، ولا يجوز الوصل"}], "quote": "الوقف: هو إحدى حالات التلاوة الثلاث: (الابتداء، الوصل، الوقف)، وفقًا لعلم الرسم والضبط، وما اصطلح عليه في علم التجويد، فيما يلي إشارات مواضع الوقف :"}, {"t": "mark", "mark": "ۚ", "ruling": "يجوز الوقف، ويجوز الوصل", "pre": "ثُمَّ نُنَجِّي رُسُلَنَا وَٱلَّذِينَ <span class=\"mkw\">ءَامَنُو<span class=\"r\">اْۚ<\/span><\/span>", "post": " كَذَٰلِكَ حَقًّا عَلَيۡنَا نُنجِ ٱلۡمُؤۡمِنِينَ ١٠٣", "clips": [{"code": "WS-A-01-W", "label": "استمع وصلًا", "mode": "W"}, {"code": "WS-A-01-Q", "label": "استمع وقفًا", "mode": "Q"}], "note": "يجوز الوقف على ـو <span class=\"q\">ءَامَنُواْۚ<\/span> وزمن لفظها = حركتان، ويجوز الوصل مع<span class=\"q\">كَذَٰلِكَ<\/span>."}, {"t": "mark", "mark": "ۖ", "ruling": "يجوز الوقف، ويُستحب الوصل", "pre": "إِلَى ٱللَّهِ <span class=\"mkw\">مَرۡجِعُكُ<span class=\"r\">مۡۖ<\/span><\/span>", "post": " وَهُوَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٌ ٤", "clips": [{"code": "WS-A-02-W", "label": "استمع وصلًا", "mode": "W"}, {"code": "WS-A-02-Q", "label": "استمع وقفًا", "mode": "Q"}], "note": "يجوز الوقف على <span class=\"q\">مَرۡجِعُكُمۡۖ <\/span>، ويُستحب الوصل بما بعد الإشارة بما يضمن تمام المعنى."}, {"t": "mark", "mark": "ۗ", "ruling": "يجوز الوقف، ويُستحب الوقف", "pre": "كَأَن لَّمۡ يَغۡنَوۡاْ <span class=\"mkw\">فِيهَ<span class=\"r\">آۗ<\/span><\/span>", "post": " أَلَآ إِنَّ ثَمُودَاْ كَفَرُواْ <span class=\"mkw\">رَبَّهُ<span class=\"r\">مۡۗ<\/span><\/span> أَلَا بُعۡدٗا لِّثَمُودَ ٦٨", "clips": [{"code": "WS-A-03-W", "label": "استمع وصلًا", "mode": "W"}, {"code": "WS-A-03-Q", "label": "استمع وقفًا", "mode": "Q"}], "note": "يجوز الوقف على ألف <span class=\"q\">فِيهَآۗ<\/span> وزمن لفظها = حركتان، ويُستحب الوقف ثم المتابعة ما بعد الإشارة."}, {"t": "mark", "mark": "ۛ", "ruling": "إن وقفت على الأولى فلا تقف على الثانية", "pre": "قَالَ فَإِنَّهَا مُحَرَّمَةٌ <span class=\"mkw\">عَلَيۡهِ<span class=\"r\">مۡۛ<\/span><\/span>", "post": " أَرۡبَعِينَ <span class=\"mkw\">سَنَ<span class=\"r\">ةٗۛ<\/span><\/span> يَتِيهُونَ فِي ٱلۡأَرۡضِۚ فَلَا تَأۡسَ عَلَى ٱلۡقَوۡمِ ٱلۡفَٰسِقِينَ ٢٦", "clips": [{"code": "WS-A-04-Q", "label": "وقف على الأولى", "mode": "Q"}, {"code": "WS-A-05-W", "label": "وصل الموضعين", "mode": "W"}], "note": "يجوز للقارئ الوقف على موضع ( ۛ) ، فإن وقف على <span class=\"q\">عَلَيۡهِمۡۛ<\/span> ، فلا يجوز له الوقف على <span class=\"q\">سَنَةٗ  ۛ<\/span>."}, {"t": "mark", "mark": "ۘ", "ruling": "يلزم الوقف، ولا يجوز الوصل", "pre": "لَّعَنَهُ <span class=\"mkw\">ٱللَّ<span class=\"r\">هُۘ<\/span><\/span>", "post": " وَقَالَ لَأَتَّخِذَنَّ مِنۡ عِبَادِكَ نَصِيبٗا مَّفۡرُوضٗا ١١٨", "clips": [{"code": "WS-A-06-Q", "label": "استمع وقفًا", "mode": "Q"}, {"code": "WS-A-06-B", "label": "استمع ابتداءً", "mode": "B"}], "note": "يلزم الوقف على لفظ الجلالة <span class=\"q\">ٱللَّهُ ۘ<\/span> ومتابعة التلاوة بالكلمة التي تليها <span class=\"q\">وَقَالَ<\/span>، ولا يجوز وصلهما."}, {"t": "sakt", "pre": "مَآ أَغۡنَىٰ عَنِّي <span class=\"mkw\">مَالِيَ<span class=\"r\">هۡۜ<\/span><\/span>", "post": " ٢٨ هَلَكَ عَنِّي سُلۡطَٰنِيَهۡ ٢٩", "quote": "-وصلًا؛ فوق موضع السكت ـ يقف القارئ دون أخذ نفس، وبزمن= حركتان، ثم يتابع التلاوة.", "clips": [{"code": "WS-B-01-W", "label": "وصلًا بسكتة", "mode": "W"}, {"code": "WS-B-01-Q", "label": "وقفًا", "mode": "Q"}]}, {"t": "mq", "items": [{"word": "إِلَى ٱللَّهِ <span class=\"mkw\">مَرۡجِعُكُ<span class=\"r\">مۡۖ<\/span><\/span> وَهُوَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٌ ٤", "q": "ماذا تفعل عند الإشارة الحمراء؟", "options": ["يجوز الوقف، ويجوز الوصل", "يجوز الوقف، ويُستحب الوصل", "يجوز الوقف، ويُستحب الوقف", "يلزم الوقف، ولا يجوز الوصل", "إن وقفت على الأولى فلا تقف على الثانية"], "correct": 1, "explain": "يجوز الوقف على <span class=\"q\">مَرۡجِعُكُمۡۖ <\/span>، ويُستحب الوصل بما بعد الإشارة بما يضمن تمام المعنى."}, {"word": "كَأَن لَّمۡ يَغۡنَوۡاْ <span class=\"mkw\">فِيهَ<span class=\"r\">آۗ<\/span><\/span> أَلَآ إِنَّ ثَمُودَاْ كَفَرُواْ <span class=\"mkw\">رَبَّهُ<span class=\"r\">مۡۗ<\/span><\/span> أَلَا بُعۡدٗا لِّثَمُودَ ٦٨", "q": "ماذا تفعل عند الإشارة الحمراء؟", "options": ["يجوز الوقف، ويجوز الوصل", "يجوز الوقف، ويُستحب الوصل", "يجوز الوقف، ويُستحب الوقف", "يلزم الوقف، ولا يجوز الوصل", "إن وقفت على الأولى فلا تقف على الثانية"], "correct": 2, "explain": "يجوز الوقف على ألف <span class=\"q\">فِيهَآۗ<\/span> وزمن لفظها = حركتان، ويُستحب الوقف ثم المتابعة ما بعد الإشارة."}, {"word": "لَّعَنَهُ <span class=\"mkw\">ٱللَّ<span class=\"r\">هُۘ<\/span><\/span> وَقَالَ لَأَتَّخِذَنَّ مِنۡ عِبَادِكَ نَصِيبٗا مَّفۡرُوضٗا ١١٨", "q": "ماذا تفعل عند الإشارة الحمراء؟", "options": ["يجوز الوقف، ويجوز الوصل", "يجوز الوقف، ويُستحب الوصل", "يجوز الوقف، ويُستحب الوقف", "يلزم الوقف، ولا يجوز الوصل", "إن وقفت على الأولى فلا تقف على الثانية"], "correct": 3, "explain": "يلزم الوقف على لفظ الجلالة <span class=\"q\">ٱللَّهُ ۘ<\/span> ومتابعة التلاوة بالكلمة التي تليها <span class=\"q\">وَقَالَ<\/span>، ولا يجوز وصلهما."}, {"word": "مَآ أَغۡنَىٰ عَنِّي <span class=\"mkw\">مَالِيَ<span class=\"r\">هۡۜ<\/span><\/span> ٢٨ هَلَكَ عَنِّي سُلۡطَٰنِيَهۡ ٢٩", "q": "وصلتَ إلى إشارة السكت الحمراء ولم تقف عندها. ماذا تفعل؟", "options": ["تسكت دون أخذ نفس بزمن حركتين، ثم تتابع", "تقف وتأخذ نفسًا، ثم تتابع", "تصل دون سكت"], "correct": 0, "explain": "-وصلًا؛ فوق موضع السكت ـ يقف القارئ دون أخذ نفس، وبزمن= حركتان، ثم يتابع التلاوة."}]}, {"t": "say", "tag": "دورك: قِف عند الإشارة كما وقفت", "word": "إِلَى ٱللَّهِ <span class=\"mkw\">مَرۡجِعُكُ<span class=\"r\">مۡۖ<\/span><\/span>", "code": "WS-A-02-Q", "long": true}, {"t": "end"}], "sum": [{"label": "السّكت", "beads": 2}]}};
 const AUDIO = 'audio/';
+const CID = ALL[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(ALL)[0];
+const C = ALL[CID], STEPS = C.steps;
 const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
 const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
-let i = 0, li = 0, score = 0, mine = '';
+let i = 0, li = 0, score = 0, asked = 0, mine = '';
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const COLORS = ['#F0B12E', '#A8231D', '#1F6B6F', '#FBF3E2'];
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-// ---- audio: one player, a list plays in turn ----
+// ---- audio: one player, a list plays in turn; hooks run when it starts and stops ----
 const player = new Audio(); player.preload = 'auto';
-let cur = null, queue = [];
-function stopAll() { queue = []; try { player.pause(); } catch (e) {} if (cur) { cur.classList.remove('on'); cur.innerHTML = cur.dataset.label || PLAY; cur = null; } }
-function playList(srcs, btn) {
-  if (cur === btn) { stopAll(); return; }
-  stopAll(); cur = btn; btn.classList.add('on'); btn.innerHTML = btn.dataset.label ? STOP + ' إيقاف' : STOP; queue = srcs.slice(); next();
+let cur = null, queue = [], onStop = null;
+function stopAll() {
+  queue = []; try { player.pause(); } catch (e) {}
+  if (cur) { cur.classList.remove('on'); cur.innerHTML = cur.dataset.label || PLAY; cur = null; }
+  if (onStop) { const f = onStop; onStop = null; f(); }
 }
-function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player.src = s; const p = player.play(); if (p && p.catch) p.catch(stopAll); }
+function playList(srcs, btn, start, end) {
+  if (cur === btn) { stopAll(); return; }
+  stopAll(); cur = btn; btn.classList.add('on'); btn.innerHTML = btn.dataset.label ? STOP + ' إيقاف' : STOP; queue = srcs.slice();
+  if (start) start(); onStop = end || null; next();
+}
+function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player.src = s; const p = player.play(); if (p && p.catch) p.catch(() => stopAll()); }
 player.addEventListener('ended', () => { if (queue.length) setTimeout(next, 500); else stopAll(); });
-player.addEventListener('error', stopAll);
+player.addEventListener('error', () => stopAll());
 const her = (c) => AUDIO + c + '.mp3';
 
 // ---- deferred 1: a soft click and a short vibration, off unless turned on in the index ----
@@ -170,7 +218,7 @@ async function speechSpan(url) {
   const a = rms.findIndex((v) => v > thr), b = rms.length - 1 - [...rms].reverse().findIndex((v) => v > thr);
   return a < 0 ? 0 : (b - a + 1) * 0.01;
 }
-const sec = (x) => x.toFixed(1).replace('.', '٫').replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+const sec = (x) => AR(x.toFixed(1).replace('.', '٫'));
 
 // ---- microphone: the voice stays on this phone ----
 let R = null;
@@ -187,9 +235,9 @@ function record(btn, onDone) {
 }
 
 const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
-const beads = (half, shown) => `<span class="bead${shown ? ' in' : ''}"></span>${half ? `<span class="bead half${shown ? ' in' : ''}"></span>` : ''}`;
+const beads = (n, shown) => { let h = ''; for (let k = 0; k < Math.floor(n); k++) h += `<span class="bead${shown ? ' in' : ''}"></span>`; if (n % 1) h += `<span class="bead half${shown ? ' in' : ''}"></span>`; return h; };
 function burst(el) {
-  const r = el.getBoundingClientRect();
+  if (!el) return; const r = el.getBoundingClientRect();
   for (let k = 0; k < 26; k++) {
     const s = document.createElement('span'); s.className = 'spark'; s.style.background = COLORS[k % 4];
     const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
@@ -200,6 +248,9 @@ function burst(el) {
 }
 const layer = (mid, foot) => `<div class="layer fade">${thread()}<div class="mid">${mid}</div><div class="foot">${foot}</div></div>`;
 const nextBtn = (label = 'التالي', show = false) => `<button class="next${show ? ' show' : ''}" id="nx">${label}</button>`;
+const hearBtn = (code, label, hidden) => `<div class="hear"${hidden ? ' id="hear" style="visibility:hidden"' : ''}><button class="play" data-p="${code}" aria-label="استمع">${PLAY}</button>${label}</div>`;
+const pills = (clips) => `<div class="cmp">${clips.map((a) => `<button class="pill" data-p="${a.code}" data-mode="${a.mode || ''}" data-label="1">${PLAY} ${a.label}</button>`).join('')}</div>`;
+const book = (q) => q ? `<p class="book"><b>من الكتاب: </b>${q}</p>` : '';
 
 function render() {
   stopAll(); if (R) R.stop();
@@ -209,49 +260,74 @@ function render() {
   app.classList.toggle('fin', s.t === 'end');
   let h = '';
   if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
-      <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">الحروف المتحرّكة</div></div>
-      <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}</div></div>`;
+      <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">${C.title}</div></div>
+      <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}<a class="again" href="./">إلى الفهرس</a></div></div>`;
   if (s.t === 'cover') h = `<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
-      <div class="tag" style="color:var(--saffron)">بابك الآن</div><div class="title">الحروف<br>المتحرّكة</div></div>
+      <div class="tag" style="color:var(--saffron)">الباب</div><div class="title">${C.title.replace(' ', '<br>')}</div></div>
       <div class="foot">${nextBtn('ابدأ', true)}</div></div>
-      <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass"><span class="q">${s.focus}</span></div></div>`;
-  if (s.t === 'learn') h = layer(`<div class="tag">حرف عليه حركة</div>
-      <div class="slip"><div class="glyphs q">${s.glyphs}</div><div class="names"><span>فتحة</span><span>ضمة</span><span>كسرة</span></div></div>
-      <p class="book"><b>من الكتاب: </b>${s.quote}</p>`, nextBtn('التالي', true));
-  if (s.t === 'join') h = layer(`<div class="tag">صِل الكلمتين</div>
-      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt j"><span class="w q">${s.joinedRed}</span></div></div></div>
-      <div class="beads" id="bd">${beads(false)}</div><div class="cap" id="cap"></div>
-      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.wasl}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>
-      ${s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
-      `<button class="act" id="act">صِل</button>${nextBtn()}`);
-  if (s.t === 'stop') h = layer(`<div class="tag">والآن قِف عليها</div>
-      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt s"><span class="w q">${s.stopRed}</span></div></div></div>
-      <div class="beads" id="bd">${beads(true)}</div><div class="cap" id="cap"></div>
-      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.waqf}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>`,
-      `<button class="act" id="act">قِف</button>${nextBtn()}`);
-  if (s.t === 'listen') {
-    const it = s.items[li];
-    h = layer(`<div class="tag">اسمع: وصلت أم وقفت؟</div>
+      <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass${s.mark ? ' gmark' : ''}"><span class="q">${s.focus}</span></div></div>`;
+  if (s.t === 'learn') h = layer(`<div class="tag">${s.tag}</div>
+      <div class="slip"><div class="glyphs q">${s.glyphs}</div><div class="names">${s.names.map((x) => `<span>${x}</span>`).join('')}</div></div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'letters') h = layer(`<div class="tag">حرف فوقه سكون</div>
+      <div class="slip lt"><div class="row shake"><span class="ls">${s.shake.split(' ').map((x) => `<b class="r">${x}</b>`).join('')}</span><span class="lsay">${s.sayShake}</span></div>
+        <div class="row"><span class="ls rest">${s.rest}</span><span class="lsay">${s.sayRest}</span></div></div>
+      <div class="beads">${beads(1.5, true)}</div><div class="cap">حركة + بعض حركة، في الحالتين</div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'join' || s.t === 'stop') {
+    const stop = s.t === 'stop';
+    h = layer(`<div class="tag">${stop ? 'والآن قِف عليها' : 'صِل الكلمتين'}</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt ${stop ? 's' : 'j'}"><span class="w q">${stop ? s.stopRed : s.joinedRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(stop ? 1.5 : 1)}</div><div class="cap" id="cap"></div>
+      ${hearBtn(stop ? s.waqf : s.wasl, 'بصوت المؤلّفة', true)}
+      ${!stop && s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
+      `<button class="act" id="act">${stop ? 'قِف' : 'صِل'}</button>${nextBtn()}`);
+  }
+  if (s.t === 'shake') h = layer(`<div class="tag">قِف عليها، وانظر إلى الحرف الأحمر</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.word}</span></div><div class="alt s ${s.shakes ? 'shake' : 'still'}"><span class="w q">${s.stopRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(1.5)}</div><div class="cap" id="cap"></div>
+      ${hearBtn(s.code, 'بصوت المؤلّفة', true)}`, `<button class="act" id="act">قِف</button>${nextBtn()}`);
+  if (s.t === 'listen' || s.t === 'pick') {
+    const it = s.items[li], pick = s.t === 'pick';
+    h = layer(`<div class="tag">${pick ? 'اسمع: يهتزّ أم يثبت؟' : 'اسمع: وصلت أم وقفت؟'}</div>
       <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
       <div class="slip"><div class="words" style="height:100px"><span class="w q">${it.word}</span></div><div id="said"></div></div>
-      <div class="hear"><button class="play" data-p="${it.code}" aria-label="استمع">${PLAY}</button>استمع إليها</div>
-      <div class="tiles"><button class="tile" data-stop="0"><span class="lab">وصلت</span><span class="beads">${beads(false, true)}</span></button>
-        <button class="tile" data-stop="1"><span class="lab">وقفت</span><span class="beads">${beads(true, true)}</span></button></div>
+      ${hearBtn(it.code, 'استمع إليها')}
+      <div class="tiles">${pick
+        ? `<button class="tile" data-ans="1"><span class="lab">يهتزّ</span><span class="mini shake"><b>ق</b></span><small>في مخرجه</small></button><button class="tile" data-ans="0"><span class="lab">يثبت</span><span class="mini"><b>ع</b></span><small>في مخرجه</small></button>`
+        : `<button class="tile" data-ans="0"><span class="lab">وصلت</span><span class="beads">${beads(1, true)}</span></button><button class="tile" data-ans="1"><span class="lab">وقفت</span><span class="beads">${beads(1.5, true)}</span></button>`}</div>
       <div class="cap" id="cap"></div>`, nextBtn());
   }
-  if (s.t === 'say') h = layer(`<div class="tag">دورك: قِف عليها كما وقفت</div>
-      <div class="slip"><div class="words"><span class="w q">${s.word}</span></div></div>
-      <div class="hear"><button class="play" data-p="${s.code}" aria-label="استمع">${PLAY}</button>اسمعها أولًا</div>
+  if (s.t === 'marks') h = layer(`<div class="tag">إشارات الوقف</div>
+      <div class="slip marklist">${s.marks.map((m) => `<div><span class="mk q"><span>${m.mark}</span></span><span>${m.ruling}</span></div>`).join('')}</div>${book(s.quote)}`, nextBtn('التالي', true));
+  if (s.t === 'mark') h = layer(`<div class="tag">${s.ruling}</div>
+      <div class="slip ay"><div class="mkbig q"><span>${s.mark}</span></div><div class="ayah q" id="ay"><span class="pre">${s.pre}</span><span class="post">${s.post}</span></div></div>
+      ${pills(s.clips)}${book(s.note)}`, nextBtn('التالي', true));
+  if (s.t === 'sakt') h = layer(`<div class="tag">السّكت: سكتة دون نفس</div>
+      <div class="slip ay"><div class="ayah q" id="ay"><span class="pre">${s.pre}</span><span class="sgap" id="gap">${beads(2)}</span><span class="post">${s.post}</span></div></div>
+      <div class="cap" id="cap"></div><div id="after" style="visibility:hidden">${pills(s.clips)}</div>${book(s.quote)}`,
+      `<button class="act" id="act">صِل</button>${nextBtn()}`);
+  if (s.t === 'mq') {
+    const it = s.items[li];
+    h = layer(`<div class="tag">${it.q}</div>
+      <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="slip ay"><div class="ayah q">${it.word}</div></div>
+      <div class="olist">${it.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="cap" id="cap"></div>`, nextBtn());
+  }
+  if (s.t === 'say') h = layer(`<div class="tag">${s.tag}</div>
+      <div class="slip"><div class="words ${s.long ? 'long' : ''}"><span class="w q">${s.word}</span></div></div>
+      ${hearBtn(s.code, 'اسمعها أولًا')}
       <button class="mic" id="mic" aria-label="سجّل">${MIC}</button>
-      <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="قراءتك">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="هي ثم أنت">${PLAY} هي ثم أنت</button></div>
+      <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="1">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="1">${PLAY} هي ثم أنت</button></div>
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
       <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
   if (s.t === 'end') h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
-      <div class="sum slip" style="padding:18px 22px"><div><b>وصلًا</b><span class="beads">${beads(false, true)}</span></div><div><b>وقفًا</b><span class="beads">${beads(true, true)}</span></div></div>
-      <div class="cap">سمعت وميّزت ${'٠١٢٣'[score]} من ٣</div>`, `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الدرس</button>`);
+      <div class="sum slip" style="padding:18px 22px">${C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('')}</div>
+      ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
+      `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   app.innerHTML = h;
   wire(s);
 }
+
 function wire(s) {
   const $ = (q) => app.querySelector(q);
   const nx = $('#nx'), act = $('#act'), cap = $('#cap');
@@ -259,29 +335,48 @@ function wire(s) {
   app.querySelectorAll('[data-p]').forEach((b) => {
     if (b.dataset.label) b.dataset.label = b.innerHTML;
     b.addEventListener('click', () => {
-      const p = b.dataset.p;
-      playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b);
+      const p = b.dataset.p, m = b.dataset.mode, ay = $('#ay');
+      // stop marks: her stop dims what follows the mark, her new start dims what came before
+      const start = ay && m ? () => { ay.classList.remove('cut', 'from', 'full'); ay.classList.add(m === 'Q' ? 'cut' : m === 'B' ? 'from' : 'full'); } : null;
+      const end = ay && m ? () => ay.classList.remove('cut', 'from', 'full') : null;
+      playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b, start, end);
     });
   });
   app.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => playList([b.dataset.u], b)));
   if (act) act.addEventListener('click', () => {
     act.style.display = 'none';
+    if (s.t === 'sakt') {
+      $('#ay').classList.add('open'); const bs = [...app.querySelectorAll('#gap .bead')];
+      bs.forEach((b, k) => setTimeout(() => { b.classList.add('in'); fx('tick'); }, 700 + k * 450));
+      setTimeout(() => { cap.textContent = 'بزمن حركتين، ثم تتابع'; $('#after').style.visibility = 'visible'; nx.classList.add('show'); }, 1700);
+      return;
+    }
     $('#wd').classList.add(s.t === 'join' ? 'joined' : 'stopped');
     const bs = [...app.querySelectorAll('#bd .bead')];
     setTimeout(() => { bs[0].classList.add('in'); fx('tick'); if (s.t === 'join') cap.textContent = 'حركة واحدة'; }, 900);
-    if (s.t === 'stop') setTimeout(() => { bs[1].classList.add('in'); fx('tick'); cap.textContent = 'حركة + بعض حركة'; }, 1450);
+    if (bs[1]) setTimeout(() => { bs[1].classList.add('in'); fx('tick'); cap.textContent = s.t === 'shake' ? s.say : 'حركة + بعض حركة'; }, 1450);
     setTimeout(() => { $('#hear').style.visibility = 'visible'; const m = $('#minsh'); if (m) m.style.visibility = 'visible'; nx.classList.add('show'); }, 1700);
   });
-  if (s.t === 'listen') {
+  if (s.t === 'listen' || s.t === 'pick') {
     const it = s.items[li]; let tried = false;
     app.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
       if (nx.classList.contains('show')) return;
-      if ((t.dataset.stop === '1') === it.stop) {
-        if (!tried) score++;
+      if ((t.dataset.ans === '1') === it.yes) {
+        if (!tried) score++; asked++;
         t.classList.add('right'); burst(t); fx('yes'); nx.classList.add('show');
-        $('#said').innerHTML = `<div class="said q">${it.said}</div>` + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
-        cap.textContent = it.stop ? 'وقفت عليها: سكّنت آخرها' : 'وصلتها بما بعدها: بحركتها';
+        $('#said').innerHTML = (it.form ? `<div class="said q">تقف عليها: ${it.form}</div>` : '') + (it.said ? `<div class="said q">${it.said}</div>` : '') + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
+        cap.textContent = it.why;
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
+  if (s.t === 'mq') {
+    const it = s.items[li]; let tried = false;
+    app.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      if (+o.dataset.k === it.correct) {
+        if (!tried) score++; asked++;
+        o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show'); cap.innerHTML = `<span class="book" style="display:block">من الكتاب: ${it.explain}</span>`;
+      } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); }
     }));
   }
   if (s.t === 'say') {
@@ -301,13 +396,14 @@ function wire(s) {
       }).catch(() => { box.innerHTML = '<div class="mrow">تعذّر القياس في هذا المتصفح</div>'; });
     }));
   }
+  if (s.t === 'end') { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
   if (nx) nx.addEventListener('click', () => {
-    if (s.t === 'listen' && li < s.items.length - 1) { li++; render(); return; }
-    li = 0; i = (i + 1) % STEPS.length; if (i === 0) score = 0;
+    if ((s.t === 'listen' || s.t === 'pick' || s.t === 'mq') && li < s.items.length - 1) { li++; render(); return; }
+    li = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
     render();
-    if (STEPS[i].t === 'end') setTimeout(() => burst($('#well') || document.getElementById('well')), 200);
   });
 }
+window.addEventListener('hashchange', () => location.reload());
 render();
 
 </script>
