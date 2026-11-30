@@ -61,9 +61,9 @@ Dr. Ayman approved the new look and asked for it on the site, with the deferred 
 - **Not built:** chapters 4 to 9, the 9-into-6 sessions decision, the app stack.
 - **To confirm:** the order of chapters 4 to 9 on the path, and which lesson number الحروف المتحرّكة is in the book (the data says lesson 2).
 
-## All nine chapters (2026-11-30, built, not yet published)
+## All nine chapters (2026-11-30, live on the main site)
 
-Dr. Ayman asked to build every chapter, then have the author review them all.
+Dr. Ayman asked to build every chapter, then have the author review them all. He chose the main site for the review; it went live at gh-pages 5b5b7b6, and a walk through all nine chapters on the live site found no errors.
 
 - **Order:** the book's, from the course map: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء. Decided: the path follows the book (الوقف والسّكت moves from 3rd to 8th).
 - **Build:** `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>`. The book dir holds course.json (prototype/course_map.py from the book docx and the v3 list), red.json (her tables with her red letters), sunniya_reader_list.csv, asr.json and audio/ (the 307 automatic cuts, from gh-pages commit 4ce27d2).
@@ -72,6 +72,18 @@ Dr. Ayman asked to build every chapter, then have the author review them all.
 - **Not used:** al-Minshawi's 158 approved cuts (no audio files here); sections MD-H and L6-I had no usable example.
 - **Display fixes:** the lesson page now scrolls and keeps the button bar in reach; the open double damma (U+065E in the source) is drawn as U+08F1, the same mark, because the Quranic font cannot draw U+065E. The confirmed page under classic/ still has 2 of them.
 - **Wording to review with the author:** section titles come from the approved list, with classical names removed; the chapters' one-line descriptions and end summaries are mine.
+
+## Start here (as of 2026-11-30)
+
+- **Site:** https://maftayyun.github.io/Tilawa/ (gh-pages): the index and all nine chapters in lesson.html; the earlier confirmed page at /classic/.
+- **Code:** this branch, `claude/site-design-approach-c0cay3`, folder `site3/` (build.py, book_chapters.py, lesson.js, lesson_tpl.html, index_tpl.html).
+- **Drive, folder «Tilawa» → «site-v3 (30 Nov 2026)»:**
+  - `images/`: the eight images the site uses (bg, bgplain, arch, lens, page, cover, end, end2), from Dr. Ayman's Higgsfield generations. The originals are in his Higgsfield workspace.
+  - `site-build-inputs-2026-11-30.zip`: course.json, red.json, asr.json, clip-check.txt and a README. With the book's clips (gh-pages audio/, all 307 at commit 4ce27d2) they rebuild the site.
+  - `HANDOFF.md`: a copy of this file.
+- **Rebuild:** download the zip and the images; put the images in one folder and the zip's files plus `audio/` (the 307 clips) in another; run `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>`; copy index.html, lesson.html and new audio to gh-pages.
+- **Checks to run before publishing:** the build stops if a clip is missing; walk every chapter at 360×640 with Playwright and confirm the «التالي» button stays on screen (the walker used is described in the session notes: click every action, answer every question, record with a fake microphone).
+- **Waiting on the author's review:** all nine chapters, my wording (chapter descriptions, end summaries, short guiding lines), the 26 clips left out, and her open questions in the project doc.
 
 ## Waiting on Dr. Ayman
 
