@@ -42,6 +42,13 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 4. Walk every chapter at 360×640 with Playwright before publishing: tap every action, answer every question, record with a fake microphone, and check that the «التالي» button stays on screen.
 5. Copy index.html, lesson.html and any new audio to gh-pages.
 
+## How each card is built (fixed 30 Nov, after Dr. Ayman found examples that did not match their recording)
+
+- **The cause:** clips were placed on table rows by course.json's automatic row matching, and the check only confirmed that each clip said its own words, not that they were the words on the card. 31 cards were affected.
+- **Now:** every card starts from its code in the approved list (her marked words and their ayah, or al-Minshawi's from menshawi_cuts.csv). A book table row lends its joined, stop and start forms only when its word equals the code's words and sits in that ayah.
+- **The gate:** site3/book_chapters.py stops the build if any card's word differs from its clip's words or is not in the clip's ayah. An independent check after the build found 0 mismatches in 369 cards with a clip.
+- **Al-Minshawi:** site3/minshawi_cuts.py downloads each approved ayah from EveryAyah and cuts it at the listed words by quran-align's word timings. 132 of his 158 clips passed the speech check and are on the site, marked «بصوت المنشاوي». On Drive: «Tilawa/menshawi-cuts (approved codes)/menshawi-index.csv»; the clips themselves are on gh-pages audio/ (the zip of 7 MB was over the upload limit here).
+
 ## How the clips are checked
 
 - Speech recognition hears each clip. A clip is used only if her marked words (⟦ ⟧ in the reader list) are heard in it, and a stop clip ends on them or a start clip begins on them.
@@ -62,7 +69,6 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 **Not built:**
 - The chapter checkpoint (a recitation sent to the author).
-- Al-Minshawi's 158 approved cuts: there are no audio files here.
 - Sections MD-H and L6-I: no usable example.
 - Accounts, and the app stack.
 
