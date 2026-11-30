@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلاوة · الفهرس</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0E4F55;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#F0B12E;--muted:rgba(246,234,208,.7)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
+.bgfix{position:fixed;top:0;bottom:0;left:50%;width:min(460px,100%);transform:translateX(-50%) scaleX(-1);background:var(--teal) url(__BG__) center/cover no-repeat;z-index:0}
+.app{position:relative;z-index:1;max-width:460px;min-height:100%;margin:0 auto;padding:0 0 40px;overflow:hidden}
+.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(8,52,56,.0),rgba(8,52,56,.0))}
+.head small{color:var(--saffron);font-weight:600;font-size:13px}
+.head h1{font-size:30px;line-height:1.3;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(8,52,56,.8);border-radius:99px;padding:8px 14px;width:max-content}
+.prog .bar{width:120px;height:8px;border-radius:4px;background:rgba(246,234,208,.2);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:6%;background:var(--saffron);border-radius:4px}
+.prog span{font-size:13px}
+/* the path */
+.path{position:relative;margin-top:8px}
+.path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stop{position:relative;height:150px;display:flex;align-items:center}
+.node{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;
+  background:repeating-conic-gradient(from 0deg,#A8231D 0 15deg,#F0B12E 15deg 30deg,#1F6B6F 30deg 45deg);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
+.node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
+.node b{position:relative;font-size:28px;color:var(--red);font-weight:700}
+.node.lock{filter:grayscale(.85) brightness(.75);cursor:default}
+.node.lock b{color:#6B5A44;font-size:22px}
+.node.now{width:104px;height:104px;animation:float 3s ease-in-out infinite}
+.node.now::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--saffron);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.3)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.label{position:absolute;max-width:170px;background:rgba(8,52,56,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.label b{display:block;font-size:15px;line-height:1.4}
+.label small{font-size:12px;color:var(--muted)}
+.label.now{background:var(--cream);color:var(--ink)}.label.now small{color:#7a5a1c;font-weight:600}
+.r .node{right:44px}.r .label{left:30px}
+.l .node{left:44px}.l .label{right:30px}
+.lens{position:absolute;width:92px;aspect-ratio:480/515;background:url(__LENS__) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));transform:rotate(-8deg)}
+/* the sheet that opens a chapter */
+.sheet{position:fixed;left:50%;bottom:0;width:min(460px,100%);transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:#F4E6C8 url(__PAGE__) center/cover;color:var(--ink);border-radius:24px 24px 0 0;padding:0 0 24px;box-shadow:0 -20px 40px -10px rgba(0,0,0,.6);z-index:5;overflow:hidden}
+.sheet.open{transform:translate(-50%,0)}
+.sheet .img{height:200px;background:url(__COVER__) center 62%/cover}
+.sheet .in{padding:16px 22px 0;display:flex;flex-direction:column;gap:10px}
+.sheet h2{font-size:24px}
+.sheet p{font-size:15px;line-height:1.8;color:#5b4528}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:12px;background:rgba(168,35,29,.1);color:var(--red);border-radius:99px;padding:3px 10px;font-weight:600}
+.go{height:56px;border-radius:28px;border:0;background:var(--teal);color:var(--cream);font:700 17px 'Readex Pro';cursor:pointer;margin-top:6px;display:grid;place-items:center;text-decoration:none}
+.fxbtn{margin-top:10px;background:rgba(8,52,56,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
+.fxbtn[aria-pressed=true]{background:var(--saffron);color:#3A2306;border-color:var(--saffron)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
+.shade.open{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgfix"></div>
+<main class="app">
+  <div class="head"><small>سناء صبحي الحطاب</small><h1>السنية في<br>التلاوة العملية</h1>
+    <div class="prog"><div class="bar"><i></i></div><span>بابك الآن: الحروف المتحرّكة</span></div>
+    <button class="fxbtn" id="fx" aria-pressed="false">نقر واهتزاز: <b>مطفأ</b></button></div>
+  <div class="path" id="path"></div>
+</main>
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet"><div class="img"></div><div class="in">
+  <h2>الحروف المتحرّكة</h2>
+  <p>حرف عليه فتحة أو ضمة أو كسرة: كيف تقرؤه إذا وصلت، وكيف تقرؤه إذا وقفت.</p>
+  <div class="steps"><span>صِل وقِف</span><span>اسمع وميّز</span><span>دورك</span><span>بصوت المؤلّفة</span></div>
+  <a class="go" href="lesson.html">ابدأ الباب</a></div></div>
+<script>
+const CH = __CH__;
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const path = document.getElementById('path');
+path.innerHTML = CH.map((c, k) => {
+  const side = k % 2 ? 'l' : 'r', now = c.state === 'now', lock = c.state === 'lock';
+  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '🔒︎' : AR(k + 1)}</b></button>
+    <div class="label ${now ? 'now' : ''}"><b>${c.title}</b><small>${now ? 'ابدأ من هنا' : c.state === 'soon' ? 'بالشكل السابق' : 'يُفتح لاحقًا'}</small></div>
+    ${now ? '<div class="lens" style="' + (side === 'r' ? 'right:118px' : 'left:118px') + ';top:4px"></div>' : ''}</div>`;
+}).join('');
+// the thread that links the stops, drawn through their centres
+requestAnimationFrame(() => {
+  const r = path.getBoundingClientRect();
+  const pts = [...path.querySelectorAll('.node')].map((n) => { const b = n.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`; }
+  path.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${r.width} ${r.height}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#F0B12E" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/></svg>`);
+});
+const sheet = document.getElementById('sheet'), shade = document.getElementById('shade');
+path.addEventListener('click', (e) => {
+  const n = e.target.closest('.node'); if (!n || n.disabled) return;
+  const c = CH[+n.dataset.k];
+  if (c.state === 'now') { sheet.classList.add('open'); shade.classList.add('open'); } else if (c.href) location.href = c.href;
+});
+// clicks and vibration stay off unless the learner turns them on (the author has not decided yet)
+const fxb = document.getElementById('fx');
+const fxShow = (on) => { fxb.setAttribute('aria-pressed', on); fxb.querySelector('b').textContent = on ? 'مشغّل' : 'مطفأ'; };
+let fxOn = false; try { fxOn = localStorage.getItem('tilawa-fx') === '1'; } catch (e) {}
+fxShow(fxOn);
+fxb.addEventListener('click', () => { fxOn = !fxOn; try { localStorage.setItem('tilawa-fx', fxOn ? '1' : '0'); } catch (e) {} fxShow(fxOn); if (fxOn && navigator.vibrate) navigator.vibrate(22); });
+shade.addEventListener('click', () => { sheet.classList.remove('open'); shade.classList.remove('open'); });
+</script>
+</body>
+</html>

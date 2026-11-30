@@ -48,6 +48,19 @@ Dr. Ayman approved fixing the three chapters, including the two confirmed ones. 
 - **Checked:** every screen walked at 360 and 390 px, light and dark, no errors; the Quranic text and every clip are identical to the confirmed page.
 - **Not done (needs her raw takes or Dr. Ayman):** clipped endings in some الوقف والسّكت clips (WS-B-05-Q, WS-B-04-W, WS-B-02-W …), a possibly repeated word in WS-B-02-W, the end of L2-A-01-Q, «كـَلَّا» with a tatweel, noindex or a password until the rights are written.
 
+## Site v3 (2026-11-30): live at the root
+
+Dr. Ayman approved the new look and asked for it on the site, with the deferred items working.
+
+- **Build:** `python3 -I site3/build.py <confirmed index.html> <images dir> <out dir>`; the images dir holds his six Higgsfield images as webp (bg, arch, lens, page, cover, end). They are on `gh-pages/assets/`.
+- **On the site:** `index.html` (the path of chapters), `lesson.html` (الحروف المتحرّكة in ten steps, her voice), `classic/` (the confirmed page, unchanged except for the audio path). Chapters 2 and 3 on the path open their classic pages.
+- **Deferred items now running as trials:**
+  - al-Minshawi: the whole ayah (Aal Imran 101) from EveryAyah on the join steps. EveryAyah's terms are still not checked.
+  - Automatic check: after «دورك» the page compares how long the learner's reading lasts with hers. It does not judge pronunciation.
+  - Clicks and vibration: a switch on the index, off by default (the author has not answered). Vibration does not work on iPhone.
+- **Not built:** chapters 4 to 9, the 9-into-6 sessions decision, the app stack.
+- **To confirm:** the order of chapters 4 to 9 on the path, and which lesson number الحروف المتحرّكة is in the book (the data says lesson 2).
+
 ## Waiting on Dr. Ayman
 
 1. **His look at الحروف المتحرّكة on his phone.** No new chapter until then.
