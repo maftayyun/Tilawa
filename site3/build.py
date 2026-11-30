@@ -3,13 +3,15 @@
 The chapters already confirmed stay available in their earlier form under classic/.
 Every Quranic word, form, rule and clip comes from the data inside the confirmed page; nothing Quranic is typed here.
 
-usage: build.py <confirmed index.html> <images dir> <out dir>
+usage: build.py <confirmed index.html> <images dir> <out dir> [<book dir>]
+  book dir (optional) builds the six other chapters: course.json, red.json, sunniya_reader_list.csv, asr.json, audio/ (see book_chapters.py)
   images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp cover.webp end.webp end2.webp (Dr. Ayman's Higgsfield images)
   out dir receives index.html, lesson.html, assets/, classic/index.html
 """
 import json, os, re, shutil, sys
 
 src, imgs, out = sys.argv[1:4]
+bookdir = sys.argv[4] if len(sys.argv) > 4 else None
 here = os.path.dirname(os.path.abspath(__file__))
 page = open(src, encoding='utf-8').read().replace("'../audio/' +", "'audio/' +")  # the confirmed page, at the root or under classic/
 AUD = next(d for d in (os.path.join(os.path.dirname(src), 'audio'), os.path.join(os.path.dirname(src), '..', 'audio')) if os.path.isdir(d))
@@ -139,6 +141,25 @@ codes = set(re.findall(r'"(?:code|wasl|waqf)": "([A-Z0-9-]+)"', json.dumps(chapt
 assert all(have(c) for c in codes), [c for c in codes if not have(c)]
 print('clips used', len(codes))
 
+# the six other chapters, in the book's order around the three above
+ORDER = ['haraka', 'sakin', 'tafkhim', 'shadda', 'muarra', 'tanwin', 'madd', 'waqf', 'ibtida']
+more = {}
+if bookdir:
+    sys.path.insert(0, here)
+    import book_chapters
+    more, passed, failed = book_chapters.build(*(os.path.join(bookdir, n) for n in ('course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio')))
+    new_codes = set(re.findall(r'"code": "([A-Z0-9a-z-]+)"', json.dumps(more)))
+    os.makedirs(os.path.join(out, 'audio'), exist_ok=True)
+    for c in new_codes:
+        shutil.copy(os.path.join(bookdir, 'audio', c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
+    with open(os.path.join(out, 'clip-check.txt'), 'w', encoding='utf-8') as fh:   # for whoever listens next
+        fh.write('Clips left out: the words heard did not match the words she marked\n')
+        for c, want, got in failed:
+            fh.write(f'{c}\twant: {want}\theard: {got}\n')
+    print('new chapters:', {k: len(v['steps']) for k, v in more.items()}, '| clips used', len(new_codes), '| left out', len(failed))
+chapters.update(more)
+chapters = {k: chapters[k] for k in ORDER if k in chapters}
+
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'cover', 'end', 'end2'):
@@ -150,6 +171,8 @@ js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace
 lesson = lesson.replace('__JS__', js)
 for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'COVER', 'END'):
     lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
+# the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark
+lesson = lesson.replace('\u065e', '\u08f1')
 open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson)
 
 # the index: the confirmed chapters first, in the site's order; the rest locked
@@ -159,8 +182,10 @@ DESC = {'haraka': ('حرف عليه فتحة أو ضمة أو كسرة: كيف �
         'sakin': ('حرف فوقه سكون: خمسة حروف تهتزّ في مخرجها، وسائرها يثبت.', ['قِف وانظر', 'يهتزّ أم يثبت؟', 'دورك']),
         'waqf': ('إشارات الوقف الخمس في آياتها، والسّكت: سكتة دون نفس.', ['الإشارات', 'السّكت', 'دورك'])}
 assert titles == [chapters[c['id']]['title'] for c in DATA['chapters']]
-ch = [{'id': c['id'], 'title': c['title'], 'href': 'lesson.html#' + c['id'], 'desc': DESC[c['id']][0], 'tags': DESC[c['id']][1]} for c in DATA['chapters']]
-ch += [{'title': t, 'lock': True} for t in rest]
+for k, v in more.items():
+    DESC[k] = (v['desc'], v['tags'])
+ch = [{'id': k, 'title': chapters[k]['title'] if k in chapters else t, 'href': 'lesson.html#' + k, 'desc': DESC[k][0], 'tags': DESC[k][1]} if k in chapters else {'title': t, 'lock': True}
+      for k, t in zip(ORDER, ['الحروف المتحرّكة', 'الحروف السّاكنة', 'التفخيم أو الترقيق', 'الحروف المشدّدة', 'الحروف المعرّاة', 'الحروف المنوّنة', 'الأصوات المدّيّة', 'الوقف والسّكت', 'الابتداء'])]
 idx = open(os.path.join(here, 'index_tpl.html'), encoding='utf-8').read().replace('__CH__', json.dumps(ch, ensure_ascii=False))
 idx = idx.replace('__BG__', A('bgplain.webp'))  # the index: the same paper below its saffron corner, so the title sits on teal
 for k in ('LENS', 'PAGE', 'COVER'):

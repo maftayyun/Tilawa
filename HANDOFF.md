@@ -61,6 +61,18 @@ Dr. Ayman approved the new look and asked for it on the site, with the deferred 
 - **Not built:** chapters 4 to 9, the 9-into-6 sessions decision, the app stack.
 - **To confirm:** the order of chapters 4 to 9 on the path, and which lesson number الحروف المتحرّكة is in the book (the data says lesson 2).
 
+## All nine chapters (2026-11-30, built, not yet published)
+
+Dr. Ayman asked to build every chapter, then have the author review them all.
+
+- **Order:** the book's, from the course map: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء. Decided: the path follows the book (الوقف والسّكت moves from 3rd to 8th).
+- **Build:** `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>`. The book dir holds course.json (prototype/course_map.py from the book docx and the v3 list), red.json (her tables with her red letters), sunniya_reader_list.csv, asr.json and audio/ (the 307 automatic cuts, from gh-pages commit 4ce27d2).
+- **The six new chapters** (site3/book_chapters.py): one step per book section: her rule word for word (chosen by hand per section, see RULES), then her table rows. Tapping صِل، قِف or ابدأ turns the word into her written form and plays her clip; the column header, in her words, is shown above. A listening question at the end of each chapter (which form did she read; for التفخيم أو الترقيق: تُفخّم أم تُرقّق), then دورك.
+- **Clip check:** every clip was heard by speech recognition (faster-whisper medium, greedy). A clip is used only if her marked words are heard in it, and a stop or start clip ends or begins on them. 173 used; 26 left out (listed in clip-check.txt next to the build): TR-B-11-W TR-B-13-Q TR-B-18-Q TR-C-06-Q TR-I-03-Q TR-I-07-Q TR-L-01-W L4-A-02-Q L4-A-04-W L4-A-04-Q L4-A-11-W L4-C-01-Q L5-A-10-Q L5-E-01-W L5-E-05-Q L5-F-03-W MD-A-03-Q MD-F-01-W L6-E-03-B L6-E-06-B L6-E-12-B L6-E-20-B L6-F-03-B L6-H-01-B L6-I-01-B L6-I-02-B. Nobody has listened to the 173 yet.
+- **Not used:** al-Minshawi's 158 approved cuts (no audio files here); sections MD-H and L6-I had no usable example.
+- **Display fixes:** the lesson page now scrolls and keeps the button bar in reach; the open double damma (U+065E in the source) is drawn as U+08F1, the same mark, because the Quranic font cannot draw U+065E. The confirmed page under classic/ still has 2 of them.
+- **Wording to review with the author:** section titles come from the approved list, with classical names removed; the chapters' one-line descriptions and end summaries are mine.
+
 ## Waiting on Dr. Ayman
 
 1. **His look at الحروف المتحرّكة on his phone.** No new chapter until then.

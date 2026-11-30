@@ -152,6 +152,26 @@ function render() {
       <div class="olist">${it.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
       <div class="cap" id="cap"></div>`, nextBtn());
   }
+  if (s.t === 'rows') {
+    const it = s.items[li];
+    h = layer(`<div class="tag">${s.tag}</div>
+      ${s.items.length > 1 ? `<div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      <div class="slip rw">${it.label ? `<div class="rlab">${it.label}</div>` : ''}<div class="words long"><span class="w q" id="rw">${it.word}</span></div><div class="rcap" id="rcap"></div></div>
+      <div class="acts">${it.acts.map((a, k) => `<button class="act2" data-k="${k}">${a.code ? PLAY + ' ' : ''}${a.label}</button>`).join('')}</div>
+      <div id="said"></div>
+      ${s.quote.length ? `<details class="bookd"${li === 0 ? ' open' : ''}><summary>من الكتاب</summary>${s.quote.map((q) => `<p>${q}</p>`).join('')}</details>` : ''}`, nextBtn());
+  }
+  if (s.t === 'hear' || s.t === 'verdict') {
+    const it = s.items[li], v = s.t === 'verdict';
+    h = layer(`<div class="tag">${v ? 'اسمع: تُفخّم أم تُرقّق؟' : 'اسمع: أيّها قرأت؟'}</div>
+      <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
+      ${v ? `<div class="slip"><div class="words long"><span class="w q">${it.word}</span></div></div>` : ''}
+      ${hearBtn(it.code, 'استمع إليها')}
+      <div class="${v ? 'tiles' : 'olist'}">${v
+        ? `<button class="tile" data-ans="1"><span class="lab">تُفخّم</span><small>تسمين الحرف</small></button><button class="tile" data-ans="0"><span class="lab">تُرقّق</span><small>تنحيف الحرف</small></button>`
+        : it.options.map((o, k) => `<button class="opt q formopt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div id="said"></div><div class="cap" id="cap"></div>`, nextBtn());
+  }
   if (s.t === 'say') h = layer(`<div class="tag">${s.tag}</div>
       <div class="slip"><div class="words ${s.long ? 'long' : ''}"><span class="w q">${s.word}</span></div></div>
       ${hearBtn(s.code, 'اسمعها أولًا')}
@@ -160,7 +180,7 @@ function render() {
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
       <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
   if (s.t === 'end') h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
-      <div class="sum slip" style="padding:18px 22px">${C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('')}</div>
+      <div class="sum slip" style="padding:18px 22px">${C.sum ? C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('') : C.sumText.map((r) => `<div><b>${r.label}</b><span class="stext">${r.text}</span></div>`).join('')}</div>
       ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
       `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   app.innerHTML = h;
@@ -208,6 +228,30 @@ function wire(s) {
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
     }));
   }
+  if (s.t === 'rows') {
+    const it = s.items[li], rw = $('#rw'), rcap = $('#rcap');
+    app.querySelectorAll('.act2').forEach((b) => b.addEventListener('click', () => {
+      const a = it.acts[+b.dataset.k];
+      app.querySelectorAll('.act2').forEach((x) => x.classList.toggle('sel', x === b));
+      rw.classList.add('swap'); setTimeout(() => { rw.innerHTML = a.form; rw.classList.remove('swap'); }, 180);
+      rcap.textContent = [a.cap, a.note].filter(Boolean).join(' · ');
+      $('#said').innerHTML = a.said ? `<div class="said q small2">${a.said}</div>` : '';
+      fx('tick'); nx.classList.add('show');
+      if (a.code) { b.dataset.label = b.dataset.label || b.innerHTML; playList([her(a.code)], b); }
+    }));
+  }
+  if (s.t === 'hear' || s.t === 'verdict') {
+    const it = s.items[li]; let tried = false;
+    app.querySelectorAll(s.t === 'verdict' ? '.tile' : '.opt').forEach((o) => o.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      const ok = s.t === 'verdict' ? (o.dataset.ans === '1') === it.yes : +o.dataset.k === it.correct;
+      if (ok) {
+        if (!tried) score++; asked++;
+        o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show');
+        $('#said').innerHTML = `<div class="said q small2">${it.said}</div>`;
+      } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
   if (s.t === 'mq') {
     const it = s.items[li]; let tried = false;
     app.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
@@ -237,7 +281,7 @@ function wire(s) {
   }
   if (s.t === 'end') { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
   if (nx) nx.addEventListener('click', () => {
-    if ((s.t === 'listen' || s.t === 'pick' || s.t === 'mq') && li < s.items.length - 1) { li++; render(); return; }
+    if (['listen', 'pick', 'mq', 'rows', 'hear', 'verdict'].includes(s.t) && li < s.items.length - 1) { li++; render(); return; }
     li = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
     render();
   });
