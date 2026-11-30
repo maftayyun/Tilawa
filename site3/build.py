@@ -8,7 +8,7 @@ usage: build.py <confirmed index.html> <images dir> <out dir> [<book dir>]
   images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp cover.webp end.webp end2.webp (Dr. Ayman's Higgsfield images)
   out dir receives index.html, lesson.html, assets/, classic/index.html
 """
-import json, os, re, shutil, sys
+import csv, json, os, re, shutil, sys
 
 src, imgs, out = sys.argv[1:4]
 bookdir = sys.argv[4] if len(sys.argv) > 4 else None
@@ -147,16 +147,39 @@ more = {}
 if bookdir:
     sys.path.insert(0, here)
     import book_chapters
-    more, passed, failed = book_chapters.build(*(os.path.join(bookdir, n) for n in ('course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio')))
+    more, passed, failed, folder, who = book_chapters.build(*(os.path.join(bookdir, n) for n in (
+        'course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio', 'minshawi/said.csv', 'asr_minsh.json', 'minshawi')))
     new_codes = set(re.findall(r'"code": "([A-Z0-9a-z-]+)"', json.dumps(more)))
     os.makedirs(os.path.join(out, 'audio'), exist_ok=True)
     for c in new_codes:
-        shutil.copy(os.path.join(bookdir, 'audio', c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
+        shutil.copy(os.path.join(folder[c], c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
     with open(os.path.join(out, 'clip-check.txt'), 'w', encoding='utf-8') as fh:   # for whoever listens next
         fh.write('Clips left out: the words heard did not match the words she marked\n')
         for c, want, got in failed:
             fh.write(f'{c}\twant: {want}\theard: {got}\n')
-    print('new chapters:', {k: len(v['steps']) for k, v in more.items()}, '| clips used', len(new_codes), '| left out', len(failed))
+    print('new chapters:', {k: len(v['steps']) for k, v in more.items()}, '| clips used', len(new_codes),
+          '(al-Minshawi', sum(who[c] == 'minshawi' for c in new_codes), ') | left out', len(failed))
+    # al-Minshawi's approved clips in the first three chapters, where the list puts them and the speech check passes
+    msaid = {r['code']: r['text'] for r in csv.DictReader(open(os.path.join(bookdir, 'minshawi', 'said.csv'), encoding='utf-8'))}
+    def m_said(c):
+        return re.sub(r'⟦(.*?)⟧', r'<span class="hit">\1</span>', msaid[c])
+    def m_ok(c):
+        return c in passed and c in ALL_EX and who.get(c) == 'minshawi'
+    extra = []
+    for c in ('L3-A1-02-W', 'L3-A1-03-W', 'L3-A1-04-W', 'L3-B1-03-W', 'L3-B1-04-W', 'L3-B1-11-W', 'L3-B1-12-W'):
+        if m_ok(c):
+            uid, e = ALL_EX[c]
+            yes = uid == 'sak-m'; L = red_letter(e['word'])
+            extra.append({'word': fix_alif(e['word']), 'code': c, 'yes': yes, 'form': '', 'said': m_said(c),
+                          'why': (f'«{L}» من ق ط ب ج د: يهتزّ في مخرجه' if yes else f'«{L}» ليس من ق ط ب ج د: يثبت في مخرجه') + '. بصوت المنشاوي'})
+    pk = next(st for st in sakin if st['t'] == 'pick')
+    pk['items'] += extra[:3]
+    if m_ok('L2-A-07-W'):
+        ls = next(st for st in haraka if st['t'] == 'listen')
+        ls['items'].append({'word': EX['L2-A-07-Q']['word'], 'code': 'L2-A-07-W', 'yes': False, 'why': 'وصلتها بما بعدها: بحركتها. بصوت المنشاوي', 'said': m_said('L2-A-07-W')})
+    for c in [x['code'] for x in extra[:3]] + (['L2-A-07-W'] if m_ok('L2-A-07-W') else []):
+        shutil.copy(os.path.join(folder[c], c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
+    print('al-Minshawi in the first chapters:', len(extra[:3]) + m_ok('L2-A-07-W'))
 chapters.update(more)
 chapters = {k: chapters[k] for k in ORDER if k in chapters}
 

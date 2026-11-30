@@ -37,6 +37,13 @@ def partial(target, heard):
     return best
 
 
+def is_quran(s):
+    """Quranic text carries marks on many of its letters; a label in her table has none or one (a shadda in «المديّ»)."""
+    letters = len(re.findall(r'[\u0621-\u064a\u0671]', s or ''))
+    marks = len(re.findall(r'[\u064b-\u0652\u0670\u06e1]', s or ''))
+    return letters > 0 and marks >= max(1, letters * 0.3)
+
+
 def has_quran(s):
     return bool(QMARKS.search(s or ''))
 
@@ -100,43 +107,66 @@ CHAPTERS = {
 }
 # تُفخّم أم تُرقّق؟ only where the section says so plainly
 TR_VERDICT = {'TR-A': 1, 'TR-B': 1, 'TR-D': 1, 'TR-E': 1, 'TR-F': 1, 'TR-G': 0, 'TR-K': 0}
-MAX_ITEMS = 6
+MAX_ITEMS = 8
+NUMS = re.compile(r'[٠-٩\d]+')
 
 
-def build(course_json, red_json, reader_csv, asr_json, audio_dir, log=print):
+def words_of(html):
+    """Normalized words of a form, without ayah numbers or arrows."""
+    t = re.sub(r'<[^>]+>', ' ', html).replace('←', ' ')
+    return [w for w in norm(NUMS.sub(' ', t)).split() if w]
+
+
+def contains(seq, sub):
+    return bool(sub) and any(seq[i:i + len(sub)] == sub for i in range(len(seq) - len(sub) + 1))
+
+
+def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=None, minsh_asr=None, minsh_dir=None, log=print):
     course = json.load(open(course_json, encoding='utf-8'))
     red = json.load(open(red_json, encoding='utf-8'))
     red_of = {json.dumps(t['plain'], ensure_ascii=False): t['html'] for t in red}
-    reader = {r[0]: r[1] for r in csv.reader(open(reader_csv, encoding='utf-8-sig')) if r and r[0] != 'code'}
+    # every clip's text: her reader list, or the words cut from al-Minshawi's ayah; the target in ⟦ ⟧
+    text = {r[0]: r[1] for r in csv.reader(open(reader_csv, encoding='utf-8-sig')) if r and r[0] != 'code'}
+    ayah = {c: re.sub(r'[⟦⟧]', '', t) for c, t in text.items()}
+    who = {c: 'author' for c in text}
     heard = json.load(open(asr_json, encoding='utf-8')) if os.path.exists(asr_json) else {}
+    folder = {c: audio_dir for c in text}
+    if minsh_said and os.path.exists(minsh_said):
+        for r in csv.DictReader(open(minsh_said, encoding='utf-8')):
+            text[r['code']], ayah[r['code']], who[r['code']], folder[r['code']] = r['text'], r['context'], 'minshawi', minsh_dir
+        heard.update(json.load(open(minsh_asr, encoding='utf-8')) if minsh_asr and os.path.exists(minsh_asr) else {})
     SEC = {s['id']: s for ch in course['chapters'] for s in ch['sections']}
 
     passed, failed = set(), []
 
     def check(code):
-        """A clip is used only if speech recognition hears her marked words in it, and a stop or start clip ends or begins on them."""
+        """Used only if speech recognition hears the target words in the clip; a stop clip must end on them, a start clip begin on them."""
         if code in passed:
             return True
-        if not os.path.exists(os.path.join(audio_dir, code + '.mp3')) or code not in heard or code not in reader:
+        if code not in text or not os.path.exists(os.path.join(folder[code], code + '.mp3')) or code not in heard:
             return False
-        marked = ' '.join(re.findall(r'⟦(.*?)⟧', reader[code]))
+        marked = ' '.join(re.findall(r'⟦(.*?)⟧', text[code]))
         h, t = norm(heard[code]), norm(marked)
         ok = partial(t, h) >= 0.8
-        words_h, words_t = h.split(), t.split()
-        if ok and code.endswith('-Q') and words_h and words_t:
-            ok = partial(words_t[-1], ' '.join(words_h[-2:])) >= 0.75
-        if ok and code.endswith('-B') and words_h and words_t:
-            ok = partial(words_t[0], ' '.join(words_h[:2])) >= 0.75
+        wh, wt = h.split(), t.split()
+        if ok and code.endswith('-Q') and wh and wt:
+            ok = partial(wt[-1], ' '.join(wh[-2:])) >= 0.75
+        if ok and code.endswith('-B') and wh and wt:
+            ok = partial(wt[0], ' '.join(wh[:2])) >= 0.75
         (passed.add(code) if ok else failed.append((code, marked, heard[code])))
         return ok
 
     def said(code):
-        t = reader[code]
-        if code.endswith('-Q'):
-            t = t[:t.index('⟧') + 1]
-        if code.endswith('-B'):
-            t = t[t.index('⟦'):]
+        t = text[code]
+        if who[code] == 'author':
+            if code.endswith('-Q'):
+                t = t[:t.index('⟧') + 1]
+            if code.endswith('-B'):
+                t = t[t.index('⟦'):]
         return re.sub(r'⟦(.*?)⟧', r'<span class="hit">\1</span>', t)
+
+    def marked(code):
+        return ' '.join(re.findall(r'⟦(.*?)⟧', text[code]))
 
     def quotes(sid):
         out = []
@@ -144,6 +174,50 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, log=print):
             p = re.sub(r'^\s*(?:[اب-ده1-9]\s*[-–]|[-–])\s*', '', SEC[s2]['rule'][k]).strip()
             out.append(re.sub(r'\{([^}]*)\}', r'<span class="q">\1</span>', p))
         return out
+
+    def plain(h):
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', h or '')).strip()
+
+    def candidates(s):
+        """Every example the book's tables give for this section: the word as written, and her written forms by column."""
+        out = []
+        for plain_t in s['tables']:
+            html_t = red_of.get(json.dumps(plain_t, ensure_ascii=False))
+            if not html_t:
+                continue
+            head, body = html_t[0], html_t[1:]
+            grid = len(head) >= 4 and all(len(plain(r[0])) <= 12 and not has_quran(plain(r[0])) for r in body if r)
+            for row in body:
+                if grid:
+                    letter = plain(row[0])
+                    for ci, cell in enumerate(row[1:], start=1):
+                        forms, notes = split_cell(cell)
+                        if forms:
+                            out.append({'word': forms[0], 'label': f'{letter} · {plain(head[0])}', 'cols': [], 'cap': plain(head[ci])})
+                    continue
+                # the word is the first cell that holds Quranic text; label cells are plain text (a shadda alone does not make text Quranic)
+                qc = [(ci, c) for ci, c in enumerate(row) if is_quran(plain(c))]
+                if not qc:
+                    continue
+                wi, wcell = qc[0]
+                wforms, wnotes = split_cell(wcell)
+                if not wforms:
+                    continue
+                label = ' '.join(plain(c) for ci, c in enumerate(row) if ci != wi and c.strip() and ci not in dict(qc))
+                cols = []
+                for ci, cell in qc[1:]:
+                    forms, notes = split_cell(cell)
+                    if forms:
+                        lab, mode = act_of(plain(head[ci]) if ci < len(head) else '')
+                        cols.append({'label': lab or 'انظر', 'mode': mode, 'cap': plain(head[ci]) if ci < len(head) else '', 'form': '<br>'.join(forms), 'note': ' '.join(notes)})
+                out.append({'word': wforms[0], 'label': label, 'cols': cols, 'cap': plain(head[wi]) if wi < len(head) else ''})
+        return out
+
+    def fits(code, cand):
+        """The card's word is exactly the clip's target words (a stop may name the first of them, a start the last), in the clip's ayah."""
+        m, c, ctx = words_of(marked(code)), words_of(cand['word'].split('←')[0]), words_of(ayah[code])
+        same = m == c or (code.endswith('-Q') and c[:len(m)] == m) or (code.endswith('-B') and c[-len(m):] == m)
+        return same and contains(ctx, c)
 
     chapters = {}
     for ch in course['chapters']:
@@ -154,90 +228,60 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, log=print):
         hear_items, verdict_items, say = [], [], None
         for s in ch['sections']:
             sid = s['id']
-            recs = [r for r in s['recs'] if r['reader'] == 'author' and check(r['code'])]
-            items = []
-            for ti, plain in enumerate(s['tables']):
-                html_t = red_of.get(json.dumps(plain, ensure_ascii=False))
-                if not html_t:
+            cands = candidates(s)
+            items, used = [], {}
+            for code in s['codes']:
+                if not check(code):
                     continue
-                head, body = html_t[0], html_t[1:]
-                grid = len(head) >= 4 and all(len(re.sub(r'<[^>]+>', '', r[0]).strip()) <= 12 and not has_quran(re.sub(r'<[^>]+>', '', r[0])) for r in body if r)
-                for ri, row in enumerate(body, start=1):
-                    rr = [r for r in recs if r.get('row') == [ti, ri]]
-                    if grid:   # a letter and its words by column: each cell is its own example
-                        letter = re.sub(r'<[^>]+>', '', row[0]).strip()
-                        for ci, cell in enumerate(row[1:], start=1):
-                            forms, notes = split_cell(cell)
-                            if not forms:
-                                continue
-                            code = next((r['code'] for r in rr if any(partial(norm(re.sub(r'<[^>]+>', '', f)), norm(r['segment'] or '')) > .85 for f in forms[:1])), None)
-                            acts = [{'label': 'استمع', 'cap': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', head[ci])), 'form': forms[0], 'code': code}]
-                            if len(forms) > 1:
-                                acts[0]['form'] = forms[0]
-                                acts.append({'label': 'قِف', 'cap': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', head[ci])), 'form': '<br>'.join(forms), 'code': None})
-                            items.append({'word': forms[0], 'label': f'{letter} · {re.sub(r"<[^>]+>", "", head[0])}', 'acts': acts, 'clips': bool(code), 'sid': sid})
-                        continue
-                    quran_cells = [(ci, c) for ci, c in enumerate(row) if has_quran(re.sub(r'<[^>]+>', '', c))]
-                    if not quran_cells:
-                        continue
-                    wi, word_cell = quran_cells[0]
-                    wforms, wnotes = split_cell(word_cell)
-                    if not wforms:
-                        continue
-                    label = ' '.join(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)) for ci, c in enumerate(row) if ci != wi and not has_quran(re.sub(r'<[^>]+>', '', c)) and c.strip())
-                    acts = []
-                    for ci, cell in quran_cells[1:]:
-                        forms, notes = split_cell(cell)
-                        if not forms:
-                            continue
-                        lab, mode = act_of(re.sub(r'<[^>]+>', '', head[ci]) if ci < len(head) else '')
-                        code = next((r['code'] for r in rr if mode and r['code'].endswith('-' + mode)), None)
-                        acts.append({'label': lab or 'انظر', 'cap': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', head[ci] if ci < len(head) else '')).strip(),
-                                     'form': '<br>'.join(forms), 'note': ' '.join(notes), 'code': code})   # her cell, line by line
-                    # a recording with no column of its own plays on the word itself
-                    rest = [r['code'] for r in rr if r['code'] not in {a['code'] for a in acts}]
-                    if rest and not any(a['code'] for a in acts):
-                        acts.insert(0, {'label': 'استمع', 'cap': re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', head[wi] if wi < len(head) else '')).strip(), 'form': wforms[0], 'code': rest[0]})
-                    if not acts:
-                        acts = [{'label': 'استمع', 'cap': '', 'form': wforms[0], 'code': rest[0] if rest else None}]
-                    items.append({'word': wforms[0], 'label': label, 'acts': acts, 'clips': any(a['code'] for a in acts), 'sid': sid})
-            # sections without a table: her recordings with the words she marked
-            if not items:
-                for r in recs:
-                    m = re.search(r'⟦(.*?)⟧', reader[r['code']])
-                    if m:
-                        items.append({'word': m.group(1), 'label': '', 'sid': sid, 'clips': True,
-                                      'acts': [{'label': {'W': 'صِل', 'Q': 'قِف', 'B': 'ابدأ'}[r['code'][-1]], 'cap': '', 'form': m.group(1), 'code': r['code']}]})
+                mode = code[-1]
+                by = ' · بصوت المنشاوي' if who[code] == 'minshawi' else ''
+                cand = next((k for k, c in enumerate(cands) if fits(code, c)), None)
+                if cand is not None:
+                    if cand not in used:
+                        c = cands[cand]
+                        acts = [dict(a, code=None) for a in c['cols']]
+                        used[cand] = len(items)
+                        items.append({'word': c['word'], 'label': c['label'], 'acts': acts, 'sid': sid, 'wcap': c['cap']})
+                    it = items[used[cand]]
+                    slot = next((a for a in it['acts'] if a['mode'] == mode and not a['code']), None)
+                    if slot:
+                        slot['code'], slot['said'], slot['cap'] = code, said(code), slot['cap'] + by
+                    else:   # her clip of the word itself
+                        lab = {'W': 'صِل', 'Q': 'قِف', 'B': 'ابدأ'}[mode] if any(a['mode'] for a in it['acts']) else 'استمع'
+                        it['acts'].insert(0, {'label': lab, 'mode': mode, 'cap': (it['wcap'] or '') + by, 'form': it['word'], 'note': '', 'code': code, 'said': said(code)})
+                else:       # no table row for this example: her marked words and their ayah, as the approved list gives them
+                    m = marked(code)
+                    items.append({'word': m, 'label': '', 'sid': sid, 'wcap': '',
+                                  'acts': [{'label': {'W': 'صِل', 'Q': 'قِف', 'B': 'ابدأ'}[mode], 'mode': mode, 'cap': by.strip(' ·'), 'form': m, 'note': '', 'code': code, 'said': said(code)}]})
+            # the book's examples without a recording, after those with one
+            for k, c in enumerate(cands):
+                if k not in used and len(items) < MAX_ITEMS:
+                    items.append({'word': c['word'], 'label': c['label'], 'sid': sid, 'wcap': c['cap'],
+                                  'acts': [dict(a, code=None) for a in c['cols']] or [{'label': 'انظر', 'mode': None, 'cap': c['cap'], 'form': c['word'], 'note': '', 'code': None}]})
             if not items:
                 log('  no examples', sid)
                 continue
-            items.sort(key=lambda it: not it['clips'])
-            shown = items[:MAX_ITEMS]
-            for it in shown:
-                for a in it['acts']:
-                    if a.get('code'):
-                        a['said'] = said(a['code'])
+            shown = items[:max(MAX_ITEMS, len(used))]
             title = re.sub(r'^(أولًا|ثانيًا|ثالثًا|رابعًا)\s*:?\s*', '', s['title'])
             title = re.sub(r'\s*\((?:مدّ|عارض|إدغام|إخفاء|إقلاب|إظهار)[^)]*\)', '', title)   # no classical names in our own titles
             title = re.sub(r'^الصلة (?:الصغرى|الكبرى):\s*', '', title)
             title = re.sub(r':\s*التسهيل$', '', title)
             steps.append({'t': 'rows', 'tag': title, 'quote': quotes(sid), 'items': [{k: it[k] for k in ('word', 'label', 'acts')} for it in shown]})
-            # material for the questions: two forms of one row, each with her clip
-            for it in items:
-                with_clip = [a for a in it['acts'] if a.get('code') and a['label'] in ('صِل', 'قِف', 'ابدأ')]
-                if len(with_clip) >= 1 and len([a for a in it['acts'] if a['label'] in ('صِل', 'قِف', 'ابدأ')]) >= 2:
-                    opts = [a for a in it['acts'] if a['label'] in ('صِل', 'قِف', 'ابدأ')][:3]
-                    for a in with_clip:
-                        hear_items.append({'code': a['code'], 'options': [o['form'] for o in opts], 'correct': opts.index(a), 'said': said(a['code']), 'sid': sid})
+            for it in shown:
+                labeled = [a for a in it['acts'] if a.get('mode') and a['label'] in ('صِل', 'قِف', 'ابدأ')]
+                if len({a['mode'] for a in labeled}) >= 2:
+                    for a in labeled:
+                        if a.get('code'):
+                            hear_items.append({'code': a['code'], 'options': [o['form'] for o in labeled], 'correct': labeled.index(a), 'said': a['said'], 'sid': sid})
                 if sid in TR_VERDICT:
                     for a in it['acts']:
                         if a.get('code'):
-                            verdict_items.append({'word': a['form'], 'code': a['code'], 'yes': bool(TR_VERDICT[sid]), 'said': said(a['code']), 'sid': sid})
+                            verdict_items.append({'word': it['word'], 'code': a['code'], 'yes': bool(TR_VERDICT[sid]), 'said': a['said'], 'sid': sid})
                 if not say:
-                    q = next((a for a in it['acts'] if a.get('code') and a['code'][-1] in 'QB'), None)
+                    q = next((a for a in it['acts'] if a.get('code') and a['code'][-1] in 'QB' and who[a['code']] == 'author'), None)
                     if q:
-                        say = {'t': 'say', 'tag': 'دورك: اقرأها كما قرأتها', 'word': q['form'], 'code': q['code']}
-        # questions: spread across sections, one each in turn, at most 6
+                        say = {'t': 'say', 'tag': 'دورك: اقرأها كما قرأتها', 'word': it['word'] if q['code'][-1] == 'Q' else q['form'], 'code': q['code']}
+
         def spread(pool, n):
             by = {}
             for x in pool:
@@ -260,6 +304,17 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, log=print):
         title = {'التفخيم (تسمين الحرف) أو الترقيق (تنحيف الحرف)': 'التفخيم أو الترقيق', 'الحروف السّاكنة والمشدّدة': 'الحروف المشدّدة'}.get(title, title)
         chapters[cfg['id']] = {'title': title, 'steps': steps, 'sumText': [{'label': a, 'text': b} for a, b in cfg['sum']],
                                'desc': cfg['desc'], 'tags': cfg['tags'], 'book': ch['id']}
-        n_clips = len({a['code'] for st in steps if st['t'] == 'rows' for it in st['items'] for a in it['acts'] if a.get('code')})
-        log(f"  {cfg['id']}: {len(steps)} steps, {n_clips} of her clips")
-    return chapters, sorted(passed), failed
+        used_codes = {a['code'] for st in steps if st['t'] == 'rows' for it in st['items'] for a in it['acts'] if a.get('code')}
+        log(f"  {cfg['id']}: {len(steps)} steps, {sum(who[c] == 'author' for c in used_codes)} of her clips, {sum(who[c] == 'minshawi' for c in used_codes)} of al-Minshawi's")
+
+    # the gate: every card with a clip shows exactly the clip's words, from the clip's ayah
+    bad = []
+    for cid, c in chapters.items():
+        for st in c['steps']:
+            for it in st.get('items', []):
+                for a in it.get('acts', []):
+                    if a.get('code') and not (fits(a['code'], {'word': it['word']}) or words_of(it['word']) == words_of(marked(a['code']))):
+                        bad.append((cid, a['code'], plain(it['word']), marked(a['code'])))
+    if bad:
+        raise SystemExit('cards that do not match their clip:\n' + '\n'.join(map(str, bad)))
+    return chapters, sorted(passed), failed, folder, who
