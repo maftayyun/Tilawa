@@ -261,7 +261,8 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
             if not items:
                 log('  no examples', sid)
                 continue
-            shown = items[:max(MAX_ITEMS, len(used))]
+            with_clip = [it for it in items if any(a.get('code') for a in it['acts'])]
+            shown = with_clip + [it for it in items if it not in with_clip][:max(0, MAX_ITEMS - len(with_clip))]   # every card with a clip is shown
             title = re.sub(r'^(أولًا|ثانيًا|ثالثًا|رابعًا)\s*:?\s*', '', s['title'])
             title = re.sub(r'\s*\((?:مدّ|عارض|إدغام|إخفاء|إقلاب|إظهار)[^)]*\)', '', title)   # no classical names in our own titles
             title = re.sub(r'^الصلة (?:الصغرى|الكبرى):\s*', '', title)
@@ -306,6 +307,14 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
                                'desc': cfg['desc'], 'tags': cfg['tags'], 'book': ch['id']}
         used_codes = {a['code'] for st in steps if st['t'] == 'rows' for it in st['items'] for a in it['acts'] if a.get('code')}
         log(f"  {cfg['id']}: {len(steps)} steps, {sum(who[c] == 'author' for c in used_codes)} of her clips, {sum(who[c] == 'minshawi' for c in used_codes)} of al-Minshawi's")
+
+    # al-Minshawi's clips in the first three chapters are placed by build.py; check them here too
+    for ch in course['chapters']:
+        if ch['id'] not in CHAPTERS:
+            for sec in ch['sections']:
+                for code in sec['codes']:
+                    if who.get(code) == 'minshawi':
+                        check(code)
 
     # the gate: every card with a clip shows exactly the clip's words, from the clip's ayah
     bad = []
