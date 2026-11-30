@@ -220,6 +220,36 @@ os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")
 assert n == 2, n
 open(os.path.join(out, 'classic', 'index.html'), 'w', encoding='utf-8').write(page.replace("'audio/' +", "'../audio/' +"))
+# ---- works without internet once downloaded: manifest, icons, service worker, and the list of every file to keep ----
+import hashlib
+from PIL import Image
+for size in (192, 512):
+    icon = Image.new('RGB', (size, size), (14, 79, 85))
+    lens = Image.open(os.path.join(imgs, 'lens.webp')).convert('RGBA')
+    lens.thumbnail((int(size * .8), int(size * .8)))
+    icon.paste(lens, ((size - lens.width) // 2, (size - lens.height) // 2), lens)
+    icon.save(os.path.join(out, 'assets', f'icon-{size}.png'))
+json.dump({'name': 'السنية في التلاوة العملية', 'short_name': 'تلاوة', 'lang': 'ar', 'dir': 'rtl', 'start_url': './', 'scope': './',
+           'display': 'standalone', 'background_color': '#0E4F55', 'theme_color': '#0E4F55',
+           'icons': [{'src': f'assets/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]},
+          open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+lesson_text = open(os.path.join(out, 'lesson.html'), encoding='utf-8').read()
+clips = sorted(set(re.findall(r'"(?:code|wasl|waqf)": "([A-Za-z0-9-]+)"', lesson_text)))
+for c in clips:   # every clip the lessons name must exist, in this build or already on the site
+    assert os.path.exists(os.path.join(out, 'audio', c + '.mp3')) or os.path.exists(os.path.join(AUD, c + '.mp3')), c
+files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + sorted('assets/' + n for n in os.listdir(os.path.join(out, 'assets'))) + ['audio/' + c + '.mp3' for c in clips]
+version = hashlib.sha256((lesson_text + open(os.path.join(out, 'index.html'), encoding='utf-8').read() + ' '.join(files)).encode()).hexdigest()[:12]
+open(os.path.join(out, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(here, 'sw.js'), encoding='utf-8').read().replace('__VERSION__', version))
+offline = open(os.path.join(here, 'offline.js'), encoding='utf-8').read().replace('__FILES__', json.dumps(files)).replace('__VERSION__', version)
+HEAD = ('<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0E4F55">'
+        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+        '<meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="assets/icon-192.png">')
+for f in ('index.html', 'lesson.html'):
+    t = open(os.path.join(out, f), encoding='utf-8').read()
+    t = t.replace('</head>', HEAD + '</head>', 1).replace('</body>', '<script>' + offline + '</script></body>', 1)
+    open(os.path.join(out, f), 'w', encoding='utf-8').write(t)
+print('offline:', len(files), 'files, version', version)
+
 for f in ('index.html', 'lesson.html'):
     assert '__' not in re.sub(r'__proto__', '', open(os.path.join(out, f), encoding='utf-8').read().split('<body>')[1]), f
 print('built', out, {k: len(v['steps']) for k, v in chapters.items()})

@@ -1,0 +1,31 @@
+// Tilawa offline: every page, image, font and clip the course needs is kept on the phone once downloaded.
+// The page (index.html) fills the cache with progress shown; this worker answers from the cache first.
+const VERSION = '__VERSION__';
+const CACHE = 'tilawa-' + VERSION;
+
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('tilawa-') && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const font = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
+  if (url.origin !== location.origin && !font) return;   // EveryAyah's whole ayah stays online
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreSearch: true }) || (url.pathname.endsWith('/') && await cache.match(url.pathname + 'index.html'));
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok && (font || url.origin === location.origin) && !req.headers.has('range')) cache.put(req, res.clone());
+      return res;
+    } catch (err) {
+      return new Response('', { status: 503, statusText: 'offline' });
+    }
+  })());
+});

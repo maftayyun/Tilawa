@@ -57,6 +57,9 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
 .shade.open{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.offline{margin-top:10px;font-size:13px;background:rgba(8,52,56,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
+.offline.ok{background:rgba(127,224,181,.18);color:#CDEBD6}
+.offline.warn{background:rgba(240,177,46,.25)}
 </style>
 </head>
 <body>
@@ -64,7 +67,8 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 <main class="app">
   <div class="head"><small>سناء صبحي الحطاب</small><h1>السنية في<br>التلاوة العملية</h1>
     <div class="prog"><div class="bar"><i></i></div><span>بابك الآن: الحروف المتحرّكة</span></div>
-    <button class="fxbtn" id="fx" aria-pressed="false">نقر واهتزاز: <b>مطفأ</b></button></div>
+    <button class="fxbtn" id="fx" aria-pressed="false">نقر واهتزاز: <b>مطفأ</b></button>
+    <div class="offline" id="offline" hidden></div></div>
   <div class="path" id="path"></div>
 </main>
 <div class="shade" id="shade"></div>
