@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلاوة · الحروف المتحرّكة</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0E4F55;--cream:#F6EAD0;--paper:#FBF3E2;--ink:#2B2118;--red:#A8231D;--saffron:#F0B12E;--gold:#D9A441;--muted:rgba(246,234,208,.72)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{position:relative;max-width:460px;height:100%;margin:0 auto;overflow:hidden;background:var(--teal) url(assets/bg.webp) center/cover no-repeat}
+.app.arch{background-image:url(assets/arch.webp)}
+.q{font-family:'Amiri Quran',serif}
+.r{color:var(--red)}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 30px 28px}
+/* progress: beads on a thread */
+.thread{display:flex;align-items:center;padding:6px 0}
+.thread i{flex:1;height:2px;background:rgba(246,234,208,.25)}
+.thread b{width:14px;height:14px;border-radius:50%;border:2px solid rgba(246,234,208,.45);transition:all .5s cubic-bezier(.2,1.6,.4,1)}
+.thread b.on{background:var(--saffron);border-color:var(--saffron);box-shadow:0 0 12px var(--saffron)}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.tag{font-size:16px;color:var(--muted);font-weight:500;min-height:24px}
+.title{font-size:34px;font-weight:700;line-height:1.3;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+/* the cream slip that holds the words */
+.slip{background:var(--paper);color:var(--ink);border-radius:6px;padding:10px 14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.04);position:relative;width:100%;max-width:330px}
+.slip::after{content:'';position:absolute;left:10px;right:10px;bottom:-6px;height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 8px,var(--saffron) 8px 16px,#1F6B6F 16px 24px);border-radius:0 0 3px 3px;opacity:.9}
+.words{position:relative;height:120px;display:flex;align-items:center;justify-content:center}
+.words .w{font-size:clamp(42px,12.5vw,56px);line-height:1;white-space:nowrap;transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .6s,filter .6s}
+.gap{display:inline-block;width:34px;transition:width .9s cubic-bezier(.6,0,.2,1)}
+.line{display:flex;align-items:center;transition:opacity .25s .75s}
+.alt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s .2s}
+.joined .gap{width:0}.joined .alt.j{opacity:1}.joined .line{opacity:0}
+.stopped .second{opacity:0;transform:translateX(-50px);filter:blur(6px)}
+.stopped .first{opacity:0;transition-delay:.35s}.stopped .alt.s{opacity:1;transition-delay:.55s}
+/* beads of time */
+.beads{display:flex;gap:10px;align-items:center;justify-content:center;height:44px}
+.bead{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE3A0,var(--saffron) 55%,#B9781A);box-shadow:0 0 0 3px rgba(168,35,29,.85),0 0 22px rgba(240,177,46,.6);transform:scale(0);transition:transform .6s cubic-bezier(.2,1.7,.4,1)}
+.bead.half{width:19px;border-radius:19px 0 0 19px;transform-origin:right center}
+.bead.in{transform:scale(1)}
+.cap{font-size:15px;color:var(--cream);min-height:22px;font-weight:500}
+/* buttons */
+.foot{height:118px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px}
+.act{width:108px;height:108px;border-radius:50%;border:0;background:var(--saffron);color:#3A2306;font:700 26px 'Readex Pro';cursor:pointer;position:relative;box-shadow:0 0 0 5px rgba(168,35,29,.9),0 12px 30px -8px rgba(0,0,0,.6);transition:transform .15s}
+.act:active{transform:scale(.94)}
+.act::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--saffron);animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.85)}to{opacity:0;transform:scale(1.3)}}
+.next{width:100%;height:56px;border-radius:28px;border:0;background:var(--cream);color:var(--teal);font:700 17px 'Readex Pro';cursor:pointer;opacity:0;transform:translateY(10px);transition:all .4s;pointer-events:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.next.show{opacity:1;transform:none;pointer-events:auto}
+/* the lens: the app's signature */
+.lens{position:absolute;width:min(330px,80vw);aspect-ratio:480/515;background:url(assets/lens.webp) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(0,0,0,.45));
+  left:50%;top:50%;transform:translate(-32%,-30%) rotate(0deg);transition:transform 1.4s cubic-bezier(.2,.9,.2,1),opacity .6s}
+.lens .glass{position:absolute;left:32.3%;top:30.1%;width:50%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.lens .glass span{font-size:80px;line-height:1.6;color:var(--red);transform:translateY(0);opacity:0;transition:opacity .8s .9s,transform 1.2s .9s}
+.lens.away{transform:translate(60%,90%) rotate(18deg);opacity:0}
+.lens.home .glass span{opacity:1;transform:translateY(-4%) scale(1.02)}
+/* quiz */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:330px}
+.tile{height:118px;border-radius:14px;border:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:600 13px 'Readex Pro';box-shadow:0 12px 26px -14px rgba(0,0,0,.6);transition:transform .2s,box-shadow .3s}
+.tile .bead{width:28px;height:28px;transform:none;box-shadow:0 0 0 2px rgba(168,35,29,.85)}.tile .bead.half{width:14px;border-radius:14px 0 0 14px}
+.tile.right{box-shadow:0 0 0 4px var(--saffron),0 12px 26px -14px rgba(0,0,0,.6)}
+.tile.wrong{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.chip{font-size:13px;color:var(--ink);background:var(--saffron);border-radius:99px;padding:3px 12px;font-weight:600}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.fade{animation:fade .5s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sum{display:flex;flex-direction:column;gap:14px;width:100%;max-width:240px}
+.sum div{display:flex;justify-content:space-between;align-items:center}
+.sum b{color:var(--red);font-size:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.play{width:58px;height:58px;border-radius:50%;border:0;background:var(--cream);color:var(--teal);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 4px rgba(240,177,46,.85),0 10px 22px -10px rgba(0,0,0,.6);flex:none;position:relative}
+.play.on::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--saffron);animation:ring 1.2s ease-out infinite}
+.hear{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:600}
+.glyphs{font-size:70px;line-height:1.9;color:var(--red);word-spacing:.2em}
+.names{display:flex;justify-content:space-around;font-size:15px;color:var(--ink);font-weight:600;margin-top:30px}
+.book{font-size:13.5px;line-height:1.9;color:var(--muted);max-width:320px}
+.book b{color:var(--saffron);font-weight:600}
+.said{font-size:22px;line-height:2;color:var(--ink);text-align:center}
+.said .hit{background:rgba(240,177,46,.35);border-radius:6px;padding:0 3px}
+.note{font-size:14px;color:var(--ink);background:rgba(240,177,46,.25);border-radius:8px;padding:6px 10px;margin-top:6px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(246,234,208,.3)}
+.dots i.on{background:var(--saffron)}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 5px var(--saffron),0 12px 30px -8px rgba(0,0,0,.6);position:relative}
+.mic.on::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:3px solid var(--red);animation:ring 1.1s ease-out infinite}
+.small{font-size:14px;color:var(--muted)}
+.cmp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{height:48px;border-radius:24px;border:0;background:var(--cream);color:var(--teal);font:600 15px 'Readex Pro';padding:0 18px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.pill.on{background:var(--saffron);color:#3A2306}
+.tile .lab{font-size:15px;font-weight:700;color:var(--red)}
+.arch .tag{background:rgba(8,52,56,.82);color:var(--cream);border-radius:99px;padding:5px 16px;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.book{background:rgba(8,52,56,.78);border-radius:12px;padding:8px 12px;color:var(--cream)}
+
+.slip{background:#F1E2C0 url(assets/page.webp) center/cover}
+.app.chap{background:#3B2A14 url(assets/cover.webp) center/cover no-repeat}
+.app.chap::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,rgba(20,12,4,.88) 82%);pointer-events:none}
+.app.chap .layer{z-index:1}
+.app.fin{background:#C9783A url(assets/end.webp) center/cover no-repeat}
+.app.fin .title{text-shadow:0 2px 18px rgba(90,30,0,.7)}
+.app.fin .cap{background:rgba(8,52,56,.8);border-radius:99px;padding:4px 14px}
+.app.fin .thread b{border-color:rgba(255,255,255,.7)}
+.beta{display:inline-block;font-size:11px;font-weight:600;color:#3A2306;background:var(--saffron);border-radius:99px;padding:1px 8px;margin-inline-start:6px}
+.minsh{font-size:14px}.minsh .play{width:46px;height:46px}
+.meter{display:flex;flex-direction:column;gap:8px;padding:12px 14px;text-align:right}
+.mrow{display:grid;grid-template-columns:44px 1fr 52px;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:600}
+.mrow i{display:block;height:12px;border-radius:6px;background:var(--saffron);transition:width .8s}
+.mrow.you i{background:var(--red)}
+.mrow b{font-weight:700;direction:rtl}
+.mverdict{font-size:15px;font-weight:700;color:var(--ink);text-align:center}
+.meter .beta{align-self:center;margin:0}
+.again{background:none;border:0;color:var(--cream);font:600 15px 'Readex Pro';padding:6px;cursor:pointer;text-decoration:underline}
+.app.fin .again{text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.foot:has(.again){height:auto;gap:6px}
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<script>
+const STEPS = [{"t": "chapter"}, {"t": "cover", "focus": "فَ"}, {"t": "learn", "glyphs": "فَ   فُ   فِ", "quote": "رسمًا: هي كل حرف متحرك بحركة إعرابية (فتحة، أو ضمة، أو كسرة)"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "وَكَيۡ<span class=\"r\">فَ<\/span>", "second": "تَكۡفُرُونَ", "joinedRed": "وَكَيۡ<span class=\"r\">فَ<\/span>تَكۡفُرُونَ", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>", "wasl": "L2-A-01-W", "waqf": "L2-A-01-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "join"}, {"first": "تَكۡفُرُو<span class=\"r\">نَ<\/span>", "second": "وَأَنتُمۡ", "joinedRed": "تَكۡفُرُو<span class=\"r\">نَ<\/span>وَأَنتُمۡ", "stopRed": "تَكۡفُرُو<span class=\"r\">نۡ<\/span>", "wasl": "L2-A-02-W", "waqf": "L2-A-02-Q", "minsh": "https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3", "t": "stop"}, {"t": "listen", "items": [{"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-Q", "stop": true, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ<\/span>", "note": "تُلفظ(التا المربوطة)(هـا) بالتّسكين عند الوقف عليها."}, {"word": "ٱلصَّلَوٰ<span class=\"r\">ةَ<\/span>", "code": "L2-A-08-W", "stop": false, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ <span class=\"hit\">ٱلصَّلَوٰةَ وَمِمَّا<\/span> رَزَقۡنَٰهُمۡ يُنفِقُونَ ٣"}, {"word": "وَيُقِيمُو<span class=\"r\">نَ<\/span>", "code": "L2-A-07-Q", "stop": true, "said": "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ <span class=\"hit\">وَيُقِيمُونَ<\/span>"}]}, {"t": "say", "word": "وَكَيۡ<span class=\"r\">فَ<\/span>", "code": "L2-A-01-Q", "stopRed": "وَكَيۡ<span class=\"r\">فۡ<\/span>"}, {"t": "end"}];
+const AUDIO = 'audio/';
+const app = document.getElementById('app');
+const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
+const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
+let i = 0, li = 0, score = 0, mine = '';
+const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const COLORS = ['#F0B12E', '#A8231D', '#1F6B6F', '#FBF3E2'];
+
+// ---- audio: one player, a list plays in turn ----
+const player = new Audio(); player.preload = 'auto';
+let cur = null, queue = [];
+function stopAll() { queue = []; try { player.pause(); } catch (e) {} if (cur) { cur.classList.remove('on'); cur.innerHTML = cur.dataset.label || PLAY; cur = null; } }
+function playList(srcs, btn) {
+  if (cur === btn) { stopAll(); return; }
+  stopAll(); cur = btn; btn.classList.add('on'); btn.innerHTML = btn.dataset.label ? STOP + ' إيقاف' : STOP; queue = srcs.slice(); next();
+}
+function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player.src = s; const p = player.play(); if (p && p.catch) p.catch(stopAll); }
+player.addEventListener('ended', () => { if (queue.length) setTimeout(next, 500); else stopAll(); });
+player.addEventListener('error', stopAll);
+const her = (c) => AUDIO + c + '.mp3';
+
+// ---- deferred 1: a soft click and a short vibration, off unless turned on in the index ----
+let FX = false; try { FX = localStorage.getItem('tilawa-fx') === '1'; } catch (e) {}
+let actx = null;
+function fx(kind) {
+  if (!FX) return;
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'no' ? [18, 50, 18] : 22); } catch (e) {}
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.frequency.value = kind === 'no' ? 330 : kind === 'yes' ? 880 : 660; o.type = 'sine';
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.14);
+  } catch (e) {}
+}
+
+// ---- deferred 3: a first automatic check. It measures only how long the reading lasts, against hers ----
+async function speechSpan(url) {
+  const ab = await (await fetch(url)).arrayBuffer();
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await new Promise((ok, no) => { const p = actx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
+  const d = buf.getChannelData(0), hop = Math.round(buf.sampleRate * 0.01), rms = [];
+  for (let k = 0; k + hop <= d.length; k += hop) { let e = 0; for (let j = k; j < k + hop; j++) e += d[j] * d[j]; rms.push(Math.sqrt(e / hop)); }
+  const peak = Math.max(...rms), thr = peak * 0.0316; // 30 dB under the loudest moment
+  const a = rms.findIndex((v) => v > thr), b = rms.length - 1 - [...rms].reverse().findIndex((v) => v > thr);
+  return a < 0 ? 0 : (b - a + 1) * 0.01;
+}
+const sec = (x) => x.toFixed(1).replace('.', '٫').replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+
+// ---- microphone: the voice stays on this phone ----
+let R = null;
+function record(btn, onDone) {
+  if (R) { R.stop(); return; }
+  stopAll();
+  if (!(navigator.mediaDevices && window.MediaRecorder)) { onDone(''); return; }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then((st) => {
+    const ch = [], r = new MediaRecorder(st); R = r;
+    r.ondataavailable = (e) => { if (e.data && e.data.size) ch.push(e.data); };
+    r.onstop = () => { st.getTracks().forEach((t) => t.stop()); R = null; btn.classList.remove('on'); btn.innerHTML = MIC; onDone(URL.createObjectURL(new Blob(ch, { type: r.mimeType || 'audio/mp4' }))); };
+    r.start(); btn.classList.add('on'); btn.innerHTML = STOP;
+  }).catch(() => onDone(''));
+}
+
+const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
+const beads = (half, shown) => `<span class="bead${shown ? ' in' : ''}"></span>${half ? `<span class="bead half${shown ? ' in' : ''}"></span>` : ''}`;
+function burst(el) {
+  const r = el.getBoundingClientRect();
+  for (let k = 0; k < 26; k++) {
+    const s = document.createElement('span'); s.className = 'spark'; s.style.background = COLORS[k % 4];
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
+    s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 2 + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+const layer = (mid, foot) => `<div class="layer fade">${thread()}<div class="mid">${mid}</div><div class="foot">${foot}</div></div>`;
+const nextBtn = (label = 'التالي', show = false) => `<button class="next${show ? ' show' : ''}" id="nx">${label}</button>`;
+
+function render() {
+  stopAll(); if (R) R.stop();
+  const s = STEPS[i];
+  app.classList.toggle('arch', !['cover', 'chapter', 'end'].includes(s.t));
+  app.classList.toggle('chap', s.t === 'chapter');
+  app.classList.toggle('fin', s.t === 'end');
+  let h = '';
+  if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
+      <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">الحروف المتحرّكة</div></div>
+      <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}</div></div>`;
+  if (s.t === 'cover') h = `<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
+      <div class="tag" style="color:var(--saffron)">بابك الآن</div><div class="title">الحروف<br>المتحرّكة</div></div>
+      <div class="foot">${nextBtn('ابدأ', true)}</div></div>
+      <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass"><span class="q">${s.focus}</span></div></div>`;
+  if (s.t === 'learn') h = layer(`<div class="tag">حرف عليه حركة</div>
+      <div class="slip"><div class="glyphs q">${s.glyphs}</div><div class="names"><span>فتحة</span><span>ضمة</span><span>كسرة</span></div></div>
+      <p class="book"><b>من الكتاب: </b>${s.quote}</p>`, nextBtn('التالي', true));
+  if (s.t === 'join') h = layer(`<div class="tag">صِل الكلمتين</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt j"><span class="w q">${s.joinedRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(false)}</div><div class="cap" id="cap"></div>
+      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.wasl}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>
+      ${s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
+      `<button class="act" id="act">صِل</button>${nextBtn()}`);
+  if (s.t === 'stop') h = layer(`<div class="tag">والآن قِف عليها</div>
+      <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt s"><span class="w q">${s.stopRed}</span></div></div></div>
+      <div class="beads" id="bd">${beads(true)}</div><div class="cap" id="cap"></div>
+      <div class="hear" id="hear" style="visibility:hidden"><button class="play" data-p="${s.waqf}" aria-label="استمع">${PLAY}</button>بصوت المؤلّفة</div>`,
+      `<button class="act" id="act">قِف</button>${nextBtn()}`);
+  if (s.t === 'listen') {
+    const it = s.items[li];
+    h = layer(`<div class="tag">اسمع: وصلت أم وقفت؟</div>
+      <div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="slip"><div class="words" style="height:100px"><span class="w q">${it.word}</span></div><div id="said"></div></div>
+      <div class="hear"><button class="play" data-p="${it.code}" aria-label="استمع">${PLAY}</button>استمع إليها</div>
+      <div class="tiles"><button class="tile" data-stop="0"><span class="lab">وصلت</span><span class="beads">${beads(false, true)}</span></button>
+        <button class="tile" data-stop="1"><span class="lab">وقفت</span><span class="beads">${beads(true, true)}</span></button></div>
+      <div class="cap" id="cap"></div>`, nextBtn());
+  }
+  if (s.t === 'say') h = layer(`<div class="tag">دورك: قِف عليها كما وقفت</div>
+      <div class="slip"><div class="words"><span class="w q">${s.word}</span></div></div>
+      <div class="hear"><button class="play" data-p="${s.code}" aria-label="استمع">${PLAY}</button>اسمعها أولًا</div>
+      <button class="mic" id="mic" aria-label="سجّل">${MIC}</button>
+      <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="قراءتك">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="هي ثم أنت">${PLAY} هي ثم أنت</button></div>
+      <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
+      <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
+  if (s.t === 'end') h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
+      <div class="sum slip" style="padding:18px 22px"><div><b>وصلًا</b><span class="beads">${beads(false, true)}</span></div><div><b>وقفًا</b><span class="beads">${beads(true, true)}</span></div></div>
+      <div class="cap">سمعت وميّزت ${'٠١٢٣'[score]} من ٣</div>`, `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الدرس</button>`);
+  app.innerHTML = h;
+  wire(s);
+}
+function wire(s) {
+  const $ = (q) => app.querySelector(q);
+  const nx = $('#nx'), act = $('#act'), cap = $('#cap');
+  const lens = $('#lens'); if (lens) setTimeout(() => { lens.classList.remove('away'); lens.classList.add('home'); }, 250);
+  app.querySelectorAll('[data-p]').forEach((b) => {
+    if (b.dataset.label) b.dataset.label = b.innerHTML;
+    b.addEventListener('click', () => {
+      const p = b.dataset.p;
+      playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b);
+    });
+  });
+  app.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => playList([b.dataset.u], b)));
+  if (act) act.addEventListener('click', () => {
+    act.style.display = 'none';
+    $('#wd').classList.add(s.t === 'join' ? 'joined' : 'stopped');
+    const bs = [...app.querySelectorAll('#bd .bead')];
+    setTimeout(() => { bs[0].classList.add('in'); fx('tick'); if (s.t === 'join') cap.textContent = 'حركة واحدة'; }, 900);
+    if (s.t === 'stop') setTimeout(() => { bs[1].classList.add('in'); fx('tick'); cap.textContent = 'حركة + بعض حركة'; }, 1450);
+    setTimeout(() => { $('#hear').style.visibility = 'visible'; const m = $('#minsh'); if (m) m.style.visibility = 'visible'; nx.classList.add('show'); }, 1700);
+  });
+  if (s.t === 'listen') {
+    const it = s.items[li]; let tried = false;
+    app.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      if ((t.dataset.stop === '1') === it.stop) {
+        if (!tried) score++;
+        t.classList.add('right'); burst(t); fx('yes'); nx.classList.add('show');
+        $('#said').innerHTML = `<div class="said q">${it.said}</div>` + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
+        cap.textContent = it.stop ? 'وقفت عليها: سكّنت آخرها' : 'وصلتها بما بعدها: بحركتها';
+      } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
+  if (s.t === 'say') {
+    const m = $('#mic');
+    m.addEventListener('click', () => record(m, (u) => {
+      if (!u) { cap.textContent = 'لم يعمل الميكروفون في هذا المتصفح'; return; }
+      mine = u; $('#cmp').hidden = false; cap.textContent = 'استمع وقارن';
+      const box = $('#meter'); box.hidden = false; box.innerHTML = '<div class="mrow">يقيس…</div>';
+      Promise.all([speechSpan(her(s.code)), speechSpan(u)]).then(([a, b]) => {
+        if (!b) { box.innerHTML = '<div class="mrow">لم يُسمع صوت في تسجيلك</div>'; return; }
+        const max = Math.max(a, b), r = b / a;
+        const say = r > 1.25 ? 'قراءتك أطول من قراءتها' : r < 0.8 ? 'قراءتك أقصر من قراءتها' : 'قراءتك قريبة من زمن قراءتها';
+        box.innerHTML = `<div class="mrow"><span>زمنها</span><i style="width:${a / max * 100}%"></i><b>${sec(a)} ث</b></div>
+          <div class="mrow you"><span>زمنك</span><i style="width:${b / max * 100}%"></i><b>${sec(b)} ث</b></div>
+          <div class="mverdict">${say}</div><div class="beta">تجريبي: يقيس طول القراءة فقط، ولا يحكم على النطق</div>`;
+        fx(r >= 0.8 && r <= 1.25 ? 'yes' : 'tick');
+      }).catch(() => { box.innerHTML = '<div class="mrow">تعذّر القياس في هذا المتصفح</div>'; });
+    }));
+  }
+  if (nx) nx.addEventListener('click', () => {
+    if (s.t === 'listen' && li < s.items.length - 1) { li++; render(); return; }
+    li = 0; i = (i + 1) % STEPS.length; if (i === 0) score = 0;
+    render();
+    if (STEPS[i].t === 'end') setTimeout(() => burst($('#well') || document.getElementById('well')), 200);
+  });
+}
+render();
+
+</script>
+</body>
+</html>
