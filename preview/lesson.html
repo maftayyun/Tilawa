@@ -175,6 +175,11 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .opt.formopt,.said.small2,.said.q{font-family:'Amiri Quran','Amiri',serif;font-weight:400}
 .opt.formopt{font-size:26px;text-align:center;line-height:1.8}
 .stext{font-size:15px;font-weight:600;color:var(--ink)}
+
+/* handmade paper with its deckled edges: only the middle stretches, the edges keep their size */
+.slip{background:transparent!important;border-radius:0;box-shadow:none;border-image:url(img/paper.webp) 46 fill / 14px / 0 stretch;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.slip::after{display:none}
+.tile{background:#F3EADB url(img/page.webp) center/cover}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2E2A1A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="../assets/icon-192.png"></head>
 <body>
