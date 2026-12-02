@@ -1,6 +1,6 @@
 # Handoff — start here in a new session
 
-**As of 2 Dec 2026.** Code branch: `claude/exciting-carson-legjvu` (it continues `claude/site-design-approach-c0cay3`; start from this one). Earlier states are in git history and in the project doc's Decision log.
+**As of 2 Dec 2026, «review-3» (the third review).** Code branch: `claude/ecstatic-cori-7zg6mb` (it continues `claude/exciting-carson-legjvu`; start from this one). Earlier states are in git history and in the project doc's Decision log.
 
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
@@ -25,6 +25,8 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | `lesson.js`, `lesson_tpl.html` | The lesson engine and its look. Step types: chapter, cover, learn, letters, join, stop, shake, listen, pick, marks, mark, sakt, mq, rows, hear, verdict, say, end. |
 | `index_tpl.html` | The path of chapters. |
 | `walk_chapters.js` | The walk before publishing (step 4 of How to rebuild). |
+| `fixes.py` | The author's review notes applied after the chapters are built (review-2 and review-3 fixes). Each fix asserts it found what it changes; her sentences come from her_notes.json, every other word from course.json. |
+| `minshawi_new.py` | Cuts al-Minshawi's recitation for codes that use her temporary recordings, and lists the positions that need a reciter (see «Review-3»). |
 | `make_images.py` | Makes the 9 images from the Higgsfield originals (their CDN names and job ids are in it): resizes, cuts out the magnifier and the paper. Reproduces the site's images exactly. |
 
 **Files on Drive**, folder «Tilawa»:
@@ -39,7 +41,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 - On first opening the index, the whole course downloads once (pages, images, fonts and every clip the lessons name: 403 files, about 31 MB), with the progress shown under the vibration switch. After that it works offline.
 - `site3/sw.js` (service worker, answers from the cache first) and `site3/offline.js` (the download, four files at a time); build.py writes the file list, a version hash, `manifest.json` and the icons. A new build changes the version, so phones fetch the course again once and the old cache is removed.
-- Still online only: al-Minshawi's whole-ayah trial button (EveryAyah).
+- Nothing is online only. Al-Minshawi's whole ayah (Aal Imran 101) is now a local file, `audio/minshawi-ayah-003101.mp3` (Quran.com's copy, byte-identical to EveryAyah's).
 - Tested: download, then offline: index, lessons, her clips, his clips, images and both fonts load, on the live site.
 
 ## How to rebuild
@@ -53,12 +55,34 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the served out dir. It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
 5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
 
+From review-3 the book dir also holds: `her_notes.json` (the review PDF's form fields), `minshawi-ayat/003101.mp3`, `minshawi-new/` (the MN- cuts and said.csv) and `asr_minsh_new.json`. All are in the review-3 inputs zip on Drive.
+
 ## How each card is built (fixed 30 Nov, after Dr. Ayman found examples that did not match their recording)
 
 - **The cause:** clips were placed on table rows by course.json's automatic row matching, and the check only confirmed that each clip said its own words, not that they were the words on the card. 31 cards were affected.
 - **Now:** every card starts from its code in the approved list (her marked words and their ayah, or al-Minshawi's from menshawi_cuts.csv). A book table row lends its joined, stop and start forms only when its word equals the code's words and sits in that ayah.
 - **The gate:** site3/book_chapters.py stops the build if any card's word differs from its clip's words or is not in the clip's ayah. An independent check after the build found 0 mismatches in 369 cards with a clip.
 - **Al-Minshawi:** site3/minshawi_cuts.py downloads each approved ayah from EveryAyah and cuts it at the listed words by quran-align's word timings. 132 of his 158 clips passed the speech check and are on the site, marked «بصوت المنشاوي». On Drive, «Tilawa/menshawi-cuts (approved codes)/», so nothing is downloaded again: the 158 clips named by code (3 zips), the 152 whole ayat they were cut from (22 zips in a subfolder), quran-align's word timings, the index and a README. Each zip opens on its own; unzip the parts of a set into one folder.
+
+## Review-3 (third review, 2 Dec 2026): codes and lists
+
+Benchmark name for this round: **review-3**. Every file and list from it carries that name.
+
+- **`MN-<code>`**: a new al-Minshawi cut for a code that uses her temporary recording. Not yet in the approved list or the Drive records. Source: Quran.com (`verses.quran.com/Minshawi/Murattal/mp3/SSSAAA.mp3`), cut by quran-align's word timings. 106 cut, 89 passed the speech check, 80 are on the site (the card shows «بصوت المنشاوي»; the «دورك» steps keep her voice). Gate: `minsh_new_pass.txt` fixes the verdicts.
+- **`RC-<code>`**: a reciter is needed. Al-Minshawi cannot give it: he reads on where the book stops or starts, the words cross two ayat, or his clip failed the check. 246 positions.
+- Lists: `review-3_minshawi-new-cuts.csv` (each cut, check result, on site, records status) and `review-3_reciter-needed.csv` (code, words, ayah, reason). On Drive in «Tilawa/review-3 (2 Dec 2026)».
+- **Copyright** of the al-Minshawi recordings: set aside by Dr. Ayman for now.
+
+**Review-3 fixes on the site** (`fixes.py`): «كما سبقت الإشارة» and «قولا واحدا» removed; «حركة + بعض حركة»; «تلفظ ا / تضاف ا» removed from the tanwin answers; all asterisks removed; her captions and notes on TR-I-03a, TR-J-06, TR-J-08; always-thin letters: her five examples and her rule; the shadda waqf rule completed; one muarra card held three examples; «= ا» removed; her two madd rules; الصلة الكبرى right after الصغرى; her four-verb rules and wasl captions in ibtida; lam of Allah: «تُفخّم / تُرقّق» and the book's condition on every card; the condition line on three heavy-letter cards; stop forms on TR-B-06, TR-B-07, TR-I-08; her stop answer «بِٱلۡحَجۡجۡ»; one card for جَزَآءً ٱلۡحُسۡنَىٰ; the joined answer for غُزّٗى لَّوۡ; the start answers on L6-B-01 to 03. The book-matching fix in book_chapters.py also put the book's answers on the muarra, shadda «نّ، مّ», madd MD-C/E/I and وَسَارِبُۢ cards.
+
+**Review-3, still open:**
+- Haraka: join and stop cards for her replacement examples L2-A-07 (her answer is not in mushaf script; the wasl clip failed) and L2-A-08.
+- Haraka and sakin: the book's two haraka rules and two sakin definitions in place of the site's own lines, and the «اهتزاز / ثبات» chips (touches the open question on the red «يهتزّ / يثبت» labels).
+- Sakt: her time sentence and the cards for WS-B-02 to WS-B-05.
+- Madd: «حمٓ» letter answers; stopped answers as whole word plus chip.
+- Tanwin: «عَطَآءً» stop answer missing a fatha in the book's own row.
+- Ibtida L6-B-04/05: the book starts at «لۡ», her clips start at «وَ» (RC-L6-B-04-B, RC-L6-B-05-B).
+- Whether «delete نبض» also covers the three shake steps (unanswered; they stay).
 
 ## How the clips are checked
 
@@ -75,9 +99,9 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
 
 **On Dr. Ayman:**
+- The review-3 open items above.
 - Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.
-- EveryAyah's terms, before al-Minshawi's ayah leaves trial.
 - The Ministry of Awqaf has not been asked.
 
 **Not built:**
@@ -87,7 +111,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## Trials of deferred items, on the site
 
-- **Al-Minshawi:** the whole ayah (Aal Imran 101) from EveryAyah, on the join steps of الحروف المتحرّكة.
+- **Al-Minshawi:** the whole ayah (Aal Imran 101), a local file, on the join steps of الحروف المتحرّكة.
 - **Timing check:** after «دورك», how long the learner's reading lasts against hers. No verdict on pronunciation.
 - **Clicks and vibration:** a switch on the index, off by default. Vibration does not work on iPhone.
 
@@ -119,10 +143,11 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | What | Where |
 |---|---|
 | Site | https://maftayyun.github.io/Tilawa/ (`gh-pages`) |
-| Code | `site3/` on `claude/exciting-carson-legjvu` |
+| Code | `site3/` on `claude/ecstatic-cori-7zg6mb` |
 | Course map builder | `prototype/course_map.py` |
 | Project doc | https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr |
 | Images | Drive «Tilawa/site-v4 (2 Dec 2026)/images»; originals in Higgsfield (`site3/make_images.py`) |
+| Review-3 lists and inputs | Drive «Tilawa/review-3 (2 Dec 2026)» |
 | Build inputs | Drive «Tilawa/site-v4 (2 Dec 2026)/site-build-inputs-2026-12-02.zip»; al-Minshawi's clips in «Tilawa/menshawi-cuts (approved codes)» |
 | Daily doc update | Scheduled task «Tilawa daily docs update», 22:08 Amman |
 

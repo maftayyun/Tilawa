@@ -53,7 +53,11 @@ def split_cell(html_cell):
     html_cell = re.sub(r'<span class="r">\s*\*\s*</span>|\*', '', html_cell)   # her footnote stars
     forms, notes = [], []
     for line in re.split(r'\n|\s/\s', html_cell):      # a line of the cell: the word, then how it is read
-        parts = [p.strip() for p in re.split(r'\s{3,}', line) if p.strip()]
+        parts = []
+        for p in (p.strip() for p in re.split(r'\s{3,}', line) if p.strip()):
+            sub = [x.strip() for x in re.split(r'\s{2}', p) if x.strip()]
+            # 'تَنقُصُ  تَنقُصۡ': the word and its stop form, two spaces apart
+            parts += sub if len(sub) == 2 and norm(re.sub(r'<[^>]+>', '', sub[0])) == norm(re.sub(r'<[^>]+>', '', sub[1])) else [p]
         q = [p for p in parts if has_quran(re.sub(r'<[^>]+>', '', p))]
         notes += [re.sub(r'<[^>]+>', '', p) for p in parts if not has_quran(re.sub(r'<[^>]+>', '', p))]
         if q:
@@ -113,7 +117,7 @@ NUMS = re.compile(r'[٠-٩\d]+')
 
 def words_of(html):
     """Normalized words of a form, without ayah numbers or arrows."""
-    t = re.sub(r'<[^>]+>', ' ', html).replace('←', ' ')
+    t = re.sub(r'<[^>]+>', '', html).replace('←', ' ')   # the book writes the red letter as its own span, inside the word
     return [w for w in norm(NUMS.sub(' ', t)).split() if w]
 
 
@@ -121,7 +125,8 @@ def contains(seq, sub):
     return bool(sub) and any(seq[i:i + len(sub)] == sub for i in range(len(seq) - len(sub) + 1))
 
 
-def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=None, minsh_asr=None, minsh_dir=None, log=print, minsh_pass=None):
+def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=None, minsh_asr=None, minsh_dir=None, log=print, minsh_pass=None,
+          new_said=None, new_asr=None, new_dir=None, new_pass=None):
     course = json.load(open(course_json, encoding='utf-8'))
     red = json.load(open(red_json, encoding='utf-8'))
     red_of = {json.dumps(t['plain'], ensure_ascii=False): t['html'] for t in red}
@@ -135,12 +140,19 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
         for r in csv.DictReader(open(minsh_said, encoding='utf-8')):
             text[r['code']], ayah[r['code']], who[r['code']], folder[r['code']] = r['text'], r['context'], 'minshawi', minsh_dir
         heard.update(json.load(open(minsh_asr, encoding='utf-8')) if minsh_asr and os.path.exists(minsh_asr) else {})
+    # al-Minshawi's new cuts (site3/minshawi_new.py) for codes that still use a temporary recording: MN-<code>.
+    # A card takes MN-<code> when it passes the speech check, and keeps the temporary recording otherwise.
+    if new_said and os.path.exists(new_said):
+        for r in csv.DictReader(open(new_said, encoding='utf-8')):
+            text[r['code']], ayah[r['code']], who[r['code']], folder[r['code']] = r['text'], r['context'], 'minshawi', new_dir
+        heard.update(json.load(open(new_asr, encoding='utf-8')) if new_asr and os.path.exists(new_asr) else {})
     SEC = {s['id']: s for ch in course['chapters'] for s in ch['sections']}
 
     passed, failed = set(), []
     # al-Minshawi's verdicts as recorded on 30 Nov (one code per line): speech recognition does not give exactly the same
     # result twice, so a rebuild keeps the cards the author is reviewing. Without the file, his clips are checked afresh.
     pinned = set(open(minsh_pass, encoding='utf-8').read().split()) if minsh_pass and os.path.exists(minsh_pass) else None
+    pinned_new = set(open(new_pass, encoding='utf-8').read().split()) if new_pass and os.path.exists(new_pass) else None
 
     def check(code):
         """Used only if speech recognition hears the target words in the clip; a stop clip must end on them, a start clip begin on them."""
@@ -148,8 +160,9 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
             return True
         if code not in text or not os.path.exists(os.path.join(folder[code], code + '.mp3')) or code not in heard:
             return False
-        if pinned is not None and who.get(code) == 'minshawi':
-            ok = code in pinned
+        pin = pinned_new if code.startswith('MN-') else pinned
+        if pin is not None and who.get(code) == 'minshawi':
+            ok = code in pin
             (passed.add(code) if ok else failed.append((code, ' '.join(re.findall(r'⟦(.*?)⟧', text[code])), heard[code])))
             return ok
         marked = ' '.join(re.findall(r'⟦(.*?)⟧', text[code]))
@@ -207,10 +220,14 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
                 if not qc:
                     continue
                 wi, wcell = qc[0]
+                hd = lambda ci: plain(head[ci]) if ci < len(head) else ''
+                if act_of(hd(wi))[1] and any(act_of(hd(ci))[1] for ci, _ in qc[1:]):
+                    continue    # each column holds its own example (وصلًا في نفس الكلمة | مع الكلمة التالية | وقفًا): not one word's forms
                 wforms, wnotes = split_cell(wcell)
                 if not wforms:
                     continue
-                label = ' '.join(plain(c) for ci, c in enumerate(row) if ci != wi and c.strip() and ci not in dict(qc))
+                flat = lambda h: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h)).strip()   # the red letter is a span inside its word
+                label = ' '.join(flat(c) for ci, c in enumerate(row) if ci != wi and c.strip() and ci not in dict(qc))
                 cols = []
                 for ci, cell in qc[1:]:
                     forms, notes = split_cell(cell)
@@ -224,7 +241,9 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
         """The card's word is exactly the clip's target words (a stop may name the first of them, a start the last), in the clip's ayah."""
         m, c, ctx = words_of(marked(code)), words_of(cand['word'].split('←')[0]), words_of(ayah[code])
         same = m == c or (code.endswith('-Q') and c[:len(m)] == m) or (code.endswith('-B') and c[-len(m):] == m)
-        return same and contains(ctx, c)
+        # a stop card's cell can hold the stop form after the word ('تنقص  تنقصۡ'): then only the word itself must be in the ayah
+        dup = code.endswith('-Q') and c == m + m
+        return same and contains(ctx, m if dup else c)
 
     chapters = {}
     for ch in course['chapters']:
@@ -238,6 +257,7 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
             cands = candidates(s)
             items, used = [], {}
             for code in s['codes']:
+                code = 'MN-' + code if check('MN-' + code) else code
                 if not check(code):
                     continue
                 mode = code[-1]
@@ -258,6 +278,9 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
                         it['acts'].insert(0, {'label': lab, 'mode': mode, 'cap': (it['wcap'] or '') + by, 'form': it['word'], 'note': '', 'code': code, 'said': said(code)})
                 else:       # no table row for this example: her marked words and their ayah, as the approved list gives them
                     m = marked(code)
+                    if os.environ.get('TILAWA_DEBUG'):
+                        near = sorted(((difflib.SequenceMatcher(None, ' '.join(words_of(m)), ' '.join(words_of(c['word'].split('←')[0]))).ratio(), k) for k, c in enumerate(cands)), reverse=True)[:2]
+                        log('  NOROW', sid, code, '|', m, '|', ' || '.join(f"{r:.2f} {plain(cands[k]['word'])} [{len(cands[k]['cols'])} cols]" for r, k in near), '| ctx ok:', [contains(words_of(ayah[code]), words_of(cands[k]['word'].split('←')[0])) for _, k in near])
                     items.append({'word': m, 'label': '', 'sid': sid, 'wcap': '',
                                   'acts': [{'label': {'W': 'صِل', 'Q': 'قِف', 'B': 'ابدأ'}[mode], 'mode': mode, 'cap': by.strip(' ·'), 'form': m, 'note': '', 'code': code, 'said': said(code)}]})
             # the book's examples without a recording, after those with one
@@ -288,7 +311,7 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
                 if not say:
                     q = next((a for a in it['acts'] if a.get('code') and a['code'][-1] in 'QB' and who[a['code']] == 'author'), None)
                     if q:
-                        say = {'t': 'say', 'tag': 'دورك: اقرأها كما قرأتها', 'word': it['word'] if q['code'][-1] == 'Q' else q['form'], 'code': q['code']}
+                        say = {'t': 'say', 'tag': 'دورك: اقرأها كما قرأتها', 'word': q['form'].split('←')[0].strip(), 'code': q['code']}
 
         def spread(pool, n):
             by = {}
@@ -322,6 +345,8 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
                 for code in sec['codes']:
                     if who.get(code) == 'minshawi':
                         check(code)
+                    if 'MN-' + code in text:
+                        check('MN-' + code)
 
     # the gate: every card with a clip shows exactly the clip's words, from the clip's ayah
     bad = []

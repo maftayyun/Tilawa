@@ -27,8 +27,11 @@ def red_last(word):
     m = CL.search(word)
     return word[:m.start()] + '<span class="r">' + m.group(1) + '</span>'
 
-# al-Minshawi's murattal of the whole ayah (Aal Imran 101, the ayah of the book's rows 1-3), from EveryAyah. Trial: terms not yet checked.
-MINSH = 'https://everyayah.com/data/Minshawy_Murattal_128kbps/003101.mp3'
+# al-Minshawi's murattal of the whole ayah (Aal Imran 101, the ayah of the book's rows 1-3). Kept on the site so it plays
+# offline: <book dir>/minshawi-ayat/003101.mp3 is Quran.com's copy (verses.quran.com/Minshawi/Murattal/mp3/), byte-identical
+# to EveryAyah's Minshawy_Murattal_128kbps file; Drive «Tilawa/menshawi-cuts (approved codes)» keeps it with the other whole ayat.
+AYAH = '003101'
+MINSH = f'audio/minshawi-ayah-{AYAH}.mp3'
 
 def pair(wcode, qcode):
     w, q = EX[wcode], EX[qcode]
@@ -139,7 +142,7 @@ for st in haraka + sakin + waqf:
         for k in ('explain', 'note'):
             if k in it: it[k] = QB(it[k])
 assert '{' not in json.dumps([st.get('note', '') + st.get('quote', '') for st in waqf], ensure_ascii=False)
-codes = set(re.findall(r'"(?:code|wasl|waqf)": "([A-Z0-9-]+)"', json.dumps(chapters)))
+codes = set(re.findall(r'"(?:code|wasl|waqf)": "([A-Z0-9a-z-]+)"', json.dumps(chapters)))
 assert all(have(c) for c in codes), [c for c in codes if not have(c)]
 print('clips used', len(codes))
 
@@ -151,7 +154,9 @@ if bookdir:
     import book_chapters
     more, passed, failed, folder, who = book_chapters.build(*(os.path.join(bookdir, n) for n in (
         'course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio', 'minshawi/said.csv', 'asr_minsh.json', 'minshawi')),
-        minsh_pass=os.path.join(bookdir, 'minsh_pass.txt'))
+        minsh_pass=os.path.join(bookdir, 'minsh_pass.txt'), new_said=os.path.join(bookdir, 'minshawi-new', 'said.csv'),
+        new_asr=os.path.join(bookdir, 'asr_minsh_new.json'), new_dir=os.path.join(bookdir, 'minshawi-new'),
+        new_pass=os.path.join(bookdir, 'minsh_new_pass.txt'))
     new_codes = set(re.findall(r'"code": "([A-Z0-9a-z-]+)"', json.dumps(more)))
     os.makedirs(os.path.join(out, 'audio'), exist_ok=True)
     for c in new_codes:
@@ -183,8 +188,40 @@ if bookdir:
     for c in [x['code'] for x in extra[:3]] + (['L2-A-07-W'] if m_ok('L2-A-07-W') else []):
         shutil.copy(os.path.join(folder[c], c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
     print('al-Minshawi in the first chapters:', len(extra[:3]) + m_ok('L2-A-07-W'))
+    # al-Minshawi's new cuts (MN-<code>) in place of her temporary recordings, where they passed the speech check.
+    # «دورك» keeps her recording: the timing check measures the learner against it.
+    nsaid = {}
+    if os.path.exists(os.path.join(bookdir, 'minshawi-new', 'said.csv')):
+        nsaid = {r['code']: re.sub(r'⟦(.*?)⟧', r'<span class="hit">\1</span>', r['text'])
+                 for r in csv.DictReader(open(os.path.join(bookdir, 'minshawi-new', 'said.csv'), encoding='utf-8'))}
+    mn = lambda c: ('MN-' + c) if ('MN-' + c) in passed and ('MN-' + c) in nsaid else None
+    first_mn = set()
+    for st in haraka + sakin + waqf:
+        if st['t'] == 'say':
+            continue
+        for k in ('wasl', 'waqf', 'code'):
+            if k in st and mn(st[k]):
+                st[k] = mn(st[k]); first_mn.add(st[k])
+        for it in st.get('items', []) + st.get('clips', []):
+            if mn(it.get('code', '')):
+                it['code'] = mn(it['code']); first_mn.add(it['code'])
+                it['said'] = nsaid[it['code']]
+                if 'why' in it:
+                    it['why'] += '. بصوت المنشاوي'
+                if 'label' in it:
+                    it['label'] += ' · بصوت المنشاوي'
+    for c in first_mn:
+        shutil.copy(os.path.join(folder[c], c + '.mp3'), os.path.join(out, 'audio', c + '.mp3'))
+    print('al-Minshawi new cuts in the first chapters:', len(first_mn), '| in the other chapters:', sum(c.startswith('MN-') for c in new_codes))
+    with open(os.path.join(out, 'minsh_new_pass.txt'), 'w', encoding='utf-8') as fh:   # pin these verdicts for the next build
+        fh.write('\n'.join(sorted(c for c in passed if c.startswith('MN-'))) + '\n')
 chapters.update(more)
 chapters = {k: chapters[k] for k in ORDER if k in chapters}
+# the author's second review, as Dr. Ayman approved it on 2 Dec 2026 (site3/fixes.py; her notes from the review's form fields)
+if bookdir and os.path.exists(os.path.join(bookdir, 'her_notes.json')):
+    import fixes
+    fixes.apply(chapters, json.load(open(os.path.join(bookdir, 'her_notes.json'), encoding='utf-8')),
+                course=json.load(open(os.path.join(bookdir, 'course.json'), encoding='utf-8')))
 
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
@@ -240,7 +277,12 @@ lesson_text = open(os.path.join(out, 'lesson.html'), encoding='utf-8').read()
 clips = sorted(set(re.findall(r'"(?:code|wasl|waqf)": "([A-Za-z0-9-]+)"', lesson_text)))
 for c in clips:   # every clip the lessons name must exist, in this build or already on the site
     assert os.path.exists(os.path.join(out, 'audio', c + '.mp3')) or os.path.exists(os.path.join(AUD, c + '.mp3')), c
-files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + sorted('assets/' + n for n in os.listdir(os.path.join(out, 'assets'))) + ['audio/' + c + '.mp3' for c in clips]
+os.makedirs(os.path.join(out, 'audio'), exist_ok=True)
+ayah_src = os.path.join(bookdir or '', 'minshawi-ayat', AYAH + '.mp3')
+assert os.path.exists(ayah_src), 'the whole ayah is missing: ' + ayah_src
+shutil.copy(ayah_src, os.path.join(out, MINSH))
+assert 'everyayah' not in lesson_text.lower()
+files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + sorted('assets/' + n for n in os.listdir(os.path.join(out, 'assets'))) + ['audio/' + c + '.mp3' for c in clips] + [MINSH]
 version = hashlib.sha256((lesson_text + open(os.path.join(out, 'index.html'), encoding='utf-8').read() + ' '.join(files)).encode()).hexdigest()[:12]
 open(os.path.join(out, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(here, 'sw.js'), encoding='utf-8').read().replace('__VERSION__', version))
 offline = open(os.path.join(here, 'offline.js'), encoding='utf-8').read().replace('__FILES__', json.dumps(files)).replace('__VERSION__', version)

@@ -29,6 +29,7 @@ function next() { const s = queue.shift(); if (!s) { stopAll(); return; } player
 player.addEventListener('ended', () => { if (queue.length) setTimeout(next, 500); else stopAll(); });
 player.addEventListener('error', () => stopAll());
 const her = (c) => AUDIO + c + '.mp3';
+const voice = (c) => /^MN-/.test(c) ? 'بصوت المنشاوي' : 'بصوت المؤلّفة';   // MN-: al-Minshawi's new cut in place of her temporary recording
 
 // ---- deferred 1: a soft click and a short vibration, off unless turned on in the index ----
 let FX = false; try { FX = localStorage.getItem('tilawa-fx') === '1'; } catch (e) {}
@@ -116,14 +117,14 @@ function render() {
     h = layer(`<div class="tag">${stop ? 'والآن قِف عليها' : 'صِل الكلمتين'}</div>
       <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.first}</span><span class="gap"></span><span class="w q second">${s.second}</span></div><div class="alt ${stop ? 's' : 'j'}"><span class="w q">${stop ? s.stopRed : s.joinedRed}</span></div></div></div>
       <div class="beads" id="bd">${beads(stop ? 1.5 : 1)}</div><div class="cap" id="cap"></div>
-      ${hearBtn(stop ? s.waqf : s.wasl, 'بصوت المؤلّفة', true)}
+      ${hearBtn(stop ? s.waqf : s.wasl, voice(stop ? s.waqf : s.wasl), true)}
       ${!stop && s.minsh ? `<div class="hear minsh" id="minsh" style="visibility:hidden"><button class="play" data-u="${s.minsh}" aria-label="استمع إلى المنشاوي">${PLAY}</button>المنشاوي: الآية كاملة <span class="beta">تجريبي</span></div>` : ''}`,
       `<button class="act" id="act">${stop ? 'قِف' : 'صِل'}</button>${nextBtn()}`);
   }
   if (s.t === 'shake') h = layer(`<div class="tag">قِف عليها، وانظر إلى الحرف الأحمر</div>
       <div class="slip"><div class="words" id="wd"><div class="line"><span class="w q first">${s.word}</span></div><div class="alt s ${s.shakes ? 'shake' : 'still'}"><span class="w q">${s.stopRed}</span></div></div></div>
       <div class="beads" id="bd">${beads(1.5)}</div><div class="cap" id="cap"></div>
-      ${hearBtn(s.code, 'بصوت المؤلّفة', true)}`, `<button class="act" id="act">قِف</button>${nextBtn()}`);
+      ${hearBtn(s.code, voice(s.code), true)}`, `<button class="act" id="act">قِف</button>${nextBtn()}`);
   if (s.t === 'listen' || s.t === 'pick') {
     const it = s.items[li], pick = s.t === 'pick';
     h = layer(`<div class="tag">${pick ? 'اسمع: يهتزّ أم يثبت؟' : 'اسمع: وصلت أم وقفت؟'}</div>
