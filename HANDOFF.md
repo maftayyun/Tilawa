@@ -30,7 +30,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - The sources: the book (docx), `approved-recording-2026-11-20.zip` (reader list, list v3, al-Minshawi cuts), `Sunniyarecordingfinalist` (307 WAVs of her voice).
 - `site-v4 (2 Dec 2026)/` (current):
   - `images/`: the 9 images the site uses (originals in Dr. Ayman's Higgsfield workspace; `site3/make_images.py` remakes them).
-  - `site-build-inputs-2026-12-02.zip`: everything the build reads except the clips: course.json, red.json, asr.json, asr_minsh.json, sunniya_reader_list.csv, clip-check.txt, README.
+  - `site-build-inputs-2026-12-02.zip`: everything the build reads except the clips: course.json, red.json, asr.json, asr_minsh.json, minsh_pass.txt, sunniya_reader_list.csv, clip-check.txt, README.
   - `HANDOFF.md`: a copy of this file.
 - `site-v3 (30 Nov 2026)/`: the earlier look (teal) and its inputs. Its inputs zip lacks asr_minsh.json.
 
@@ -63,6 +63,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 - Speech recognition hears each clip. A clip is used only if her marked words (⟦ ⟧ in the reader list) are heard in it, and a stop clip ends on them or a start clip begins on them.
 - 173 of 254 clips for the six new chapters passed. 26 were left out; clip-check.txt lists each with what was heard.
+- **Al-Minshawi's verdicts are fixed:** `minsh_pass.txt` lists his 132 clips that passed on 30 Nov, and the build uses it instead of checking his clips afresh. A fresh speech-recognition run differs in a few short clips (on 2 Dec, greedy decoding moved 11 cards and beam 5 moved 5), which would change cards the author is reviewing. Delete the file to check his clips afresh.
 - Nobody has listened to the clips yet. The author's review is the first listen.
 - Clips flagged earlier by ear-level measurement: WS-B-05-Q and WS-B-04-W (endings cut), WS-B-02-W (a word may repeat), L2-A-01-Q (the end of وَكَيۡفَ).
 
