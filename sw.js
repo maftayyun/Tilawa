@@ -1,6 +1,6 @@
 // Tilawa offline: every page, image, font and clip the course needs is kept on the phone once downloaded.
 // The page (index.html) fills the cache with progress shown; this worker answers from the cache first.
-const VERSION = 'a72dedaaf5fc';
+const VERSION = 'dc97a2855d87';
 const CACHE = 'tilawa-' + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const font = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
-  if (url.origin !== location.origin && !font) return;   // EveryAyah's whole ayah stays online
+  if (url.origin !== location.origin && !font) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true }) || (url.pathname.endsWith('/') && await cache.match(url.pathname + 'index.html'));
