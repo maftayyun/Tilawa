@@ -4,7 +4,8 @@ The chapters already confirmed stay available in their earlier form under classi
 Every Quranic word, form, rule and clip comes from the data inside the confirmed page; nothing Quranic is typed here.
 
 usage: build.py <confirmed index.html> <images dir> <out dir> [<book dir>]
-  book dir (optional) builds the six other chapters: course.json, red.json, sunniya_reader_list.csv, asr.json, audio/ (see book_chapters.py)
+  book dir (optional) builds the six other chapters: course.json, red.json, sunniya_reader_list.csv, asr.json, audio/,
+  minshawi/ (clips + said.csv), asr_minsh.json, minsh_pass.txt (al-Minshawi's verdicts of 30 Nov; see book_chapters.py)
   images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp paper.webp cover.webp end.webp end2.webp
   (Dr. Ayman's Higgsfield images, realistic set of 2 Dec 2026; see Drive «Tilawa/site-v4 (2 Dec 2026)/images»)
   out dir receives index.html, lesson.html, assets/, classic/index.html
@@ -149,7 +150,8 @@ if bookdir:
     sys.path.insert(0, here)
     import book_chapters
     more, passed, failed, folder, who = book_chapters.build(*(os.path.join(bookdir, n) for n in (
-        'course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio', 'minshawi/said.csv', 'asr_minsh.json', 'minshawi')))
+        'course.json', 'red.json', 'sunniya_reader_list.csv', 'asr.json', 'audio', 'minshawi/said.csv', 'asr_minsh.json', 'minshawi')),
+        minsh_pass=os.path.join(bookdir, 'minsh_pass.txt'))
     new_codes = set(re.findall(r'"code": "([A-Z0-9a-z-]+)"', json.dumps(more)))
     os.makedirs(os.path.join(out, 'audio'), exist_ok=True)
     for c in new_codes:

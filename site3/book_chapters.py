@@ -121,7 +121,7 @@ def contains(seq, sub):
     return bool(sub) and any(seq[i:i + len(sub)] == sub for i in range(len(seq) - len(sub) + 1))
 
 
-def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=None, minsh_asr=None, minsh_dir=None, log=print):
+def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=None, minsh_asr=None, minsh_dir=None, log=print, minsh_pass=None):
     course = json.load(open(course_json, encoding='utf-8'))
     red = json.load(open(red_json, encoding='utf-8'))
     red_of = {json.dumps(t['plain'], ensure_ascii=False): t['html'] for t in red}
@@ -138,6 +138,9 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
     SEC = {s['id']: s for ch in course['chapters'] for s in ch['sections']}
 
     passed, failed = set(), []
+    # al-Minshawi's verdicts as recorded on 30 Nov (one code per line): speech recognition does not give exactly the same
+    # result twice, so a rebuild keeps the cards the author is reviewing. Without the file, his clips are checked afresh.
+    pinned = set(open(minsh_pass, encoding='utf-8').read().split()) if minsh_pass and os.path.exists(minsh_pass) else None
 
     def check(code):
         """Used only if speech recognition hears the target words in the clip; a stop clip must end on them, a start clip begin on them."""
@@ -145,6 +148,10 @@ def build(course_json, red_json, reader_csv, asr_json, audio_dir, minsh_said=Non
             return True
         if code not in text or not os.path.exists(os.path.join(folder[code], code + '.mp3')) or code not in heard:
             return False
+        if pinned is not None and who.get(code) == 'minshawi':
+            ok = code in pinned
+            (passed.add(code) if ok else failed.append((code, ' '.join(re.findall(r'⟦(.*?)⟧', text[code])), heard[code])))
+            return ok
         marked = ' '.join(re.findall(r'⟦(.*?)⟧', text[code]))
         h, t = norm(heard[code]), norm(marked)
         ok = partial(t, h) >= 0.8
