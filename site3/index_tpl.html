@@ -6,16 +6,16 @@
 <title>تلاوة · الفهرس</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0E4F55;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#F0B12E;--muted:rgba(246,234,208,.7)}
+:root{--teal:#2E2A1A;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--muted:rgba(246,234,208,.7)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
 .bgfix{position:fixed;top:0;bottom:0;left:50%;width:min(460px,100%);transform:translateX(-50%) scaleX(-1);background:var(--teal) url(__BG__) center/cover no-repeat;z-index:0}
 .app{position:relative;z-index:1;max-width:460px;min-height:100%;margin:0 auto;padding:0 0 40px;overflow:hidden}
-.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(8,52,56,.0),rgba(8,52,56,.0))}
+.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(34,29,16,.0),rgba(34,29,16,.0))}
 .head small{color:var(--saffron);font-weight:600;font-size:13px}
 .head h1{font-size:30px;line-height:1.3;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
-.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(8,52,56,.8);border-radius:99px;padding:8px 14px;width:max-content}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(34,29,16,.8);border-radius:99px;padding:8px 14px;width:max-content}
 .prog .bar{width:120px;height:8px;border-radius:4px;background:rgba(246,234,208,.2);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:6%;background:var(--saffron);border-radius:4px}
 .prog span{font-size:13px}
@@ -24,7 +24,7 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stop{position:relative;height:150px;display:flex;align-items:center}
 .node{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;
-  background:repeating-conic-gradient(from 0deg,#A8231D 0 15deg,#F0B12E 15deg 30deg,#1F6B6F 30deg 45deg);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
+  background:radial-gradient(circle at 35% 30%,#F1DCA0,#C9A24A 45%,#7A5A22);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
 .node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
 .node b{position:relative;font-size:28px;color:var(--red);font-weight:700}
 .node.done{filter:saturate(.8)}
@@ -35,13 +35,13 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .node.now::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--saffron);animation:ring 1.8s ease-out infinite}
 @keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.3)}}
 @keyframes float{50%{transform:translateY(-6px)}}
-.label{position:absolute;max-width:170px;background:rgba(8,52,56,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.label{position:absolute;max-width:170px;background:rgba(34,29,16,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
 .label b{display:block;font-size:15px;line-height:1.4}
 .label small{font-size:12px;color:var(--muted)}
 .label.now{background:var(--cream);color:var(--ink)}.label.now small{color:#7a5a1c;font-weight:600}
 .r .node{right:44px}.r .label{left:30px}
 .l .node{left:44px}.l .label{right:30px}
-.lens{position:absolute;width:92px;aspect-ratio:2042/2048;background:url(__LENS__) center/contain no-repeat,radial-gradient(circle at 33.24% 32%,#FBF3E2 0 23.6%,transparent 24%);pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));transform:rotate(-8deg)}
+.lens{position:absolute;width:92px;aspect-ratio:1/1;background:url(__LENS__) center/contain no-repeat,radial-gradient(circle at 30.19% 30.73%,#FBF3E2 0 22.9%,transparent 23.3%);pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));transform:rotate(-8deg)}
 /* the sheet that opens a chapter */
 .sheet{position:fixed;left:50%;bottom:0;width:min(460px,100%);transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:#F4E6C8 url(__PAGE__) center/cover;color:var(--ink);border-radius:24px 24px 0 0;padding:0 0 24px;box-shadow:0 -20px 40px -10px rgba(0,0,0,.6);z-index:5;overflow:hidden}
 .sheet.open{transform:translate(-50%,0)}
@@ -52,14 +52,14 @@ body{background:#0B3F44;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .steps span{font-size:12px;background:rgba(168,35,29,.1);color:var(--red);border-radius:99px;padding:3px 10px;font-weight:600}
 .go{height:56px;border-radius:28px;border:0;background:var(--teal);color:var(--cream);font:700 17px 'Readex Pro';cursor:pointer;margin-top:6px;display:grid;place-items:center;text-decoration:none}
-.fxbtn{margin-top:10px;background:rgba(8,52,56,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
+.fxbtn{margin-top:10px;background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
 .fxbtn[aria-pressed=true]{background:var(--saffron);color:#3A2306;border-color:var(--saffron)}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
 .shade.open{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.offline{margin-top:10px;font-size:13px;background:rgba(8,52,56,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
+.offline{margin-top:10px;font-size:13px;background:rgba(34,29,16,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
 .offline.ok{background:rgba(127,224,181,.18);color:#CDEBD6}
-.offline.warn{background:rgba(240,177,46,.25)}
+.offline.warn{background:rgba(201,162,74,.25)}
 </style>
 </head>
 <body>
@@ -100,7 +100,7 @@ requestAnimationFrame(() => {
   const pts = [...path.querySelectorAll('.node')].map((n) => { const b = n.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`; }
-  path.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${r.width} ${r.height}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#F0B12E" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/></svg>`);
+  path.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${r.width} ${r.height}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#C9A24A" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/></svg>`);
 });
 const sheet = document.getElementById('sheet'), shade = document.getElementById('shade');
 path.addEventListener('click', (e) => {

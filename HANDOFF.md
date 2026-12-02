@@ -1,6 +1,6 @@
 # Handoff — start here in a new session
 
-**As of 30 Nov 2026.** Code branch: `claude/site-design-approach-c0cay3`. Earlier states are in git history and in the project doc's Decision log.
+**As of 2 Dec 2026.** Code branch: `claude/exciting-carson-legjvu` (it continues `claude/site-design-approach-c0cay3`; start from this one). Earlier states are in git history and in the project doc's Decision log.
 
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
@@ -8,12 +8,13 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
 
-**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `5b5b7b6` or newer).
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `__GHP__` or newer).
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
-- `assets/`: the 8 images; `audio/`: her clips (232 files).
-- **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. A walk through all nine chapters on the live site (360×640) found no errors.
+- `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
+- **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
+- **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec. __WALK__
 
 **The code:** folder `site3/`.
 
@@ -23,13 +24,15 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | `book_chapters.py` | Builds the six other chapters from the book: her rule word for word (chosen by hand per section, `RULES`), her table rows with her red letters, her clips that passed the speech check. |
 | `lesson.js`, `lesson_tpl.html` | The lesson engine and its look. Step types: chapter, cover, learn, letters, join, stop, shake, listen, pick, marks, mark, sakt, mq, rows, hear, verdict, say, end. |
 | `index_tpl.html` | The path of chapters. |
+| `make_images.py` | Makes the 9 images from the Higgsfield originals (their CDN names and job ids are in it): resizes, cuts out the magnifier and the paper. Reproduces the site's images exactly. |
 
 **Files on Drive**, folder «Tilawa»:
 - The sources: the book (docx), `approved-recording-2026-11-20.zip` (reader list, list v3, al-Minshawi cuts), `Sunniyarecordingfinalist` (307 WAVs of her voice).
-- `site-v3 (30 Nov 2026)/`:
-  - `images/`: the 8 images the site uses, made from Dr. Ayman's Higgsfield generations (originals in his Higgsfield workspace).
-  - `site-build-inputs-2026-11-30.zip`: course.json, red.json, asr.json, clip-check.txt, README.
+- `site-v4 (2 Dec 2026)/` (current):
+  - `images/`: the 9 images the site uses (originals in Dr. Ayman's Higgsfield workspace; `site3/make_images.py` remakes them).
+  - `site-build-inputs-2026-12-02.zip`: everything the build reads except the clips: course.json, red.json, asr.json, asr_minsh.json, sunniya_reader_list.csv, clip-check.txt, README.
   - `HANDOFF.md`: a copy of this file.
+- `site-v3 (30 Nov 2026)/`: the earlier look (teal) and its inputs. Its inputs zip lacks asr_minsh.json.
 
 ## Works without internet
 
@@ -40,14 +43,14 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## How to rebuild
 
-1. Images dir: the 8 webp files from Drive.
-2. Book dir: the zip's files, plus `sunniya_reader_list.csv` from the approved zip, plus `audio/` = the 307 cut clips (gh-pages commit `4ce27d2`, folder audio/).
+1. Images dir: the 9 webp files from Drive «site-v4 (2 Dec 2026)/images» (or `python3 -I site3/make_images.py <dir>`).
+2. Book dir: the files of `site-build-inputs-2026-12-02.zip`, plus `audio/` = the 307 cut clips (gh-pages commit `4ce27d2`: `git archive 4ce27d2 audio | tar -x`), plus `minshawi/` = the three «menshawi-clips-by-code» zips unzipped together (holds said.csv).
    - To rebuild course.json from scratch: `prototype/course_map.py book.docx sunniya_reader_menshawi_v3.xlsx content/recordings.csv course.json`.
    - red.json: `site/red_tables.py` on branch `claude/prototype-and-timing-study`, run on the book docx.
-   - asr.json: faster-whisper `medium`, greedy decoding, on every clip (about 5 s per clip on 4 CPUs).
-3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>`.
+   - asr.json (hers) and asr_minsh.json (al-Minshawi's): faster-whisper `medium`, greedy decoding, `{code: text}`, on every clip (about 5 s per clip on 4 CPUs). asr_minsh.json was remade on 2 Dec; it was missing from the 30 Nov inputs.
+3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
 4. Walk every chapter at 360×640 with Playwright before publishing: tap every action, answer every question, record with a fake microphone, and check that the «التالي» button stays on screen.
-5. Copy index.html, lesson.html and any new audio to gh-pages.
+5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
 
 ## How each card is built (fixed 30 Nov, after Dr. Ayman found examples that did not match their recording)
 
@@ -105,17 +108,19 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 5. **Test on a small screen.** The lesson page once hid its button off-screen on short phones.
 6. **Fonts:** the open double damma U+065E breaks the Quranic font. It is drawn as U+08F1, the same mark.
 7. **Agree on the target before building:** a reference he likes, the learner, and what "done" means. Ten earlier attempts missed by building first.
+8. **Images:** show samples on a preview page before replacing the site's look. Check every image zoomed in: AI carving and bindings often grow fake script. Ask Higgsfield for `nano_banana_2_1`: the id `nano_banana_2` ran as Nano Banana Flash.
+9. **Save every build input on Drive** with the build. The 30 Nov inputs lacked asr_minsh.json, so it had to be remade.
 
 ## Where things are
 
 | What | Where |
 |---|---|
 | Site | https://maftayyun.github.io/Tilawa/ (`gh-pages`) |
-| Code | `site3/` on `claude/site-design-approach-c0cay3` |
+| Code | `site3/` on `claude/exciting-carson-legjvu` |
 | Course map builder | `prototype/course_map.py` |
 | Project doc | https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr |
-| Images | Drive «Tilawa/site-v3 (30 Nov 2026)/images»; originals in Higgsfield |
-| Build inputs | Drive «Tilawa/site-v3 (30 Nov 2026)/site-build-inputs-2026-11-30.zip» |
+| Images | Drive «Tilawa/site-v4 (2 Dec 2026)/images»; originals in Higgsfield (`site3/make_images.py`) |
+| Build inputs | Drive «Tilawa/site-v4 (2 Dec 2026)/site-build-inputs-2026-12-02.zip»; al-Minshawi's clips in «Tilawa/menshawi-cuts (approved codes)» |
 | Daily doc update | Scheduled task «Tilawa daily docs update», 22:08 Amman |
 
 Pages inside the Claude app cannot play audio or use the microphone on a phone. Test on the GitHub Pages site.

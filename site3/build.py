@@ -5,7 +5,8 @@ Every Quranic word, form, rule and clip comes from the data inside the confirmed
 
 usage: build.py <confirmed index.html> <images dir> <out dir> [<book dir>]
   book dir (optional) builds the six other chapters: course.json, red.json, sunniya_reader_list.csv, asr.json, audio/ (see book_chapters.py)
-  images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp cover.webp end.webp end2.webp (Dr. Ayman's Higgsfield images)
+  images dir holds bg.webp bgplain.webp arch.webp lens.webp page.webp paper.webp cover.webp end.webp end2.webp
+  (Dr. Ayman's Higgsfield images, realistic set of 2 Dec 2026; see Drive «Tilawa/site-v4 (2 Dec 2026)/images»)
   out dir receives index.html, lesson.html, assets/, classic/index.html
 """
 import csv, json, os, re, shutil, sys
@@ -185,14 +186,14 @@ chapters = {k: chapters[k] for k in ORDER if k in chapters}
 
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
-for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'cover', 'end', 'end2'):
+for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end2'):
     shutil.copy(os.path.join(imgs, n + '.webp'), os.path.join(out, 'assets', n + '.webp'))
 
 lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
 js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
 js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/')
 lesson = lesson.replace('__JS__', js)
-for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'COVER', 'END'):
+for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
     lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
 # the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark
 lesson = lesson.replace('\u065e', '\u08f1')
@@ -210,7 +211,7 @@ for k, v in more.items():
 ch = [{'id': k, 'title': chapters[k]['title'] if k in chapters else t, 'href': 'lesson.html#' + k, 'desc': DESC[k][0], 'tags': DESC[k][1]} if k in chapters else {'title': t, 'lock': True}
       for k, t in zip(ORDER, ['الحروف المتحرّكة', 'الحروف السّاكنة', 'التفخيم أو الترقيق', 'الحروف المشدّدة', 'الحروف المعرّاة', 'الحروف المنوّنة', 'الأصوات المدّيّة', 'الوقف والسّكت', 'الابتداء'])]
 idx = open(os.path.join(here, 'index_tpl.html'), encoding='utf-8').read().replace('__CH__', json.dumps(ch, ensure_ascii=False))
-idx = idx.replace('__BG__', A('bgplain.webp'))  # the index: the same paper below its saffron corner, so the title sits on teal
+idx = idx.replace('__BG__', A('bgplain.webp'))  # the index: a dark arcade, so the title reads clearly
 for k in ('LENS', 'PAGE', 'COVER'):
     idx = idx.replace('__%s__' % k, A(k.lower() + '.webp'))
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(idx)
@@ -224,13 +225,13 @@ open(os.path.join(out, 'classic', 'index.html'), 'w', encoding='utf-8').write(pa
 import hashlib
 from PIL import Image
 for size in (192, 512):
-    icon = Image.new('RGB', (size, size), (14, 79, 85))
+    icon = Image.new('RGB', (size, size), (46, 42, 26))
     lens = Image.open(os.path.join(imgs, 'lens.webp')).convert('RGBA')
     lens.thumbnail((int(size * .8), int(size * .8)))
     icon.paste(lens, ((size - lens.width) // 2, (size - lens.height) // 2), lens)
     icon.save(os.path.join(out, 'assets', f'icon-{size}.png'))
 json.dump({'name': 'السنية في التلاوة العملية', 'short_name': 'تلاوة', 'lang': 'ar', 'dir': 'rtl', 'start_url': './', 'scope': './',
-           'display': 'standalone', 'background_color': '#0E4F55', 'theme_color': '#0E4F55',
+           'display': 'standalone', 'background_color': '#2E2A1A', 'theme_color': '#2E2A1A',
            'icons': [{'src': f'assets/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]},
           open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 lesson_text = open(os.path.join(out, 'lesson.html'), encoding='utf-8').read()
@@ -241,7 +242,7 @@ files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + sorted('assets/' 
 version = hashlib.sha256((lesson_text + open(os.path.join(out, 'index.html'), encoding='utf-8').read() + ' '.join(files)).encode()).hexdigest()[:12]
 open(os.path.join(out, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(here, 'sw.js'), encoding='utf-8').read().replace('__VERSION__', version))
 offline = open(os.path.join(here, 'offline.js'), encoding='utf-8').read().replace('__FILES__', json.dumps(files)).replace('__VERSION__', version)
-HEAD = ('<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0E4F55">'
+HEAD = ('<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2E2A1A">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="assets/icon-192.png">')
 for f in ('index.html', 'lesson.html'):
