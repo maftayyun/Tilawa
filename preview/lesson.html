@@ -6,10 +6,10 @@
 <title>تلاوة · الحروف المتحرّكة</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1F3A2C;--cream:#F6EAD0;--paper:#FBF3E2;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--gold:#D9A441;--muted:rgba(246,234,208,.72)}
+:root{--teal:#2E2A1A;--cream:#F6EAD0;--paper:#FBF3E2;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--gold:#D9A441;--muted:rgba(246,234,208,.72)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 /* the page scrolls when a step is taller than the screen; the button bar stays in reach at the bottom */
 .app{position:relative;max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;overflow-x:clip;background:var(--teal) url(img/bg.webp) center top/cover no-repeat}
 .app.arch{background-image:url(img/arch.webp)}
@@ -42,7 +42,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .bead.in{transform:scale(1)}
 .cap{font-size:15px;color:var(--cream);min-height:22px;font-weight:500}
 /* buttons */
-.foot{position:sticky;bottom:0;z-index:3;min-height:118px;margin:0 -30px;padding:22px 30px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;background:linear-gradient(to top,rgba(20,38,28,.96) 62%,rgba(20,38,28,0))}
+.foot{position:sticky;bottom:0;z-index:3;min-height:118px;margin:0 -30px;padding:22px 30px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;background:linear-gradient(to top,rgba(36,31,17,.96) 62%,rgba(36,31,17,0))}
 .act{width:108px;height:108px;border-radius:50%;border:0;background:var(--saffron);color:#3A2306;font:700 26px 'Readex Pro';cursor:pointer;position:relative;box-shadow:0 0 0 5px rgba(110,78,30,.95),0 12px 30px -8px rgba(0,0,0,.6);transition:transform .15s}
 .act:active{transform:scale(.94)}
 .act::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--saffron);animation:ring 1.6s ease-out infinite}
@@ -94,8 +94,8 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .pill{height:48px;border-radius:24px;border:0;background:var(--cream);color:var(--teal);font:600 15px 'Readex Pro';padding:0 18px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .pill.on{background:var(--saffron);color:#3A2306}
 .tile .lab{font-size:15px;font-weight:700;color:var(--red)}
-.arch .tag{background:rgba(18,36,27,.82);color:var(--cream);border-radius:99px;padding:5px 16px;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
-.book{background:rgba(18,36,27,.78);border-radius:12px;padding:8px 12px;color:var(--cream)}
+.arch .tag{background:rgba(34,29,16,.82);color:var(--cream);border-radius:99px;padding:5px 16px;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.book{background:rgba(34,29,16,.78);border-radius:12px;padding:8px 12px;color:var(--cream)}
 
 .slip{background:#F1E2C0 url(img/page.webp) center/cover}
 .app.chap{background:#3B2A14 url(img/cover.webp) center/cover no-repeat}
@@ -103,7 +103,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .app.chap .layer{z-index:1}
 .app.fin{background:#C9783A url(img/end.webp) center/cover no-repeat}
 .app.fin .title{text-shadow:0 2px 18px rgba(90,30,0,.7)}
-.app.fin .cap{background:rgba(18,36,27,.8);border-radius:99px;padding:4px 14px}
+.app.fin .cap{background:rgba(34,29,16,.8);border-radius:99px;padding:4px 14px}
 .app.fin .thread b{border-color:rgba(255,255,255,.7)}
 .beta{display:inline-block;font-size:11px;font-weight:600;color:#3A2306;background:var(--saffron);border-radius:99px;padding:1px 8px;margin-inline-start:6px}
 .minsh{font-size:14px}.minsh .play{width:46px;height:46px}
@@ -157,7 +157,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .words.long .w{font-size:clamp(26px,7.5vw,32px);white-space:normal;line-height:2}
 .glass.gmark span{font-size:96px!important;transform:translateY(60%)!important}
 .lens.home .glass.gmark span{transform:translateY(58%) scale(1.02)!important}
-.cap .book{background:rgba(18,36,27,.85);padding:6px 10px;border-radius:10px;color:var(--cream);font-size:13.5px}
+.cap .book{background:rgba(34,29,16,.85);padding:6px 10px;border-radius:10px;color:var(--cream);font-size:13.5px}
 .slip.rw{padding:10px 14px 12px}
 .rlab{font-size:13px;font-weight:600;color:#7a5a1c;margin-bottom:-4px}
 #rw{transition:opacity .18s}#rw.swap{opacity:0}
@@ -168,7 +168,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .act2.sel{background:var(--saffron);color:#3A2306}
 .act2.on{background:var(--saffron);color:#3A2306}
 .said.small2{font-size:19px;line-height:1.9;background:rgba(251,243,226,.92);color:var(--ink);border-radius:10px;padding:4px 10px;margin-top:4px}
-.bookd{width:100%;max-width:340px;background:rgba(18,36,27,.85);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.9;text-align:right}
+.bookd{width:100%;max-width:340px;background:rgba(34,29,16,.85);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.9;text-align:right}
 .bookd summary{cursor:pointer;color:var(--saffron);font-weight:600;list-style:none}
 .bookd summary::-webkit-details-marker{display:none}
 .bookd p{margin:6px 0 0}.bookd .q{font-size:1.35em}
@@ -176,7 +176,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .opt.formopt{font-size:26px;text-align:center;line-height:1.8}
 .stext{font-size:15px;font-weight:600;color:var(--ink)}
 </style>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1F3A2C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="../assets/icon-192.png"></head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2E2A1A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="../assets/icon-192.png"></head>
 <body>
 <main class="app" id="app"></main>
 <script>
@@ -191,7 +191,7 @@ let i = 0, li = 0, score = 0, asked = 0, mine = '';
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const COLORS = ['#C9A24A', '#A8231D', '#2E5240', '#FBF3E2'];
+const COLORS = ['#C9A24A', '#A8231D', '#4A4128', '#FBF3E2'];
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 // ---- audio: one player, a list plays in turn; hooks run when it starts and stops ----

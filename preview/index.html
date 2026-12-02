@@ -6,16 +6,16 @@
 <title>تلاوة · الفهرس</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1F3A2C;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--muted:rgba(246,234,208,.7)}
+:root{--teal:#2E2A1A;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--muted:rgba(246,234,208,.7)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
 .bgfix{position:fixed;top:0;bottom:0;left:50%;width:min(460px,100%);transform:translateX(-50%) scaleX(-1);background:var(--teal) url(img/bgplain.webp) center/cover no-repeat;z-index:0}
 .app{position:relative;z-index:1;max-width:460px;min-height:100%;margin:0 auto;padding:0 0 40px;overflow:hidden}
-.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(18,36,27,.0),rgba(18,36,27,.0))}
+.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(34,29,16,.0),rgba(34,29,16,.0))}
 .head small{color:var(--saffron);font-weight:600;font-size:13px}
 .head h1{font-size:30px;line-height:1.3;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
-.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(18,36,27,.8);border-radius:99px;padding:8px 14px;width:max-content}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(34,29,16,.8);border-radius:99px;padding:8px 14px;width:max-content}
 .prog .bar{width:120px;height:8px;border-radius:4px;background:rgba(246,234,208,.2);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:6%;background:var(--saffron);border-radius:4px}
 .prog span{font-size:13px}
@@ -35,7 +35,7 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .node.now::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--saffron);animation:ring 1.8s ease-out infinite}
 @keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.3)}}
 @keyframes float{50%{transform:translateY(-6px)}}
-.label{position:absolute;max-width:170px;background:rgba(18,36,27,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.label{position:absolute;max-width:170px;background:rgba(34,29,16,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
 .label b{display:block;font-size:15px;line-height:1.4}
 .label small{font-size:12px;color:var(--muted)}
 .label.now{background:var(--cream);color:var(--ink)}.label.now small{color:#7a5a1c;font-weight:600}
@@ -52,16 +52,16 @@ body{background:#16291F;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .steps span{font-size:12px;background:rgba(168,35,29,.1);color:var(--red);border-radius:99px;padding:3px 10px;font-weight:600}
 .go{height:56px;border-radius:28px;border:0;background:var(--teal);color:var(--cream);font:700 17px 'Readex Pro';cursor:pointer;margin-top:6px;display:grid;place-items:center;text-decoration:none}
-.fxbtn{margin-top:10px;background:rgba(18,36,27,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
+.fxbtn{margin-top:10px;background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
 .fxbtn[aria-pressed=true]{background:var(--saffron);color:#3A2306;border-color:var(--saffron)}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
 .shade.open{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.offline{margin-top:10px;font-size:13px;background:rgba(18,36,27,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
+.offline{margin-top:10px;font-size:13px;background:rgba(34,29,16,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
 .offline.ok{background:rgba(127,224,181,.18);color:#CDEBD6}
 .offline.warn{background:rgba(201,162,74,.25)}
 </style>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1F3A2C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="../assets/icon-192.png"></head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2E2A1A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تلاوة"><link rel="apple-touch-icon" href="../assets/icon-192.png"></head>
 <body>
 <div class="bgfix"></div>
 <main class="app">
