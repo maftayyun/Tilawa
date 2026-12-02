@@ -8,13 +8,13 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
 
-**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `__GHP__` or newer).
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `49c4b4b` or newer).
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
 - `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
 - **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
-- **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec. __WALK__
+- **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec, built from this branch's code: the chapter data is identical to 30 Nov's, all nine chapters were walked to their end at 360×640 with «التالي» on screen at every step, and the live site downloads and opens offline (403 course files).
 
 **The code:** folder `site3/`.
 
@@ -24,6 +24,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | `book_chapters.py` | Builds the six other chapters from the book: her rule word for word (chosen by hand per section, `RULES`), her table rows with her red letters, her clips that passed the speech check. |
 | `lesson.js`, `lesson_tpl.html` | The lesson engine and its look. Step types: chapter, cover, learn, letters, join, stop, shake, listen, pick, marks, mark, sakt, mq, rows, hear, verdict, say, end. |
 | `index_tpl.html` | The path of chapters. |
+| `walk_chapters.js` | The walk before publishing (step 4 of How to rebuild). |
 | `make_images.py` | Makes the 9 images from the Higgsfield originals (their CDN names and job ids are in it): resizes, cuts out the magnifier and the paper. Reproduces the site's images exactly. |
 
 **Files on Drive**, folder «Tilawa»:
@@ -36,7 +37,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## Works without internet
 
-- On first opening the index, the whole course downloads once (pages, images, fonts and every clip the lessons name: 402 files, about 31 MB), with the progress shown under the vibration switch. After that it works offline.
+- On first opening the index, the whole course downloads once (pages, images, fonts and every clip the lessons name: 403 files, about 31 MB), with the progress shown under the vibration switch. After that it works offline.
 - `site3/sw.js` (service worker, answers from the cache first) and `site3/offline.js` (the download, four files at a time); build.py writes the file list, a version hash, `manifest.json` and the icons. A new build changes the version, so phones fetch the course again once and the old cache is removed.
 - Still online only: al-Minshawi's whole-ayah trial button (EveryAyah).
 - Tested: download, then offline: index, lessons, her clips, his clips, images and both fonts load, on the live site.
@@ -49,7 +50,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
    - red.json: `site/red_tables.py` on branch `claude/prototype-and-timing-study`, run on the book docx.
    - asr.json (hers) and asr_minsh.json (al-Minshawi's): faster-whisper `medium`, greedy decoding, `{code: text}`, on every clip (about 5 s per clip on 4 CPUs). asr_minsh.json was remade on 2 Dec; it was missing from the 30 Nov inputs.
 3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
-4. Walk every chapter at 360×640 with Playwright before publishing: tap every action, answer every question, record with a fake microphone, and check that the «التالي» button stays on screen.
+4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the served out dir. It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
 5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
 
 ## How each card is built (fixed 30 Nov, after Dr. Ayman found examples that did not match their recording)
@@ -74,6 +75,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
 
 **On Dr. Ayman:**
+- Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.
 - EveryAyah's terms, before al-Minshawi's ayah leaves trial.
 - The Ministry of Awqaf has not been asked.
