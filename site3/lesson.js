@@ -76,7 +76,7 @@ function record(btn, onDone) {
   }).catch(() => onDone(''));
 }
 
-const thread = () => N > 24 ? `<div class="thread bar"><i style="width:${Math.round(Math.max(0, i - START) / N * 100)}%"></i></div>` : `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
+const thread = () => C.sumP3 && N > 24 ? `<div class="thread bar"><i style="width:${Math.round(Math.max(0, i - START) / N * 100)}%"></i></div>` : `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
 // Beads on the cards (live since 5 Dec, Dr. Ayman's yes): her stated time as beads, one per haraka, half for «بعض حركة»,
 // crossed for «لا تلفظ», read from «بزمن=» in the card's label and, on press, its caption.
 const TIMES = (t) => {

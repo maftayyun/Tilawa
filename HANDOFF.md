@@ -125,8 +125,9 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 **The lesson map (P4, from batch 2): one PDF for all the chapters, held until the last round of edits:**
 - A PDF for the author: 12 lessons (one per section TR-A … TR-L). Each lesson has her rule, the cards with codes, what each step does, «رأينا ومقترحنا», tick-box options, a field for another title and a field for her notes. Total: 13 pages, 61 fields.
 - One file for the whole book, so the author reviews it once (Dr. Ayman, 5 Dec). Today it holds التفخيم only. Each chapter given lesson steps (P3) adds its lessons to this same PDF, not to a new file. `lesson_map.py` handles one chapter today, so extend it to take several chapters (one part per chapter, one cover).
-- On Drive, in the Tilawa folder: «خريطة الدروس — للمراجعة (مسودة، فيها التفخيم حتى الآن)», https://drive.google.com/file/d/1-Vep4lSYNx_cJCUEFi5ZnFPGAmIa4NSP/view
-- Built by `python3 site3/lesson_map.py <build out dir> <pdf>`. It reads `lesson-p3.html`. The lessons, opinions and options are in `LESSONS` inside the script.
+- On Drive, in the Tilawa folder: «خريطة الدروس — للمراجعة (مسودة: كلمات مفتاحيّة + التفخيم)», https://drive.google.com/file/d/12xCYNuRP1Hd-9LPvCvun7Wh9qNykJWNc/view (14 pages, 65 fields). The Drive connector cannot replace a file's content, so a new version is uploaded as a new file and the old one is moved to the trash.
+- Its first page after the cover is «كلمات مفتاحيّة» (P5) as on the site, with the question Dr. Ayman left to the author: whether her paragraph «والمد لغة...» goes on the site (Dr. Ayman, 5 Dec: «لا أعلم، أضفها على ملف مراجعة خطة الدروس»).
+- Built by `python3 -I site3/lesson_map.py <build out dir> <pdf> <book dir>`. It reads `lesson-p3.html`. The lessons, opinions and options are in `LESSONS` inside the script.
 - It is not sent yet. Dr. Ayman will send it to the author after the last agent finishes the rounds of edits (Dr. Ayman, 5 Dec).
 - An agent may edit or rebuild it if the work needs it, **but asks Dr. Ayman's permission first**. Then it replaces the same Drive file and does not make a new copy.
 

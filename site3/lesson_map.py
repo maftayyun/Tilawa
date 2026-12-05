@@ -1,6 +1,9 @@
 """P4 (batch 2): the lesson map of one chapter, for the author's approval, as a PDF she can fill in.
 
-usage: python3 -I site3/lesson_map.py <out dir of build.py> <pdf path>
+usage: python3 -I site3/lesson_map.py <out dir of build.py> <pdf path> <book dir>
+
+One PDF for the whole book, so the author reviews it once (Dr. Ayman, 5 Dec): the key-terms page, then each chapter
+that has lesson steps. Today: التفخيم.
 
 Reads the built preview (lesson-p3.html: the chapter's cards, her rule quotes and the P3 roles), and writes:
   - site3/lesson_map.json: the map by reference only (section ids, the codes each lesson uses, the P3 roles). No book text,
@@ -71,7 +74,7 @@ def sections(ch):
     return out
 
 
-def page_html(ch, secs):
+def page_html(ch, secs, terms):
     css = """
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
@@ -97,7 +100,8 @@ h2{font-size:20px;margin:0 0 4px;color:#2E2A1A}
 """
     fonts = '<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">'
     pages = [f"""<div class="page"><div class="n">السنية في التلاوة العملية · خريطة الدروس</div>
-<h1>باب «{ch['title']}»: خريطة الدروس للمراجعة</h1>
+<h1>خريطة الدروس للمراجعة</h1>
+<p style="font-size:15px;line-height:2">في هذا الملف: صفحة «كلمات مفتاحيّة»، ثم باب «{ch['title']}». وتُضاف إليه الأبواب الأخرى حين تُبنى دروسها، فتراجعينه مرة واحدة.</p>
 <p style="font-size:15px;line-height:2">نقترح أن يُقسم الباب على الموقع دروسًا قصيرة، لكل درس قاعدة واحدة من قواعدك، فيتوقف المتعلّم بعد درس ويعود إلى ما يليه.
 لا يُقسم شيء قبل موافقتك على هذه الخريطة.</p>
 <p style="font-size:15px;line-height:2">في كل صفحة درس واحد: عنوانه، وقاعدته بنصّها من الكتاب، والأمثلة التي يستعملها (برموز قائمة القارئة)، وأيّ مثال يكون «خمّن أولًا» و«انظر هنا» و«وحدك».
@@ -105,6 +109,7 @@ h2{font-size:20px;margin:0 0 4px;color:#2E2A1A}
 <p style="font-size:15px;line-height:2">الحقول قابلة للكتابة في برامج قراءة PDF (مثل Adobe Acrobat Reader، أو «المعاينة» على Mac). ويمكن أيضًا طباعتها والكتابة عليها.</p>
 <div class="sec"><b class="h">ملاحظات عامة على الخريطة</b><div class="field" data-f="general" style="height:300px"></div></div>
 </div>"""]
+    pages.append(terms_page(terms))
     for k, (sid, opinion, opts) in enumerate(LESSONS, 1):
         s = secs[sid]
         cards = ''.join(f'<div><span class="q">{w}</span><code>{c}</code></div>' for c, w in s['cards'])
@@ -119,7 +124,7 @@ h2{font-size:20px;margin:0 0 4px;color:#2E2A1A}
             roles += f'<div><span class="l">{ROLE["alone"]}</span><span class="q">{r["alone"][0][1]}</span><span class="small">ثم «مثال آخر» من بقية الأمثلة</span></div>'
         roles = roles or '<div class="small">لا أسئلة في هذا الدرس.</div>'
         opt = ''.join(f'<div class="opt"><span class="box" data-c="{sid}-o{j}"></span>{o}</div>' for j, o in enumerate(opts + ['غير ذلك (اكتبيه في التعديل)']))
-        pages.append(f"""<div class="page"><div class="n">الدرس {k} من {len(LESSONS)} · <span style="direction:ltr;display:inline-block">{sid}</span></div>
+        pages.append(f"""<div class="page"><div class="n">باب «{ch['title']}» · الدرس {k} من {len(LESSONS)} · <span style="direction:ltr;display:inline-block">{sid}</span></div>
 <h2>{s['tag']}</h2>
 <div class="sec"><b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">{'<br>'.join(s['quote'])}</div></div>
 <div class="sec"><b class="h">الأمثلة المسجّلة ({len(s['cards'])})</b><div class="cards">{cards}</div>{nocl}</div>
@@ -132,7 +137,29 @@ h2{font-size:20px;margin:0 0 4px;color:#2E2A1A}
     return f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">{fonts}<style>{css}</style></head><body>{"".join(pages)}</body></html>'
 
 
-def main(out, pdf):
+def terms_page(t):
+    """The key-terms page as on the site (terms.html), and the question Dr. Ayman left to her: «المد لغة...» (5 Dec)."""
+    cards, mad = t
+    rows = ''.join(f'<div style="margin-bottom:6px"><b>{c["name"]}</b>: {" ".join(c["paras"])}</div>' for c in cards)
+    opts = ['تُضاف إلى بطاقة «حرف المدّ»', 'تبقى خارج الموقع', 'غير ذلك (اكتبيه في التعديل)']
+    opt = ''.join(f'<div class="opt"><span class="box" data-c="terms-o{j}"></span>{o}</div>' for j, o in enumerate(opts))
+    return f"""<div class="page"><div class="n">قبل أن تبدأ · رابط في الفهرس</div>
+<h2>كلمات مفتاحيّة</h2>
+<div class="sec"><b class="h">كما هي على الموقع الآن (بنصّك من المقدّمة، والأقواس الفارغة محذوفة)</b><div class="rule" style="font-size:12.5px;line-height:1.85">{rows}</div>
+<div class="small">وبعدها سؤال «ما المصطلح؟»: يظهر التعريف، ويختار المتعلّم المصطلح من ثلاثة (الحرف، حرف المدّ، همزة الوصل، الحركة).</div></div>
+<div class="sec"><b class="h">سؤال لكِ: هذه الفقرة من المقدّمة ليست على الموقع بعد</b><div class="rule">{mad}</div></div>
+<div class="sec"><b class="h">رأينا ومقترحنا</b><div class="mine">الفقرة منقولة (بين علامتي تنصيص) وطويلة. لم نضعها حتى تختاري. إن أُضيفت فمكانها بطاقة «حرف المدّ».</div></div>
+<div class="sec"><b class="h">خياركِ</b>{opt}</div>
+<div class="sec"><b class="h">تعديلكِ أو ملاحظتكِ على الصفحة</b><div class="field" data-f="terms-note" data-fill="1" style="height:60px"></div></div>
+</div>"""
+
+
+def main(out, pdf, book):
+    import pages
+    course = json.load(open(os.path.join(book, 'course.json'), encoding='utf-8'))
+    mad = course['intro'][5]
+    assert mad.startswith('والمد لغة'), mad[:20]
+    terms = (pages.terms(course)[0], re.sub(r'\s*\(\s*\)', '', mad).strip())
     ch = load(out)
     secs = sections(ch)
     ref = [{'lesson': k, 'sections': [sid], 'rule': 'book_chapters.RULES[%r]' % sid, 'codes': [c for c, _ in secs[sid]['cards']],
@@ -141,7 +168,7 @@ def main(out, pdf):
     json.dump({'chapter': CH, 'status': 'proposal, for the author (5 Dec 2026)', 'lessons': ref},
               open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lesson_map.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     src = os.path.join(out, 'lesson-map.html')
-    open(src, 'w', encoding='utf-8').write(page_html(ch, secs))
+    open(src, 'w', encoding='utf-8').write(page_html(ch, secs, terms))
     # Chromium draws the Arabic and the Quranic text; the node Playwright that comes with it prints the PDF and the field boxes
     js = r"""
 const { chromium } = require('playwright');
@@ -176,4 +203,5 @@ const { chromium } = require('playwright');
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    main(*sys.argv[1:4])

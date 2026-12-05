@@ -305,6 +305,10 @@ if bookdir:
     open(os.path.join(out, 'marks.html'), 'w', encoding='utf-8').write(pages.page(ptpl, 'إشارات المصحف', pages.marks_html(mgroups)))
     PAGES.append('marks.html')
     print('marks page:', nmarks, 'marks')
+    tcards, tquiz = pages.terms(json.load(open(os.path.join(bookdir, 'course.json'), encoding='utf-8')))
+    open(os.path.join(out, 'terms.html'), 'w', encoding='utf-8').write(pages.page(ptpl, 'كلمات مفتاحيّة', pages.terms_html(tcards, tquiz)))
+    PAGES.append('terms.html')
+    print('terms page:', len(tcards), 'terms,', len(tquiz), 'questions')
 
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)

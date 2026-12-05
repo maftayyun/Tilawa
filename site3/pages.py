@@ -126,3 +126,91 @@ ABOUT = """
 def page(tpl, title, body, back='./'):
     # the open double damma is written U+065E in the source; the Quranic font draws it only as U+08F1 (as in lesson.html)
     return tpl.replace('__TITLE__', title).replace('__BODY__', body).replace('__BACK__', back).replace('\u065e', '\u08f1')
+
+
+# ---- terms.html «كلمات مفتاحيّة» (ADOPT_PLAN P5, batch 2; Dr. Ayman, 5 Dec: a link on the index, the empty brackets
+# dropped, «المد لغة...» left out until the author decides on the lesson map). Her paragraphs from course.json intro,
+# chosen by number and checked by the words each starts with. The term names are hers: the words she defines.
+# «ما المصطلح؟» shows the part of her paragraph after the term (the term itself taken off) and offers three of her terms.
+TERMS = [
+    ('الحرف', [(1, '«صوت» يعتمد على مخرج معين'), (2, 'رسمًا: تأتي الحروف')], (1, None)),
+    ('حرف المدّ', [(3, '(حرف المدّ)'), (4, 'و «لجميع الحروف مخرج محقق')], (3, '(حرف المدّ)')),
+    ('الأصوات المدّيّة', [(6, 'الأصوات المدّيّة(حروف المدّ)هي'), (7, 'رسمًا: تأتي الأصوات المدّيّة')], None),
+    ('همزة الوصل', [(8, 'همزة الوصل'), (9, 'رسمًا: هي رأس صاد')], (8, 'همزة الوصل ٱ:')),
+    ('زمن اللفظ', [(10, 'زمن اللفظ:')], None),   # her definition names the term and «الحركة»: no question
+    ('الحركة', [(11, 'الحركة:'), (12, 'الحركة الواحدة=')], (11, 'الحركة:')),
+]
+
+
+def terms(course):
+    intro = course['intro']
+    assert intro[0].startswith('كلمات مفتاحيّة'), intro[0]
+
+    def clean(p):   # the empty brackets are her footnote marks, dropped (Dr. Ayman, 5 Dec)
+        p = re.sub(r'\s*\(\s*\)', '', p)
+        # a mark alone in brackets is drawn on a tatweel, so it shows where it sits on a letter (as on marks.html)
+        p = re.sub(rf'\(\s*([{MARK}]+)\s*\)', lambda m: '(<span class="q">ـ' + m.group(1) + '</span>)', p)
+        return re.sub(r'\s{2,}', ' ', p).strip()
+
+    cards, quiz = [], []
+    for name, paras, q in TERMS:
+        ps = []
+        for k, start in paras:
+            assert intro[k].strip().startswith(start), (k, start, intro[k][:40])
+            t = clean(intro[k])
+            if k == paras[0][0] and t.startswith('(' + name + ')'):   # the term is the card's title already
+                t = t[len(name) + 2:].strip()
+            ps.append(t)
+        cards.append({'name': name, 'paras': ps})
+        if q:
+            k, cut = q
+            t = clean(intro[k])
+            if cut:
+                assert t.startswith(cut), (k, cut); t = t[len(cut):].strip()
+            assert name not in t, (name, t)
+            quiz.append({'def': t, 'ans': name})
+    return cards, quiz
+
+
+def terms_html(cards, quiz):
+    import json as _j
+    out = ['<section><h2>كلمات مفتاحيّة</h2>']
+    for c in cards:
+        out.append(f'<article><div><h3>{c["name"]}</h3>{"".join("<p>" + quran_font(p) + "</p>" for p in c["paras"])}</div></article>')
+    out.append('</section><section class="quiz" id="quiz"></section>')
+    names = [c['name'] for c in cards]
+    js = '''<script>
+const Q = __Q__, NAMES = __N__, AR = (n) => String(n).replace(/\\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const box = document.getElementById('quiz'); let k = 0, score = 0, first = true;
+function opts(a) {   // the answer and two other terms, in a fixed shuffle so a reload asks the same
+  const o = NAMES.filter((n) => n !== a); const s = (a.length + k) % o.length;
+  const two = [o[s], o[(s + 1) % o.length]]; const at = k % 3; two.splice(at, 0, a); return two;
+}
+function show() {
+  if (k >= Q.length) { box.innerHTML = `<h2>ما المصطلح؟</h2><p class="lead">أصبت ${AR(score)} من ${AR(Q.length)} من أول محاولة.</p><button class="opt" id="again">أعد</button>`;
+    document.getElementById('again').onclick = () => { k = 0; score = 0; first = true; show(); }; return; }
+  const q = Q[k];
+  box.innerHTML = `<h2>ما المصطلح؟ <small>${AR(k + 1)} من ${AR(Q.length)}</small></h2><p class="lead def">${q.def}</p>
+    <div class="opts">${opts(q.ans).map((o) => `<button class="opt">${o}</button>`).join('')}</div><p class="said" id="said"></p>`;
+  box.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+    const ok = b.textContent === q.ans;
+    if (ok && first) score++;
+    first = false; b.classList.add(ok ? 'yes' : 'no');
+    document.getElementById('said').innerHTML = ok ? `أحسنت: ${q.ans}. <button class="opt next" id="nxq">التالي</button>` : 'حاول مرة أخرى';
+    if (ok) { box.querySelectorAll('.opt:not(.next)').forEach((x) => x.disabled = true); document.getElementById('nxq').onclick = () => { k++; first = true; show(); }; }
+  });
+}
+show();
+</script>'''
+    css = '''<style>
+.quiz h2 small{font-size:13px;color:var(--soft);font-weight:500}
+.quiz .def{font-size:16px;line-height:1.9;background:#F1E3C2;border-radius:10px;padding:10px 12px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.opt{min-height:48px;border-radius:24px;border:1px solid var(--line);background:#fff8ea;color:var(--ink);font:600 16px 'Readex Pro';cursor:pointer;padding:6px 16px}
+.opt.yes{background:#CDEBD6;border-color:#2E7D5B}
+.opt.no{background:#EADCC0;opacity:.6}
+.opt.next{min-height:40px;background:var(--saffron);color:#2B2118;border:0;margin-inline-start:8px}
+.said{min-height:44px;font-size:15px;color:var(--soft);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+@media (prefers-color-scheme:dark){.quiz .def{background:#352D1F}.opt{background:#3A3122;color:#EADCC0}.opt.yes{background:#24493A;border-color:#7FE0B5}.opt.no{background:#2B2519}.opt.next{color:#2B2118}}
+</style>'''
+    return css + ''.join(out) + js.replace('__Q__', _j.dumps(quiz, ensure_ascii=False)).replace('__N__', _j.dumps(names, ensure_ascii=False))
