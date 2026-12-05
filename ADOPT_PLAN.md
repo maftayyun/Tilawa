@@ -60,7 +60,7 @@ One agent per batch. Each batch is split by package, not by count, because some 
 |---|---|---|
 | **1** | home, about, marks, sameword (P1); lessonaudio, minshawi, ayahctx, kfgqpc, reclist (P2); look (dark mode, from P8) | **Live 5 Dec.** Backup first: branch `gh-pages-backup-2026-12-05` and /backup-2026-12-05/. Details in HANDOFF.md, «Batch 1». |
 | **2** | guess, worked, lookhere, alone, summary, bottombar (P3, on التفخيم first, preview page); short (P4, the lesson map); terms (P5) | **Done 5 Dec.** P5 is live (`terms.html`, linked on the index). P3 stops at the unlinked preview `lesson-p3.html#tafkhim`. P4 stops at the lesson-map PDF on Drive: one file for the whole book, not sent yet. Both wait for the author. Backups: `gh-pages-backup-2026-12-05-b2`, `gh-pages-backup-2026-12-05-b2-terms`. Details in HANDOFF.md, «Batch 2». |
-| **3** | sessions, qkinds, progress (P6); checker, model (P7, Q2 and Q3 first); type (P8, Q4 first); msimg (blocked by Q1) | **In progress 5 Dec.** Answers: review kind 2 deferred, 10 cards a day (max 5 new), free, checker after «دورك» only, KFGQPC Hafs font «على مسؤوليتي», manuscript images «هذه استثناء». P6, fonts and manuscript images are unlinked previews (progress.html/review.html, type-preview.html/lesson-type.html, lesson-ms.html), waiting for his yes. P7 approved («موافق على الفاحص»; NPL-1.3 accepted) and an unlinked preview on الأصوات المدّيّة (lesson-checker.html#madd). Details in HANDOFF.md, «Batch 3». |
+| **3** | sessions, qkinds, progress (P6); checker, model (P7, Q2 and Q3 first); type (P8, Q4 first); msimg (blocked by Q1) | **Done 5 Dec, except the fonts.** Live (gh-pages `6bcca8d`, backup `gh-pages-backup-2026-12-05-b3-live`): review and progress, linked on the index (kinds 1 and 3; kind 2 «تُفخّم أم تُرقّق؟» after the author approves the lesson map; 10 cards a day, at most 5 new); the checker after «دورك» in all nine chapters (NPL-1.3 accepted); the manuscript band at each chapter's opening. Fonts: the Quranic size enlarged in type-preview.html; waits for his yes. Details in HANDOFF.md, «Batch 3». |
 
 Notes from batch 1 for the next agents:
 - kfgqpc and reclist needed no new build: the Quranic text already comes only from its sources (the book's tables, the reader list, and now quran-json for whole ayat), and the site uses the reader list's codes and clips. The about page names both sources.
@@ -76,6 +76,13 @@ Notes from batch 2 for the next agents:
 - **P6 «تُفخّم أم تُرقّق»:** the P3 judge step (`p3.py`, the `judge` render in lesson.js) already asks it from the built cards, with her verdict from the card's caption. Reuse it rather than writing a second one.
 - **The preview's progress bar for long chapters** (`.thread.bar`) is on the preview only. Ask before using it on the live chapters.
 - **Local server:** starting one in the background was refused by the session's permission check. Walk with `DIR=` instead (HANDOFF, «How to rebuild», step 4).
+
+Notes from batch 3 for the next agents:
+- **His answers (5 Dec):** Q1 «هذه استثناء» (the manuscript images are an exception to «no text in images» and «red only on the focus letter»); Q2 Tilawa stays free; Q3 no «صدى», the checker after «دورك» only; Q4 «ابحث في Quran.com او منصة فنار او غيرها إذا لم تجد استعمل خط مجمع الملك فهد على مسؤوليتي» (no open Hafs font was found: KFGQPC Hafs 0.18, unchanged); P7 «موافق على الفاحص»; then «موافق فقط لا داعي للمعاينة قم بنقل الفاحص وصور المخطوطات للتسع أبواب».
+- **The checker's licence is NPL-1.3 now**, not 1.2: revocable. HANDOFF «Batch 3» says how to remove the model if Quran Lab revokes it. The model is also in gh-pages' git history: removing it there means rewriting that branch's history, with his yes.
+- **Her clips hold the words around the card's word.** Anything that compares a reading with her clip must first find the reading inside the clip (`within` in checker.js).
+- **Review kind 2** «تُفخّم أم تُرقّق؟» waits for the author's approval of the lesson map: then add `p3.card` items to `review.build`.
+- **«دورك: اقرأ الآية»** (the ayah view) has no checker yet; only the chapters' «دورك» steps do.
 
 ## Questions to ask Dr. Ayman before the package that needs them
 
