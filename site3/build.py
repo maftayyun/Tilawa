@@ -353,6 +353,23 @@ if bookdir and os.path.isdir(os.path.join(bookdir, 'ms')):
     open(os.path.join(out, 'lesson-ms.html'), 'w', encoding='utf-8').write(lesson_page(mc))
     print('msimg preview: lesson-ms.html')
 
+# P7 (batch 3), a preview first: lesson-checker.html, the checker after «دورك» on الأصوات المدّيّة. Dr. Ayman, 5 Dec:
+# «موافق على الفاحص». The model files (Hugging Face Quran-Lab/zipformer_p-arabic-v3, NPL-1.3) and onnxruntime-web 1.31.1
+# (MIT) come from <book dir>/checker/ and go to checker/ unchanged; zf-manifest.json is read from the model itself.
+# Not linked, not offline (the checker keeps its own cache after consent). If Quran Lab revokes the licence: delete
+# checker/ from gh-pages and the book dir, and set C.checker nowhere (HANDOFF, «Batch 3»).
+CK = os.path.join(bookdir or '', 'checker')
+if bookdir and os.path.exists(os.path.join(CK, 'zipformer_p_arabic_v3.1.int8.onnx')):
+    import copy, checker_files
+    checker_files.copy(CK, os.path.join(out, 'checker'))
+    kc = copy.deepcopy(chapters)
+    kc['madd']['checker'] = True
+    tags = '<script src="checker/zf.js"></script><script src="checker/checker.js"></script>'
+    open(os.path.join(out, 'lesson-checker.html'), 'w', encoding='utf-8').write(lesson_page(kc).replace('</body>', tags + '</body>', 1))
+    for f in ('zf.js', 'checker.js'):
+        shutil.copy(os.path.join(here, f), os.path.join(out, 'checker', f))
+    print('checker preview: lesson-checker.html#madd')
+
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")

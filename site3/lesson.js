@@ -236,7 +236,7 @@ function render() {
       <button class="mic" id="mic" aria-label="سجّل">${MIC}</button>
       <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="1">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="1">${PLAY} هي ثم أنت</button></div>
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
-      <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
+      <div class="slip meter" id="meter" hidden></div>${C.checker ? '<div class="slip meter ck" id="ck" hidden></div>' : ''}`, nextBtn('التالي', true));
   // P3 (batch 2): guess first, the worked example, look here, alone
   const TILES = (pick) => `<div class="tiles p3"><button class="tile${pick === 1 ? ' sel' : ''}" data-ans="1"><span class="lab">تُفخّم</span><small>تسمين الحرف</small></button><button class="tile${pick === 0 ? ' sel' : ''}" data-ans="0"><span class="lab">تُرقّق</span><small>تنحيف الحرف</small></button></div>`;
   if (s.t === 'guess') h = layer(`<div class="tag">خمّن أولًا: تُفخّم أم تُرقّق؟</div>
@@ -402,6 +402,8 @@ function wire(s) {
     m.addEventListener('click', () => record(m, (u) => {
       if (!u) { cap.textContent = 'لم يعمل الميكروفون في هذا المتصفح'; return; }
       mine = u; $('#cmp').hidden = false; cap.textContent = 'استمع وقارن';
+      // P7 (batch 3, preview): the checker on the phone, after «دورك» (checker.js)
+      if (C.checker && window.TCheck) TCheck.after($('#ck'), Object.assign({ plain: s.word.replace(/<[^>]+>/g, '') }, s), her(s.code), u, CID === 'madd');
       const box = $('#meter'); box.hidden = false; box.innerHTML = '<div class="mrow">يقيس…</div>';
       Promise.all([speechSpan(her(s.code)), speechSpan(u)]).then(([a, b]) => {
         if (!b) { box.innerHTML = '<div class="mrow">لم يُسمع صوت في تسجيلك</div>'; return; }
