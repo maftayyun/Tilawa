@@ -5,6 +5,8 @@
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
 **Next work (5 Dec):** `ADOPT_PLAN.md`: the features Dr. Ayman chose from the Zin al-Harf review, in packages P0–P8, with the questions to ask him first.
+- **His way of working (5 Dec):** one agent per batch, about ten items each, each batch published when done. Batch 1 (10 items) is live; batch 2 and batch 3 are listed in ADOPT_PLAN.md, «Batches».
+- **Backup of the site before batch 1:** branch `gh-pages-backup-2026-12-05` (= gh-pages `66f47fb`), and a viewable copy at https://maftayyun.github.io/Tilawa/backup-2026-12-05/ (offline download switched off in that copy). To roll back: push that branch's tree to gh-pages.
 
 Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
@@ -14,6 +16,14 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
+- **Batch 1 (live 5 Dec, Dr. Ayman's yes):**
+  - The index: one line, then one button: «ابدأ», or «تابع من حيث وقفت» with the chapter and step (lesson.js keeps `tilawa-last` in localStorage; `lesson.html#<id>/<step>` opens a step). Links to the two pages below.
+  - `marks.html` «إشارات المصحف»: 19 marks in 5 groups, only those the book explains, each with her paragraphs word for word. The picks are in `site3/pages.py` (`MARKS`, by section and paragraph of course.json), each checked against its first words; each sign is captured from her paragraph by a pattern, never typed.
+  - `about.html` «عن الموقع»: the book, the voices, the Quranic text's source, what stays on the phone. Our own sentences (`pages.ABOUT`). Add the checker's licence credit when P7 lands.
+  - «في آيتها» under 272 cards (`site3/ayat.py`): the ayah before, the card's ayah with its words underlined (not red), the ayah after, from quran-json; al-Minshawi reads the whole ayah; «دورك: اقرأ الآية» records on the phone; «القاعدة نفسها في آية أخرى» plays another card of the same section from another ayah, her voice first. A clip whose words cross two ayat, or occur in several, gets no ayah view.
+  - Whole ayat: 237 files in `audio/ayah/SSSAAA.mp3` (Quran.com's al-Minshawi murattal, re-encoded 48 kbps mono, 42 MB). Not in the first download: the service worker keeps each one, whole, the first time it is played (a new build version clears them, like the rest of the cache).
+  - Same-word check in build.py: every «hear» answer choice is the word or a form on the card whose clip it plays (60 choices).
+  - Dark mode that follows the phone: the paper turns dark brown, the focus letter #EE6A5C (5:1 on it); the magnifier's glass stays light with the usual red. Also on the index sheet and the two pages.
 - `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
 - **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
 - **Time beads on the cards (live 5 Dec, Dr. Ayman's yes):** one bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in a card's label (shown at once) and, when an action is pressed, in its caption (beads appear one by one). Cards without «بزمن=» or «لا تلفظ» show none. Code: `TIMES` and `cardBeads` in `site3/lesson.js`.
@@ -30,6 +40,8 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | `walk_chapters.js` | The walk before publishing (step 4 of How to rebuild). |
 | `fixes.py` | The author's review notes applied after the chapters are built (review-2 and review-3 fixes). Each fix asserts it found what it changes; her sentences come from her_notes.json, every other word from course.json. |
 | `minshawi_new.py` | Cuts al-Minshawi's recitation for codes that use her temporary recordings, and lists the positions that need a reciter (see «Review-3»). |
+| `pages.py`, `page_tpl.html` | The marks page (her paragraphs, picked by hand in `MARKS`) and the about page. |
+| `ayat.py` | Each card's ayah from quran.json, its words' place in it, the whole-ayah file, and «the same rule in another ayah». |
 | `make_images.py` | Makes the 9 images from the Higgsfield originals (their CDN names and job ids are in it): resizes, cuts out the magnifier and the paper. Reproduces the site's images exactly. |
 
 **Files on Drive**, folder «Tilawa»:
@@ -56,7 +68,9 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
    - asr.json (hers) and asr_minsh.json (al-Minshawi's): faster-whisper `medium`, greedy decoding, `{code: text}`, on every clip (about 5 s per clip on 4 CPUs). asr_minsh.json was remade on 2 Dec; it was missing from the 30 Nov inputs.
 3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
 4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the out dir laid over a copy of gh-pages (the out dir alone lacks clips already on gh-pages, e.g. L2-A-07-Q, so haraka fails there). It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
-5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
+5. Copy index.html, lesson.html, about.html, marks.html, sw.js, manifest.json, assets/ and any new audio (including `audio/ayah/`) to gh-pages.
+
+From batch 1 (5 Dec) the book dir also holds: `quran.json` (quran-json@3.1.2 `dist/quran.json`: `npm pack quran-json@3.1.2`) and `ayah48/` (the whole ayat at 48 kbps: `git archive <gh-pages> audio/ayah | tar -x` and rename the folder, or download `https://verses.quran.com/Minshawi/Murattal/mp3/SSSAAA.mp3` and run `ffmpeg -i in.mp3 -ac 1 -b:a 48k -ar 44100 out.mp3`). Never EveryAyah.
 
 From review-3 the book dir also holds: `her_notes.json` (the review PDF's form fields), `minshawi-ayat/003101.mp3`, `minshawi-new/` (the MN- cuts and said.csv) and `asr_minsh_new.json`. All are in the review-3 inputs zip on Drive.
 
@@ -102,6 +116,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
 
 **On Dr. Ayman:**
+- Red outside the focus letter, still on the site from before batch 1: the chapter numbers in the index's medals and the tags in the chapter sheet (`index_tpl.html` `.node b`, `.steps span`), the end summary's labels (`.sum b`), besides «يهتزّ/يثبت» (`.tile .lab`). Ask before changing (batch 2 touches the end summary).
 - The review-3 open items above.
 - Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.

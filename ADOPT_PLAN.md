@@ -52,6 +52,22 @@ Where his note says «اقتراحك» or «مع اقتراحك», build what Cl
 
 **Al-Minshawi's rights:** his note on the minshawi item reads «لا حقوق لها أنسى هذا الامو». Treat the recordings as free to use. HANDOFF.md is updated to match.
 
+## Batches (Dr. Ayman, 5 Dec: «قم بإضافة اول ١٠ إضافات ثم قم بتغير الأجينت ودع الجديد يعمل ال١٠ الثانية»; «موافق قم بالنشر بعد الاحتفاظ ب backup site للحالي»)
+
+One agent per batch. Each batch is split by package, not by count, because some items belong together. Each agent publishes its batch when it is done and checked, then hands over: HANDOFF.md and this file updated, the Decision log row written, the walk passing.
+
+| Batch | Items | Status |
+|---|---|---|
+| **1** | home, about, marks, sameword (P1); lessonaudio, minshawi, ayahctx, kfgqpc, reclist (P2); look (dark mode, from P8) | **Live 5 Dec.** Backup first: branch `gh-pages-backup-2026-12-05` and /backup-2026-12-05/. Details in HANDOFF.md, «Batch 1». |
+| **2** | guess, worked, lookhere, alone, summary, bottombar (P3, on التفخيم first, preview page); short (P4, the lesson map); terms (P5) | Next. P3 and P4 change what the author reviewed: they stop at the preview and the map, for Dr. Ayman and then the author. Ask Q5 before P4. |
+| **3** | sessions, qkinds, progress (P6); checker, model (P7, Q2 and Q3 first); type (P8, Q4 first); msimg (blocked by Q1) | After batch 2. |
+
+Notes from batch 1 for the next agents:
+- kfgqpc and reclist needed no new build: the Quranic text already comes only from its sources (the book's tables, the reader list, and now quran-json for whole ayat), and the site uses the reader list's codes and clips. The about page names both sources.
+- lessonaudio was built inside the card's «في آيتها» panel (closed by default, so the walk and the card's height are unchanged): al-Minshawi's whole ayah, then «دورك: اقرأ الآية», then the same rule in another ayah.
+- P5's key terms are in course.json `intro` (her «كلمات مفتاحيّة»: الحرف، الصوت المدّي، همزة الوصل، زمن اللفظ، الحركة …).
+- Red still outside the focus letter (from before batch 1): the index medals' numbers, the chapter sheet's tags, the end summary's labels, «يهتزّ/يثبت». The summary item (batch 2) touches `.sum b`: ask Dr. Ayman.
+
 ## Questions to ask Dr. Ayman before the package that needs them
 
 - **Q1 (P8, manuscript images).** Early Kufic manuscript pages carry Quranic script and red dots. Two rules say images carry no text, and nothing but the focus letter is red. He chose Add. Ask whether these images are an exception to both rules, and where they go. Build nothing until he answers.
