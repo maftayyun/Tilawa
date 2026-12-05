@@ -14,6 +14,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
 - `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
 - **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
+- **Time beads on the cards (live 5 Dec, Dr. Ayman's yes):** one bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in a card's label (shown at once) and, when an action is pressed, in its caption (beads appear one by one). Cards without «بزمن=» or «لا تلفظ» show none. Code: `TIMES` and `cardBeads` in `site3/lesson.js`.
 - **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec, built from this branch's code: the chapter data is identical to 30 Nov's, all nine chapters were walked to their end at 360×640 with «التالي» on screen at every step, and the live site downloads and opens offline (403 course files).
 
 **The code:** folder `site3/`.
@@ -54,7 +55,6 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
 4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the served out dir. It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
 5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
-6. The time-beads preview (until Dr. Ayman approves the beads): `python3 -I site3/preview_beads.py <out dir>` writes `preview-beads.html` beside lesson.html; copy it to gh-pages too. On the live lesson.html the beads stay off (`window.CARD_BEADS` unset).
 
 From review-3 the book dir also holds: `her_notes.json` (the review PDF's form fields), `minshawi-ayat/003101.mp3`, `minshawi-new/` (the MN- cuts and said.csv) and `asr_minsh_new.json`. All are in the review-3 inputs zip on Drive.
 
@@ -101,7 +101,6 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 
 **On Dr. Ayman:**
 - The review-3 open items above.
-- **The time beads on the cards** (he approved the idea; the Decision log says a preview comes first): https://maftayyun.github.io/Tilawa/preview-beads.html#tanwin (any chapter id after #). One bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in the card's label and, on press, in its caption. Goes live only after his yes: then set the flag on in lesson_tpl.html (or drop the gate) and remove the preview.
 - Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.
 - The Ministry of Awqaf has not been asked.

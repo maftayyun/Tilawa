@@ -74,9 +74,8 @@ function record(btn, onDone) {
 }
 
 const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
-// Beads on the cards (preview, 2 Dec): her stated time as beads, one per haraka, half for «بعض حركة», crossed for «لا تلفظ».
-// Off on the live pages until Dr. Ayman approves; the preview page sets window.CARD_BEADS.
-const CARD_BEADS = !!window.CARD_BEADS;
+// Beads on the cards (live since 5 Dec, Dr. Ayman's yes): her stated time as beads, one per haraka, half for «بعض حركة»,
+// crossed for «لا تلفظ», read from «بزمن=» in the card's label and, on press, its caption.
 const TIMES = (t) => {
   const txt = (t || '').replace(/<[^>]+>/g, ''), n = [];
   for (const m of txt.matchAll(/بزمن\s*=\s*((?:(?!بزمن)[^،.:؛·])*)/g)) {
@@ -89,7 +88,7 @@ const TIMES = (t) => {
 };
 const cardBeads = (t, shown) => {
   const { n, x } = TIMES(t);
-  if (!CARD_BEADS || (!n.length && !x)) return '';
+  if (!n.length && !x) return '';
   return `<div class="cbeads">${n.map((k) => `<span class="grp">${beads(k, shown)}</span>`).join('')}${x ? `<span class="grp"><span class="bead x${shown ? ' in' : ''}"></span></span>` : ''}</div>`;
 };
 const beads = (n, shown) => { let h = ''; for (let k = 0; k < Math.floor(n); k++) h += `<span class="bead${shown ? ' in' : ''}"></span>`; if (n % 1) h += `<span class="bead half${shown ? ' in' : ''}"></span>`; return h; };
