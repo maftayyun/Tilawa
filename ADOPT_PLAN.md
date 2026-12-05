@@ -59,8 +59,8 @@ One agent per batch. Each batch is split by package, not by count, because some 
 | Batch | Items | Status |
 |---|---|---|
 | **1** | home, about, marks, sameword (P1); lessonaudio, minshawi, ayahctx, kfgqpc, reclist (P2); look (dark mode, from P8) | **Live 5 Dec.** Backup first: branch `gh-pages-backup-2026-12-05` and /backup-2026-12-05/. Details in HANDOFF.md, «Batch 1». |
-| **2** | guess, worked, lookhere, alone, summary, bottombar (P3, on التفخيم first, preview page); short (P4, the lesson map); terms (P5) | Next. P3 and P4 change what the author reviewed: they stop at the preview and the map, for Dr. Ayman and then the author. Ask Q5 before P4. |
-| **3** | sessions, qkinds, progress (P6); checker, model (P7, Q2 and Q3 first); type (P8, Q4 first); msimg (blocked by Q1) | After batch 2. |
+| **2** | guess, worked, lookhere, alone, summary, bottombar (P3, on التفخيم first, preview page); short (P4, the lesson map); terms (P5) | **Done 5 Dec.** P5 is live (`terms.html`, linked on the index). P3 stops at the unlinked preview `lesson-p3.html#tafkhim`. P4 stops at the lesson-map PDF on Drive: one file for the whole book, not sent yet. Both wait for the author. Backups: `gh-pages-backup-2026-12-05-b2`, `gh-pages-backup-2026-12-05-b2-terms`. Details in HANDOFF.md, «Batch 2». |
+| **3** | sessions, qkinds, progress (P6); checker, model (P7, Q2 and Q3 first); type (P8, Q4 first); msimg (blocked by Q1) | **Next.** Code branch `claude/brave-hamilton-yp6q1h`. |
 
 Notes from batch 1 for the next agents:
 - kfgqpc and reclist needed no new build: the Quranic text already comes only from its sources (the book's tables, the reader list, and now quran-json for whole ayat), and the site uses the reader list's codes and clips. The about page names both sources.
@@ -68,13 +68,22 @@ Notes from batch 1 for the next agents:
 - P5's key terms are in course.json `intro` (her «كلمات مفتاحيّة»: الحرف، الصوت المدّي، همزة الوصل، زمن اللفظ، الحركة …).
 - The index medals' numbers, the chapter sheet's tags and the end summary's labels are gold since 5 Dec (his yes). «يهتزّ/يثبت» is still red and still his to decide.
 
+Notes from batch 2 for the next agents:
+- **Q5 is answered:** the lesson map goes to the author as a PDF with fields for her edits, our opinion and suggestion, and options to tick.
+  - It is **one PDF for the whole book**, so she reviews it once.
+  - Dr. Ayman sends it after the last agent's round of edits.
+  - An agent may change it only after asking him. To add a chapter, extend `site3/lesson_map.py`: today it takes one chapter, plus the key-terms page.
+- **P6 «تُفخّم أم تُرقّق»:** the P3 judge step (`p3.py`, the `judge` render in lesson.js) already asks it from the built cards, with her verdict from the card's caption. Reuse it rather than writing a second one.
+- **The preview's progress bar for long chapters** (`.thread.bar`) is on the preview only. Ask before using it on the live chapters.
+- **Local server:** starting one in the background was refused by the session's permission check. Walk with `DIR=` instead (HANDOFF, «How to rebuild», step 4).
+
 ## Questions to ask Dr. Ayman before the package that needs them
 
 - **Q1 (P8, manuscript images).** Early Kufic manuscript pages carry Quranic script and red dots. Two rules say images carry no text, and nothing but the focus letter is red. He chose Add. Ask whether these images are an exception to both rules, and where they go. Build nothing until he answers.
 - **Q2 (P7, checker licence).** The licence is Quran-Lab NPL-1.2: "no charge for it or for anything it powers; what it writes is not a ruling". Confirm that Tilawa stays free with no paid parts. The model is a 70 MB download.
 - **Q3 (P7).** «صدى» is undecided. Ask whether to build the echo page (hear the reader, read, hear yourself right after her), or only put the checker after «دورك».
 - **Q4 (P8, fonts).** Ask whether Zin's set replaces Readex Pro: IBM Plex Sans Arabic for text, Noto Kufi Arabic for headings, KFGQPC Hafs embedded for Quranic words. Check the KFGQPC font licence first.
-- **Q5 (P4).** The lesson map goes to the author for approval. Ask who sends it, and in what form (PDF or link).
+- **Q5 (P4). Answered 5 Dec:** a PDF with room for her edits, our opinion and suggestion, and options. One file for the whole book. He sends it after the last round of edits.
 
 ## Work packages, in this order
 
