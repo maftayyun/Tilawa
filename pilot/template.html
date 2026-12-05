@@ -64,8 +64,6 @@ h2{margin:0;font-size:20px;line-height:1.35}
 .btn.pri{background:var(--pri);color:var(--on-pri);font-size:16px;width:100%}
 .btn.ghost{background:transparent;color:var(--pri);width:100%;min-height:48px}
 .btn.sm{min-height:44px;font-size:14px}
-.btn.out.sm{flex:1 1 150px;line-height:1.4;padding:6px 14px}
-.btn.stack{flex-direction:column;gap:0}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,.icon-btn:focus-visible,.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -95,16 +93,6 @@ details.ref summary{cursor:pointer;color:var(--pri);font-size:14px;min-height:44
 .tbl table{border-collapse:collapse;width:100%;font-size:14px}
 .tbl td,.tbl th{border:1px solid var(--line);padding:4px 8px;text-align:center;vertical-align:middle}
 .tbl .q{font-size:20px}
-.mid{margin:0;text-align:center;font-size:clamp(30px,9vw,40px);line-height:1.9}
-.cn{font-family:'Readex Pro',sans-serif;font-size:14px;color:var(--muted)}
-.arr{color:var(--muted);font-family:'Readex Pro',sans-serif;font-size:16px;padding:0 4px}
-.cols{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;width:100%}
-.cols li{background:var(--bg);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.cols li small{font-size:13px;color:var(--muted);line-height:1.5}
-.cols li .v{font-size:26px;line-height:1.8}
-.cols li .v .q{font-size:26px}
-.verdict{display:inline-block;font-size:17px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:10px;padding:2px 12px}
-.opt.q{font-family:'Amiri Quran',serif;font-size:22px;line-height:1.8}
 .pilot{font-size:13px;background:var(--tag);color:var(--tag-ink);border-radius:10px;padding:6px 10px}
 </style>
 </head>
@@ -154,29 +142,10 @@ function playSrc(src, btn, onFail) {
   player.onerror = fail;
   try { const p = player.play(); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
 }
-// al-Minshawi: his ayah file from EveryAyah, from the start to the end of the phrase
-let stopAt = null;
-player.addEventListener('timeupdate', () => { if (stopAt !== null && player.currentTime >= stopAt) { stopAt = null; stopAudio(); } });
 function play(a, btn, saidEl) {
   if (saidEl && a.said) { saidEl.innerHTML = a.said; saidEl.hidden = false; }
-  if (a.src) {
-    stopAt = null;
-    playSrc(a.src + '#t=' + a.start + ',' + a.end, btn);
-    if (playingBtn === btn) {
-      stopAt = a.end;
-      const seek = () => { if (player.currentTime < a.start - 0.3 || player.currentTime > a.end) { try { player.currentTime = a.start; } catch (e) {} } };
-      if (player.readyState >= 1) seek(); else player.addEventListener('loadedmetadata', seek, { once: true });
-    }
-    return;
-  }
-  stopAt = null;
   const file = 'audio/' + a.code + '.mp3', b = blobs[a.code];
   playSrc(b || file, btn, b ? null : undefined);
-}
-const plainLen = (x) => String(x).replace(/<[^>]+>/g, '').length;
-const sz = (x) => (plainLen(x) > 28 ? 'ctx' : plainLen(x) > 12 ? 'mid' : 'big');
-function cellsList(cells) {
-  return cells.length ? `<ul class="cols">${cells.map((c) => `<li><small>${esc(c.label)}</small><span class="v">${c.html}</span></li>`).join('')}</ul>` : '';
 }
 function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -185,11 +154,11 @@ const back = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${
 const micSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function audioRow(list, saidId) {
   return '<div class="row">' + list.map((a, i) => a.ok
-    ? `<button type="button" class="btn out sm${a.label.includes(':') ? ' stack' : ''}" data-a="${i}">${a.label.includes(':') ? `<span>${esc(a.label.split(':')[0])}${a.reader === 'author' ? '' : ' · المنشاوي'}</span><span class="q" style="font-size:18px">${esc(a.label.split(':').slice(1).join(':').trim())}</span>` : esc(a.label) + (a.reader === 'author' ? '' : ' · المنشاوي')}</button>`
+    ? `<button type="button" class="btn out sm" data-a="${i}">${esc(a.label)}${a.reader === 'author' ? '' : ' · المنشاوي'}</button>`
     : `<span class="soon">${esc(a.label)}: تسجيل المنشاوي يُضاف لاحقًا</span>`).join('') + '</div>' + `<p class="said q" id="${saidId}" hidden></p>`;
 }
 function wireAudio(root, list, saidId) {
-  preload(list.filter((a) => a.ok && !a.src).map((a) => a.code));
+  preload(list.filter((a) => a.ok).map((a) => a.code));
   root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => play(list[+b.dataset.a], b, document.getElementById(saidId))));
 }
 // real recording where the browser allows the microphone (a normal website); a simulation elsewhere
@@ -243,14 +212,13 @@ function wireMine(root) {
 function renderHome() {
   app.innerHTML = `<section class="screen">
     <div><div style="font-size:13px;color:var(--muted)">سناء صبحي الحطاب</div><h1>السنية في التلاوة العملية</h1></div>
-    <p class="pilot">نسخة تجريبية: أبواب الكتاب كلها في مسار المتعلّم، بصوت المؤلّفة، ومعه مقاطع من ترتيل المنشاوي.</p>
+    <p class="pilot">نسخة تجريبية: ${DATA.chapters.length === 2 ? 'بابان كاملان' : AR(DATA.chapters.length) + ' أبواب كاملة'} في مسار المتعلّم، للمقارنة قبل تعميمه على الكتاب كله.</p>
     <div class="card"><span class="lab">قبل أن تبدأ: اختبر الصوت</span><div class="row"><button type="button" class="btn out sm" id="snd">استمع: <span class="q">قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ</span></button></div>
       <p class="note" id="snd-ok" style="margin-top:6px">إن لم تسمع شيئًا فأوقف الوضع الصامت وارفع الصوت.</p></div>
     <ul class="list">${DATA.chapters.map((c) => {
       const n = c.units.filter((u) => done[u]).length;
       return `<li><a href="#ch-${c.id}"><span class="num ${n === c.units.length ? 'done' : ''}">${AR(c.n + 1)}</span><span class="nav-t"><b>${esc(c.title)}</b><small>${AR(c.units.length)} أجزاء · أنهيت ${AR(n)}</small></span></a></li>`;
     }).join('')}</ul>
-    <p class="note">ترتيل المنشاوي من EveryAyah، وتوقيت كلماته من quran-align (CC BY 4.0).</p>
   </section>`;
 }
 
@@ -287,8 +255,6 @@ function renderUnit() {
     let key = '';
     if (k.marks) {
       key = `<ul class="marks">${k.marks.map((m) => `<li><span class="q">${m.mark}</span><span>${esc(m.ruling)}</span></li>`).join('')}</ul>`;
-    } else if (k.cols) {
-      key = `<span class="lab">مثال من جدول الكتاب</span><p class="${sz(k.word)}">${k.word}</p>${k.verdict ? `<span class="verdict">${esc(k.verdict)}</span>` : ''}${cellsList(k.cols)}`;
     } else {
       key = `<div class="glyphs q">${esc(k.glyphs)}</div><div class="say">${esc(k.say)} <span class="tag">${k.tag}</span></div>
         <div class="cases">${k.cases.map((x) => `<div class="case"><small>${esc(x.label)}</small><span class="q">${x.word}</span>${x.form ? `<small>← <span class="q" style="font-size:24px">${esc(x.form)}</span></small>` : ''}</div>`).join('')}</div>`;
@@ -305,8 +271,8 @@ function renderUnit() {
       main = `<p class="ctx q" style="text-align:center">${e.word}</p>
         <div class="cases"><div class="case"><small>وصلًا: سكتة دون نفس <span class="tag">2</span></small><span class="q">${esc(e.form)}</span></div>
         <div class="case"><small>وقفًا: تُلغى السكتة</small><span style="font-size:17px;line-height:1.9;text-align:center">${esc(e.form2)}</span></div></div>`;
-    } else if (e.kind === 'row') {
-      main = `<p class="${sz(e.word)}">${e.word}</p>${e.verdict ? `<div class="form"><span class="verdict">${esc(e.verdict)}</span></div>` : ''}${cellsList(e.cells)}`;
+    } else if (e.kind === 'haraka') {
+      main = `<p class="big q">${e.word}</p><div class="form"><span class="lab">${esc(e.say)}</span>${e.form ? `<span class="q">${esc(e.form)}</span>` : ''}<span class="tag">${e.tag}</span></div>`;
     } else {
       main = `<p class="big q">${e.word}</p>` + (e.form ? `<div class="form"><span class="lab">تُقرأ وقفًا</span><span class="q">${esc(e.form)}</span><span class="tag">+1</span><span class="lab">${esc(e.quality)}</span></div>`
         : `<div class="form"><span class="lab">الحرف الأحمر: ${esc(e.quality)}</span><span class="tag">+1</span></div>`);
@@ -316,29 +282,23 @@ function renderUnit() {
       ${TABLES[u.id] ? `<details class="ref card"><summary>الجدول كما في الكتاب</summary><div class="tbl">${TABLES[u.id]}</div></details>` : ''}
       <div class="end"><div class="row"><button class="btn out" data-prev ${S.ex === 0 ? 'disabled' : ''}>السابق</button><button class="btn out" data-exnext>${S.ex === n - 1 ? 'إلى جرّب' : 'التالي'}</button></div></div>`;
   } else if (S.step === 2) {
-    const e = u.examples[u.try.example] || u.examples[0], a = e.audio.find((x) => x.ok);
-    const word = e.word;
+    const e = u.examples[u.try.example], a = e.audio.find((x) => x.ok);
+    const word = e.kind === 'mark' ? e.word : e.kind === 'sakt' ? e.word : e.word;
     let state = '';
     if (canMic) state = micButton('دورك: اقرأ') + (S.tryState === 'done' ? `<div class="fix"><b>مثال على ملاحظة: ${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">التصحيح الآلي لم يُبنَ بعد؛ استمع إلى قراءتك وقراءتها وقارن.</span></div>` : '');
     else if (S.tryState === 'idle') state = `<button class="btn pri" data-rec>${micSvg} دورك: اقرأ</button>`;
     else if (S.tryState === 'rec') state = `<div class="mic rec"><button data-rec aria-label="أوقف التسجيل"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div><p class="note">يسجّل… اضغط عند الانتهاء. (تجربة: لا يُسجَّل صوت)</p>`;
     else state = `<div class="fix"><b>${esc(u.try.note)}</b><span>من الكتاب: ${quran(u.try.book)}</span><span style="font-size:13px">ملاحظة تجريبية لعرض الشكل فقط</span></div>
       <div class="row"><button class="btn out" data-rec>أعد المحاولة</button></div>`;
-    body = `<div class="card"><span class="lab">اقرأ كما تقرأ المؤلّفة</span><p class="${e.kind === 'row' ? sz(word) : e.kind === 'mark' || e.kind === 'sakt' ? 'ctx q' : 'big q'}">${word}</p></div>
+    body = `<div class="card"><span class="lab">اقرأ كما تقرأ المؤلّفة</span><p class="${e.kind === 'mark' || e.kind === 'sakt' ? 'ctx' : 'big'} q">${word}</p></div>
       <div class="card">${audioRow(a ? [a] : [], 'try-said')}${canMic ? '' : myRecording()}</div>
       ${state}
       <div class="end"><button class="btn ${S.tryState === 'done' ? 'pri' : 'ghost'}" data-next>التالي: في الآية</button></div>`;
-  } else if (!u.ayah.length) {
-    const e = u.examples[0];
-    body = `<div class="card"><span class="lab">استمع، ثم اقرأ وقارن</span><p class="${sz(e.word)}">${e.word}</p>
-        <p class="msg" style="margin-bottom:8px">انتبه إلى: ${esc(u.listen_for)}</p>${audioRow(e.audio, 'ay-said')}
-        ${canMic ? micButton('دورك: اقرأ') : myRecording()}</div>
-      <div class="end"><button class="btn pri" data-unitdone>أنهيت هذا الجزء</button></div>`;
   } else {
     const items = u.ayah, it = items[S.ai];
-    const opts = it.options.map((o, i) => `<button type="button" class="opt${it.quran_opts ? ' q' : ''}" data-o="${i}">${esc(o)}</button>`).join('');
+    const opts = it.options.map((o, i) => `<button type="button" class="opt" data-o="${i}">${esc(o)}</button>`).join('');
     body = `<div class="card"><span class="lab">١. اعرف قبل أن تقرأ · ${AR(S.ai + 1)} من ${AR(items.length)}</span>
-        <p class="${it.ctx !== undefined ? sz(it.word) : it.word.length > 40 ? 'ctx q' : 'big q'}">${it.word}</p>${it.ctx ? `<p class="said q">${it.ctx}</p>` : ''}<p class="msg" style="margin:8px 0">${esc(it.q)}</p><div class="opts">${opts}</div>
+        <p class="${it.word.length > 40 ? 'ctx' : 'big'} q">${it.word}</p><p class="msg" style="margin:8px 0">${esc(it.q)}</p><div class="opts">${opts}</div>
         <div class="good" id="explain" hidden></div></div>
       <div class="card" id="layer2" hidden><span class="lab">٢. استمع، ثم اقرأ وقارن</span>
         <p class="msg" style="margin-bottom:8px">انتبه إلى: ${esc(u.listen_for)}</p>
@@ -372,12 +332,7 @@ function wire(u) {
       renderUnit();
     });
   }
-  if (S.step === 3 && !u.ayah.length) {
-    const e = u.examples[0];
-    wireAudio(app, e.audio, 'ay-said'); wireMine(app); wireMic(app);
-    q('[data-unitdone]').addEventListener('click', () => { done[u.id] = true; save(); location.hash = '#ch-' + u.chapter; });
-  }
-  if (S.step === 3 && u.ayah.length) {
+  if (S.step === 3) {
     const it = u.ayah[S.ai];
     wireAudio(app, [it.audio].concat(it.audio2 ? [it.audio2] : []), 'ay-said'); wireMine(app);
     app.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
@@ -385,7 +340,7 @@ function wire(u) {
       const ok = +b.dataset.o === it.correct;
       app.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (+o.dataset.o === it.correct) o.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
-      const ex = q('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain) + (it.explain_html ? `<div class="form" style="margin-top:4px">${it.explain_html}</div>` : ''); ex.hidden = false;
+      const ex = q('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain); ex.hidden = false;
       q('#layer2').hidden = false; q('[data-ainext]').hidden = false;
     }));
     wireMic(app);
@@ -404,9 +359,8 @@ function renderMix(id) {
   const pools = c.units.map((uid) => U[uid].review.concat(U[uid].ayah.slice(0, 2)));
   const items = [];
   for (let i = 0; items.length < 8 && pools.some((p) => i < p.length); i++) pools.forEach((p) => { if (i < p.length && items.length < 8) items.push(p.at(i)); });
-  const it = items[S.mixI % Math.max(items.length, 1)];
+  const it = items[S.mixI % items.length];
   stopAudio();
-  if (!items.length) { location.hash = '#check-' + id; return; }
   if (S.mixI >= items.length) {
     app.innerHTML = `<section class="screen"><div class="top">${back('#ch-' + id, 'رجوع إلى الباب')}<div class="top-t"><b>تدريب الباب</b><span>${esc(c.title)}</span></div></div>
       <div class="card" style="text-align:center"><h2>${AR(S.mixScore)} من ${AR(items.length)}</h2><p class="msg">ما أخطأت فيه يعود إليك أولًا في المرة القادمة.</p></div>
@@ -414,8 +368,8 @@ function renderMix(id) {
     return;
   }
   app.innerHTML = `<section class="screen"><div class="top">${back('#ch-' + id, 'رجوع إلى الباب')}<div class="top-t"><b>تدريب الباب</b><span>${esc(c.mix)} · ${AR(S.mixI + 1)} من ${AR(items.length)}</span></div></div>
-    <div class="card"><p class="${it.ctx !== undefined ? sz(it.word) : it.word.length > 40 ? 'ctx q' : 'big q'}">${it.word}</p>${it.ctx ? `<p class="said q">${it.ctx}</p>` : ''}<p class="msg" style="margin:8px 0">${esc(it.q)}</p>
-    <div class="opts">${it.options.map((o, i) => `<button type="button" class="opt${it.quran_opts ? ' q' : ''}" data-o="${i}">${esc(o)}</button>`).join('')}</div><div class="good" id="explain" hidden></div></div>
+    <div class="card"><p class="${it.word.length > 40 ? 'ctx' : 'big'} q">${it.word}</p><p class="msg" style="margin:8px 0">${esc(it.q)}</p>
+    <div class="opts">${it.options.map((o, i) => `<button type="button" class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><div class="good" id="explain" hidden></div></div>
     <div class="end"><button class="btn pri" data-mixnext hidden>التالي</button></div></section>`;
   S.mixAnswered = false;
   app.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
@@ -423,7 +377,7 @@ function renderMix(id) {
     const ok = +b.dataset.o === it.correct; if (ok) S.mixScore++;
     app.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (+o.dataset.o === it.correct) o.classList.add('right'); });
     if (!ok) b.classList.add('wrong');
-    const ex = app.querySelector('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain) + (it.explain_html ? `<div class="form" style="margin-top:4px">${it.explain_html}</div>` : ''); ex.hidden = false;
+    const ex = app.querySelector('#explain'); ex.innerHTML = (ok ? 'صحيح. ' : 'ليس كذلك. ') + 'من الكتاب: ' + quran(it.explain); ex.hidden = false;
     app.querySelector('[data-mixnext]').hidden = false;
   }));
   app.querySelector('[data-mixnext]').addEventListener('click', () => { S.mixI++; renderMix(id); });

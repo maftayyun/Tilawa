@@ -5,3 +5,4 @@ audio/
 prototype/index.html
 pilot/index.html
 pilot/data.json
+__pycache__/

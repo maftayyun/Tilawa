@@ -1,5 +1,173 @@
-# Handoff
+# Handoff — start here in a new session
 
-Start from branch `claude/baseline-pilot` and read its HANDOFF.md. That is the last state Dr. Ayman confirmed works.
+**As of 5 Dec 2026: batch 1 of the features chosen from the Zin al-Harf review is live** (on top of «review-3», the third review). Code branch: `claude/ecstatic-cori-7zg6mb` (it continues `claude/exciting-carson-legjvu`; start from this one). Earlier states are in git history and in the project doc's Decision log.
 
-This branch holds the nine-chapter attempt made after it, which is not approved. See "After the baseline" in that file.
+Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
+
+**Next work (5 Dec):** `ADOPT_PLAN.md`: the features Dr. Ayman chose from the Zin al-Harf review, in packages P0–P8, with the questions to ask him first.
+- **His way of working (5 Dec):** one agent per batch, about ten items each, each batch published when done. Batch 1 (10 items) is live; batch 2 and batch 3 are listed in ADOPT_PLAN.md, «Batches».
+- **Backup of the site before batch 1:** branch `gh-pages-backup-2026-12-05` (= gh-pages `66f47fb`), and a viewable copy at https://maftayyun.github.io/Tilawa/backup-2026-12-05/ (offline download switched off in that copy). To roll back: push that branch's tree to gh-pages.
+
+Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
+
+## What exists
+
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `60ee7e2` or newer, batch 1 of 5 Dec; offline version 643726a91178, 409 files).
+- `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
+- `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
+- `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
+- **Batch 1 (live 5 Dec, Dr. Ayman's yes):**
+  - The index: one line, then one button: «ابدأ», or «تابع من حيث وقفت» with the chapter and step (lesson.js keeps `tilawa-last` in localStorage; `lesson.html#<id>/<step>` opens a step). Links to the two pages below.
+  - `marks.html` «إشارات المصحف»: 19 marks in 5 groups, only those the book explains, each with her paragraphs word for word. The picks are in `site3/pages.py` (`MARKS`, by section and paragraph of course.json), each checked against its first words; each sign is captured from her paragraph by a pattern, never typed.
+  - `about.html` «عن الموقع»: the book, the voices, the Quranic text's source, what stays on the phone. Our own sentences (`pages.ABOUT`). Add the checker's licence credit when P7 lands.
+  - «في آيتها» under 276 cards (`site3/ayat.py`): the card's ayah only, with its words underlined (not red), from quran-json; two ayat only when the card's words run across two (4 cards; Dr. Ayman, 5 Dec: «لا داعي لوضع ايات قبل او بعد إلا إذا كانت كلمات التمرين في ايتين»); al-Minshawi reads the whole ayah; «دورك: اقرأ الآية» records on the phone; «القاعدة نفسها في آية أخرى» plays another card of the same section from another ayah, her voice first. A clip whose words occur in several places gets no ayah view.
+  - Whole ayat: 241 files in `audio/ayah/SSSAAA.mp3` (Quran.com's al-Minshawi murattal, re-encoded 48 kbps mono, 42 MB). Not in the first download: the service worker keeps each one, whole, the first time it is played (a new build version clears them, like the rest of the cache).
+  - Same-word check in build.py: every «hear» answer choice is the word or a form on the card whose clip it plays (60 choices).
+  - Dark mode that follows the phone: the paper turns dark brown, the focus letter #EE6A5C (5:1 on it); the magnifier's glass stays light with the usual red. Also on the index sheet and the two pages.
+- `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
+- **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
+- **Time beads on the cards (live 5 Dec, Dr. Ayman's yes):** one bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in a card's label (shown at once) and, when an action is pressed, in its caption (beads appear one by one). Cards without «بزمن=» or «لا تلفظ» show none. Code: `TIMES` and `cardBeads` in `site3/lesson.js`.
+- **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec, built from this branch's code: the chapter data is identical to 30 Nov's, all nine chapters were walked to their end at 360×640 with «التالي» on screen at every step, and the live site downloads and opens offline (403 course files).
+
+**The code:** folder `site3/`.
+
+| File | What it does |
+|---|---|
+| `build.py` | Builds index.html, lesson.html, classic/ and copies assets and clips. Hand-built steps for haraka, sakin and waqf. Stops if a clip is missing. |
+| `book_chapters.py` | Builds the six other chapters from the book: her rule word for word (chosen by hand per section, `RULES`), her table rows with her red letters, her clips that passed the speech check. |
+| `lesson.js`, `lesson_tpl.html` | The lesson engine and its look. Step types: chapter, cover, learn, letters, join, stop, shake, listen, pick, marks, mark, sakt, mq, rows, hear, verdict, say, end. |
+| `index_tpl.html` | The path of chapters. |
+| `walk_chapters.js` | The walk before publishing (step 4 of How to rebuild). |
+| `fixes.py` | The author's review notes applied after the chapters are built (review-2 and review-3 fixes). Each fix asserts it found what it changes; her sentences come from her_notes.json, every other word from course.json. |
+| `minshawi_new.py` | Cuts al-Minshawi's recitation for codes that use her temporary recordings, and lists the positions that need a reciter (see «Review-3»). |
+| `pages.py`, `page_tpl.html` | The marks page (her paragraphs, picked by hand in `MARKS`) and the about page. |
+| `ayat.py` | Each card's ayah from quran.json, its words' place in it, the whole-ayah file, and «the same rule in another ayah». |
+| `make_images.py` | Makes the 9 images from the Higgsfield originals (their CDN names and job ids are in it): resizes, cuts out the magnifier and the paper. Reproduces the site's images exactly. |
+
+**Files on Drive**, folder «Tilawa»:
+- The sources: the book (docx), `approved-recording-2026-11-20.zip` (reader list, list v3, al-Minshawi cuts), `Sunniyarecordingfinalist` (307 WAVs of her voice).
+- `site-v4 (2 Dec 2026)/` (current):
+  - `images/`: the 9 images the site uses (originals in Dr. Ayman's Higgsfield workspace; `site3/make_images.py` remakes them).
+  - `site-build-inputs-2026-12-02.zip`: everything the build reads except the clips: course.json, red.json, asr.json, asr_minsh.json, minsh_pass.txt, sunniya_reader_list.csv, clip-check.txt, README.
+  - `HANDOFF.md`: a copy of this file.
+- `site-v3 (30 Nov 2026)/`: the earlier look (teal) and its inputs. Its inputs zip lacks asr_minsh.json.
+
+## Works without internet
+
+- On first opening the index, the whole course downloads once (pages, images, fonts and every clip the lessons name: 403 files, about 31 MB), with the progress shown under the vibration switch. After that it works offline.
+- `site3/sw.js` (service worker, answers from the cache first) and `site3/offline.js` (the download, four files at a time); build.py writes the file list, a version hash, `manifest.json` and the icons. A new build changes the version, so phones fetch the course again once and the old cache is removed.
+- Nothing is online only. Al-Minshawi's whole ayah (Aal Imran 101) is now a local file, `audio/minshawi-ayah-003101.mp3` (Quran.com's copy, byte-identical to EveryAyah's).
+- Tested: download, then offline: index, lessons, her clips, his clips, images and both fonts load, on the live site.
+
+## How to rebuild
+
+1. Images dir: the 9 webp files from Drive «site-v4 (2 Dec 2026)/images» (or `python3 -I site3/make_images.py <dir>`).
+2. Book dir: the files of `site-build-inputs-2026-12-02.zip`, plus `audio/` = the 307 cut clips (gh-pages commit `4ce27d2`: `git archive 4ce27d2 audio | tar -x`), plus `minshawi/` = the three «menshawi-clips-by-code» zips unzipped together (holds said.csv).
+   - To rebuild course.json from scratch: `prototype/course_map.py book.docx sunniya_reader_menshawi_v3.xlsx content/recordings.csv course.json`.
+   - red.json: `site/red_tables.py` on branch `claude/prototype-and-timing-study`, run on the book docx.
+   - asr.json (hers) and asr_minsh.json (al-Minshawi's): faster-whisper `medium`, greedy decoding, `{code: text}`, on every clip (about 5 s per clip on 4 CPUs). asr_minsh.json was remade on 2 Dec; it was missing from the 30 Nov inputs.
+3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
+4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the out dir laid over a copy of gh-pages (the out dir alone lacks clips already on gh-pages, e.g. L2-A-07-Q, so haraka fails there). It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
+5. Copy index.html, lesson.html, about.html, marks.html, sw.js, manifest.json, assets/ and any new audio (including `audio/ayah/`) to gh-pages.
+
+From batch 1 (5 Dec) the book dir also holds: `quran.json` (quran-json@3.1.2 `dist/quran.json`: `npm pack quran-json@3.1.2`) and `ayah48/` (the whole ayat at 48 kbps: `git archive <gh-pages> audio/ayah | tar -x` and rename the folder, or download `https://verses.quran.com/Minshawi/Murattal/mp3/SSSAAA.mp3` and run `ffmpeg -i in.mp3 -ac 1 -b:a 48k -ar 44100 out.mp3`). Never EveryAyah.
+
+From review-3 the book dir also holds: `her_notes.json` (the review PDF's form fields), `minshawi-ayat/003101.mp3`, `minshawi-new/` (the MN- cuts and said.csv) and `asr_minsh_new.json`. All are in the review-3 inputs zip on Drive.
+
+## How each card is built (fixed 30 Nov, after Dr. Ayman found examples that did not match their recording)
+
+- **The cause:** clips were placed on table rows by course.json's automatic row matching, and the check only confirmed that each clip said its own words, not that they were the words on the card. 31 cards were affected.
+- **Now:** every card starts from its code in the approved list (her marked words and their ayah, or al-Minshawi's from menshawi_cuts.csv). A book table row lends its joined, stop and start forms only when its word equals the code's words and sits in that ayah.
+- **The gate:** site3/book_chapters.py stops the build if any card's word differs from its clip's words or is not in the clip's ayah. An independent check after the build found 0 mismatches in 369 cards with a clip.
+- **Al-Minshawi:** site3/minshawi_cuts.py downloads each approved ayah from EveryAyah and cuts it at the listed words by quran-align's word timings. 132 of his 158 clips passed the speech check and are on the site, marked «بصوت المنشاوي». On Drive, «Tilawa/menshawi-cuts (approved codes)/», so nothing is downloaded again: the 158 clips named by code (3 zips), the 152 whole ayat they were cut from (22 zips in a subfolder), quran-align's word timings, the index and a README. Each zip opens on its own; unzip the parts of a set into one folder.
+
+## Review-3 (third review, 2 Dec 2026): codes and lists
+
+Benchmark name for this round: **review-3**. Every file and list from it carries that name.
+
+- **`MN-<code>`**: a new al-Minshawi cut for a code that uses her temporary recording. Not yet in the approved list or the Drive records. Source: Quran.com (`verses.quran.com/Minshawi/Murattal/mp3/SSSAAA.mp3`), cut by quran-align's word timings. 106 cut, 89 passed the speech check, 80 are on the site (the card shows «بصوت المنشاوي»; the «دورك» steps keep her voice). Gate: `minsh_new_pass.txt` fixes the verdicts.
+- **`RC-<code>`**: a reciter is needed. Al-Minshawi cannot give it: he reads on where the book stops or starts, the words cross two ayat, or his clip failed the check. 246 positions.
+- Lists: `review-3_minshawi-new-cuts.csv` (each cut, check result, on site, records status) and `review-3_reciter-needed.csv` (code, words, ayah, reason). On Drive in «Tilawa/review-3 (2 Dec 2026)».
+- **Copyright** of the al-Minshawi recordings: not an issue, per Dr. Ayman (5 Dec, on the review page: «لا حقوق لها أنسى هذا الامو»).
+
+**Review-3 fixes on the site** (`fixes.py`): «كما سبقت الإشارة» and «قولا واحدا» removed; «حركة + بعض حركة»; «تلفظ ا / تضاف ا» removed from the tanwin answers; all asterisks removed; her captions and notes on TR-I-03a, TR-J-06, TR-J-08; always-thin letters: her five examples and her rule; the shadda waqf rule completed; one muarra card held three examples; «= ا» removed; her two madd rules; الصلة الكبرى right after الصغرى; her four-verb rules and wasl captions in ibtida; lam of Allah: «تُفخّم / تُرقّق» and the book's condition on every card; the condition line on three heavy-letter cards; stop forms on TR-B-06, TR-B-07, TR-I-08; her stop answer «بِٱلۡحَجۡجۡ»; one card for جَزَآءً ٱلۡحُسۡنَىٰ; the joined answer for غُزّٗى لَّوۡ; the start answers on L6-B-01 to 03. The book-matching fix in book_chapters.py also put the book's answers on the muarra, shadda «نّ، مّ», madd MD-C/E/I and وَسَارِبُۢ cards.
+
+**Review-3, still open:**
+- Haraka: join and stop cards for her replacement examples L2-A-07 (her answer is not in mushaf script; the wasl clip failed) and L2-A-08.
+- Haraka and sakin: the book's two haraka rules and two sakin definitions in place of the site's own lines, and the «اهتزاز / ثبات» chips (touches the open question on the red «يهتزّ / يثبت» labels).
+- Sakt: her time sentence and the cards for WS-B-02 to WS-B-05.
+- Madd: «حمٓ» letter answers; stopped answers as whole word plus chip.
+- Tanwin: «عَطَآءً» stop answer missing a fatha in the book's own row.
+- Ibtida L6-B-04/05: the book starts at «لۡ», her clips start at «وَ» (RC-L6-B-04-B, RC-L6-B-05-B).
+- Whether «delete نبض» also covers the three shake steps (unanswered; they stay).
+
+## How the clips are checked
+
+- Speech recognition hears each clip. A clip is used only if her marked words (⟦ ⟧ in the reader list) are heard in it, and a stop clip ends on them or a start clip begins on them.
+- 173 of 254 clips for the six new chapters passed. 26 were left out; clip-check.txt lists each with what was heard.
+- **Al-Minshawi's verdicts are fixed:** `minsh_pass.txt` lists his 132 clips that passed on 30 Nov, and the build uses it instead of checking his clips afresh. A fresh speech-recognition run differs in a few short clips (on 2 Dec, greedy decoding moved 11 cards and beam 5 moved 5), which would change cards the author is reviewing. Delete the file to check his clips afresh.
+- Nobody has listened to the clips yet. The author's review is the first listen.
+- Clips flagged earlier by ear-level measurement: WS-B-05-Q and WS-B-04-W (endings cut), WS-B-02-W (a word may repeat), L2-A-01-Q (the end of وَكَيۡفَ).
+
+## Waiting
+
+**On the author's review:**
+- All nine chapters, including my wording: the chapters' one-line descriptions, the end summaries, and the short guiding lines.
+- Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
+
+**On Dr. Ayman:**
+- Red outside the focus letter, still on the site from before batch 1: the chapter numbers in the index's medals and the tags in the chapter sheet (`index_tpl.html` `.node b`, `.steps span`), the end summary's labels (`.sum b`), besides «يهتزّ/يثبت» (`.tile .lab`). Ask before changing (batch 2 touches the end summary).
+- The review-3 open items above.
+- Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
+- Where the timing study results are. They are not in any branch.
+- The Ministry of Awqaf has not been asked.
+
+**Not built:**
+- The chapter checkpoint (a recitation sent to the author).
+- Sections MD-H and L6-I: no usable example.
+- Accounts, and the app stack.
+
+## Trials of deferred items, on the site
+
+- **Al-Minshawi:** the whole ayah (Aal Imran 101), a local file, on the join steps of الحروف المتحرّكة.
+- **Timing check:** after «دورك», how long the learner's reading lasts against hers. No verdict on pronunciation.
+- **Clicks and vibration:** a switch on the index, off by default. Vibration does not work on iPhone.
+
+## Rules that do not change without Dr. Ayman's yes
+
+- **زن الحرف:** do not open, use or mention anything built for it. Lifted on 5 Dec only for the items `ADOPT_PLAN.md` marks Add or Adjust; its name still never goes on Tilawa's pages.
+- **Her terms only:** no classical tajweed names in our own words. Her rules are quoted word for word.
+- **Design:**
+  - The focus letter is red, and nothing else is red.
+  - Images carry no text and no people.
+  - Every Quranic letter is drawn by the app, from the book's tables, the reader list or quran-json, never typed by hand.
+- **Content stays out of the code branch:** the book's text, the built pages and the audio live only on gh-pages, published with the author's agreement.
+- **Record every decision** in the Decision log. The daily task «Tilawa daily docs update» (22:08 Amman) also checks the doc against the repo and the site.
+
+## What we learned, so we do not repeat it
+
+1. **Check every clip's words before it goes on a page.** Row matching alone put recordings on wrong rows once.
+2. **Choose each section's rule quote by hand.** course.json puts some prose under the neighbouring section.
+3. **Under each clip, show the text she marked.** For a stop clip, cut it at the marked word.
+4. **Drive downloads:** the tool saves each file under a random name; keep the name from the result and check the byte size.
+5. **Test on a small screen.** The lesson page once hid its button off-screen on short phones.
+6. **Fonts:** the open double damma U+065E breaks the Quranic font. It is drawn as U+08F1, the same mark.
+7. **Agree on the target before building:** a reference he likes, the learner, and what "done" means. Ten earlier attempts missed by building first.
+8. **Images:** show samples on a preview page before replacing the site's look. Check every image zoomed in: AI carving and bindings often grow fake script. Ask Higgsfield for `nano_banana_2_1`: the id `nano_banana_2` ran as Nano Banana Flash.
+9. **Save every build input on Drive** with the build. The 30 Nov inputs lacked asr_minsh.json, so it had to be remade.
+10. **Fonts (5 Dec):** the UI font Readex Pro has no Quranic marks (U+0610–061A, U+0657–065F, U+06D6–06ED, U+08D3–08FF, e.g. «ۡ»). A word carrying one in a label, caption, tag, note or quoted rule drew as empty boxes (85 strings, most since before review-3). `fixes.quran_font_all` now puts each such word in `<span class="q">` (the text is unchanged). New text in those fields needs the same.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Site | https://maftayyun.github.io/Tilawa/ (`gh-pages`) |
+| Code | `site3/` on `claude/ecstatic-cori-7zg6mb` |
+| Course map builder | `prototype/course_map.py` |
+| Project doc | https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr |
+| Images | Drive «Tilawa/site-v4 (2 Dec 2026)/images»; originals in Higgsfield (`site3/make_images.py`) |
+| Review-3 lists and inputs | Drive «Tilawa/review-3 (2 Dec 2026)» |
+| Build inputs | Drive «Tilawa/site-v4 (2 Dec 2026)/site-build-inputs-2026-12-02.zip»; al-Minshawi's clips in «Tilawa/menshawi-cuts (approved codes)» |
+| Daily doc update | Scheduled task «Tilawa daily docs update», 22:08 Amman |
+
+Pages inside the Claude app cannot play audio or use the microphone on a phone. Test on the GitHub Pages site.

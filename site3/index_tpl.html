@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلاوة · الفهرس</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#2E2A1A;--cream:#F6EAD0;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--muted:rgba(246,234,208,.7)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
+.bgfix{position:fixed;top:0;bottom:0;left:50%;width:min(460px,100%);transform:translateX(-50%) scaleX(-1);background:var(--teal) url(__BG__) center/cover no-repeat;z-index:0}
+.app{position:relative;z-index:1;max-width:460px;min-height:100%;margin:0 auto;padding:0 0 40px;overflow:hidden}
+.head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(34,29,16,.0),rgba(34,29,16,.0))}
+.head small{color:var(--saffron);font-weight:600;font-size:13px}
+.head h1{font-size:30px;line-height:1.3;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.lead{margin-top:10px;font-size:15px;line-height:1.7;background:rgba(34,29,16,.8);border-radius:14px;padding:8px 12px;width:max-content;max-width:100%}
+.start{margin-top:12px;min-height:54px;padding:8px 16px;border-radius:27px;background:var(--saffron);color:#2B2118;font:700 17px 'Readex Pro';display:flex;flex-direction:column;justify-content:center;align-items:center;text-decoration:none;box-shadow:0 10px 20px -10px rgba(0,0,0,.7);line-height:1.35;text-align:center}
+.head .start small{font-weight:500;font-size:12px;color:#3A2306}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';text-decoration:none}
+/* the path */
+.path{position:relative;margin-top:8px}
+.path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stop{position:relative;height:150px;display:flex;align-items:center}
+.node{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#F1DCA0,#C9A24A 45%,#7A5A22);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
+.node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
+.node b{position:relative;font-size:28px;color:var(--red);font-weight:700}
+.node.done{filter:saturate(.8)}
+.node.done b{color:#0E5A4E}
+.node.lock{filter:grayscale(.85) brightness(.75);cursor:default}
+.node.lock b{color:#6B5A44;font-size:22px}
+.node.now{width:104px;height:104px;animation:float 3s ease-in-out infinite}
+.node.now::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--saffron);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.3)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.label{position:absolute;max-width:170px;background:rgba(34,29,16,.85);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.label b{display:block;font-size:15px;line-height:1.4}
+.label small{font-size:12px;color:var(--muted)}
+.label.now{background:var(--cream);color:var(--ink)}.label.now small{color:#7a5a1c;font-weight:600}
+.r .node{right:44px}.r .label{left:30px}
+.l .node{left:44px}.l .label{right:30px}
+.lens{position:absolute;width:92px;aspect-ratio:1/1;background:url(__LENS__) center/contain no-repeat,radial-gradient(circle at 30.19% 30.73%,#FBF3E2 0 22.9%,transparent 23.3%);pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));transform:rotate(-8deg)}
+/* the sheet that opens a chapter */
+.sheet{position:fixed;left:50%;bottom:0;width:min(460px,100%);transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:#F4E6C8 url(__PAGE__) center/cover;color:var(--ink);border-radius:24px 24px 0 0;padding:0 0 24px;box-shadow:0 -20px 40px -10px rgba(0,0,0,.6);z-index:5;overflow:hidden}
+.sheet.open{transform:translate(-50%,0)}
+.sheet .img{height:200px;background:url(__COVER__) center 62%/cover}
+.sheet .in{padding:16px 22px 0;display:flex;flex-direction:column;gap:10px}
+.sheet h2{font-size:24px}
+.sheet p{font-size:15px;line-height:1.8;color:#5b4528}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:12px;background:rgba(168,35,29,.1);color:var(--red);border-radius:99px;padding:3px 10px;font-weight:600}
+.go{height:56px;border-radius:28px;border:0;background:var(--teal);color:var(--cream);font:700 17px 'Readex Pro';cursor:pointer;margin-top:6px;display:grid;place-items:center;text-decoration:none}
+.fxbtn{margin-top:10px;background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
+.fxbtn[aria-pressed=true]{background:var(--saffron);color:#3A2306;border-color:var(--saffron)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
+.shade.open{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.offline{margin-top:10px;font-size:13px;background:rgba(34,29,16,.85);color:var(--cream);border-radius:12px;padding:6px 12px;width:max-content;max-width:100%}
+.offline.ok{background:rgba(127,224,181,.18);color:#CDEBD6}
+.offline.warn{background:rgba(201,162,74,.25)}
+@media (prefers-color-scheme:dark){
+  :root{--red:#EE6A5C}
+  .node b{color:#A8231D}
+  .sheet{background:#2A2418;color:#EADCC0;box-shadow:0 -20px 40px -10px rgba(0,0,0,.9),0 0 0 1px rgba(201,162,74,.3)}
+  .sheet p{color:#CDBB98}
+  .go{background:var(--saffron);color:#2B2118}
+}
+</style>
+</head>
+<body>
+<div class="bgfix"></div>
+<main class="app">
+  <div class="head"><small>سناء صبحي الحطاب</small><h1>السنية في<br>التلاوة العملية</h1>
+    <p class="lead">أبواب الكتاب التسعة، خطوةً خطوة، بصوت المؤلّفة.</p>
+    <a class="start" id="start" href="lesson.html"><span>ابدأ</span></a>
+    <div class="links"><a href="marks.html">إشارات المصحف</a><a href="about.html">عن الموقع</a></div>
+    <button class="fxbtn" id="fx" aria-pressed="false">نقر واهتزاز: <b>مطفأ</b></button>
+    <div class="offline" id="offline" hidden></div></div>
+  <div class="path" id="path"></div>
+</main>
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet"><div class="img"></div><div class="in">
+  <h2>الحروف المتحرّكة</h2>
+  <p>حرف عليه فتحة أو ضمة أو كسرة: كيف تقرؤه إذا وصلت، وكيف تقرؤه إذا وقفت.</p>
+  <div class="steps"><span>صِل وقِف</span><span>اسمع وميّز</span><span>دورك</span><span>بصوت المؤلّفة</span></div>
+  <a class="go" href="lesson.html">ابدأ الباب</a></div></div>
+<script>
+const CH = __CH__;
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+let done = {}; try { done = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); } catch (e) {}
+const nowK = Math.max(0, CH.findIndex((c) => !c.lock && !done[c.id]));
+CH.forEach((c, k) => { c.state = c.lock ? 'lock' : done[c.id] ? 'done' : k === nowK ? 'now' : 'open'; });
+const ndone = CH.filter((c) => c.state === 'done').length;
+// one button: «ابدأ», or «تابع من حيث وقفت» at the chapter and step the learner last saw (lesson.js keeps it on the phone)
+let last = null; try { last = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); } catch (e) {}
+const lastC = last && CH.find((c) => c.id === last.id && !c.lock);
+const st = document.getElementById('start');
+if (lastC) { st.href = 'lesson.html#' + last.id + '/' + last.i; st.innerHTML = `<span>تابع من حيث وقفت</span><small>${lastC.title} · الخطوة ${AR(last.k)} من ${AR(last.n)}</small>`; }
+else if (ndone && CH[nowK].state === 'now') { st.href = CH[nowK].href; st.innerHTML = `<span>تابع</span><small>${CH[nowK].title}</small>`; }
+else { st.href = CH[0].href; st.innerHTML = `<span>ابدأ</span><small>${CH[0].title}</small>`; }
+const path = document.getElementById('path');
+path.innerHTML = CH.map((c, k) => {
+  const side = k % 2 ? 'l' : 'r', now = c.state === 'now', lock = c.state === 'lock';
+  const sub = now ? 'ابدأ من هنا' : c.state === 'done' ? 'أنهيته' : c.state === 'open' ? 'مفتوح' : 'يُفتح لاحقًا';
+  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '🔒︎' : c.state === 'done' ? '✓' : AR(k + 1)}</b></button>
+    <div class="label ${now ? 'now' : ''}"><b>${c.title}</b><small>${sub}</small></div>
+    ${now ? '<div class="lens" style="' + (side === 'r' ? 'right:118px' : 'left:118px') + ';top:4px"></div>' : ''}</div>`;
+}).join('');
+// the thread that links the stops, drawn through their centres
+requestAnimationFrame(() => {
+  const r = path.getBoundingClientRect();
+  const pts = [...path.querySelectorAll('.node')].map((n) => { const b = n.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`; }
+  path.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${r.width} ${r.height}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#C9A24A" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/></svg>`);
+});
+const sheet = document.getElementById('sheet'), shade = document.getElementById('shade');
+path.addEventListener('click', (e) => {
+  const n = e.target.closest('.node'); if (!n || n.disabled) return;
+  const c = CH[+n.dataset.k];
+  sheet.querySelector('h2').textContent = c.title;
+  sheet.querySelector('p').textContent = c.desc;
+  sheet.querySelector('.steps').innerHTML = c.tags.concat('بصوت المؤلّفة').map((t) => `<span>${t}</span>`).join('');
+  const go = sheet.querySelector('.go'); go.href = c.href; go.textContent = c.state === 'done' ? 'أعد الباب' : 'ابدأ الباب';
+  sheet.classList.add('open'); shade.classList.add('open');
+});
+shade.addEventListener('click', () => { sheet.classList.remove('open'); shade.classList.remove('open'); });
+// clicks and vibration stay off unless the learner turns them on (the author has not decided yet)
+const fxb = document.getElementById('fx');
+const fxShow = (on) => { fxb.setAttribute('aria-pressed', on); fxb.querySelector('b').textContent = on ? 'مشغّل' : 'مطفأ'; };
+let fxOn = false; try { fxOn = localStorage.getItem('tilawa-fx') === '1'; } catch (e) {}
+fxShow(fxOn);
+fxb.addEventListener('click', () => { fxOn = !fxOn; try { localStorage.setItem('tilawa-fx', fxOn ? '1' : '0'); } catch (e) {} fxShow(fxOn); if (fxOn && navigator.vibrate) navigator.vibrate(22); });
+shade.addEventListener('click', () => { sheet.classList.remove('open'); shade.classList.remove('open'); });
+</script>
+</body>
+</html>
