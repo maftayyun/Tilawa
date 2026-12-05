@@ -4,6 +4,8 @@ King Fahd Complex's «KFGQPC HAFS Uthmanic Script» version 0.18 (UthmanicHafs1V
 verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/), shipped as it is: its licence allows use, copy and
 distribution free of cost and forbids any change (no subsetting, no conversion, no renaming). Text in IBM Plex Sans
 Arabic, headings in Noto Kufi Arabic (both SIL OFL, from Google Fonts).
+The Complex's font draws its letters about 10-25% smaller than Amiri Quran at the same font size (measured on card words
+without marks), so its @font-face carries size-adjust: 115% (the drawing is scaled; the font file stays as it is).
 
 retype(html) turns a built page into the new fonts. The Complex's font draws the open double damma as U+065E (the
 book's own code point); Amiri Quran needs U+08F1, so today's build converts it, and retype converts it back.
@@ -16,7 +18,7 @@ FONT_FILE = 'UthmanicHafs1Ver18.ttf'
 FONT_SHA256 = 'a0636e68e375af9552470d67773936f54d536e6586ce2608311b2fe7f9cbec3a'
 GOOGLE = ('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700'
           '&family=Noto+Kufi+Arabic:wght@500;600;700&display=swap')
-CSS = ("@font-face{font-family:'KFGQPC Hafs';src:url(type/%s) format('truetype');font-display:block}"
+CSS = ("@font-face{font-family:'KFGQPC Hafs';src:url(type/%s) format('truetype');font-display:block;size-adjust:115%%}"
        "h1,h2,.title,.head h1,.top h1{font-family:'Noto Kufi Arabic',sans-serif!important}" % FONT_FILE)
 
 

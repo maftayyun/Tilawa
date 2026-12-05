@@ -267,7 +267,24 @@ def lesson_page(chs, pre=''):
         lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
     # the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark
     return lesson.replace('\u065e', '\u08f1')
-open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson_page(chapters))
+# Live since 5 Dec (Dr. Ayman: «قم بنقل الفاحص وصور المخطوطات للتسع أبواب»): every chapter opens with its manuscript band
+# (msimg) and has the checker after «دورك» (P7). The images and the checker's two scripts go in assets/ (offline list);
+# the model stays in checker/, outside the course download.
+MS = {'haraka': 'haraka', 'sakin': 'sukun', 'tafkhim': 'tafkhim', 'shadda': 'shadda', 'muarra': 'muarra', 'tanwin': 'tanween',
+      'madd': 'madd', 'waqf': 'waqf', 'ibtida': 'ibtida'}
+LIVE_MS = bool(bookdir) and os.path.isdir(os.path.join(bookdir, 'ms'))
+LIVE_CK = bool(bookdir) and os.path.exists(os.path.join(bookdir, 'checker', 'zipformer_p_arabic_v3.1.int8.onnx'))
+for k in chapters:
+    if LIVE_MS and k in MS:
+        shutil.copy(os.path.join(bookdir, 'ms', 'ms-%s.jpg' % MS[k]), os.path.join(out, 'assets', 'ms-%s.jpg' % MS[k]))
+        chapters[k]['ms'] = 'assets/ms-%s.jpg' % MS[k]
+    if LIVE_CK:
+        chapters[k]['checker'] = True
+CK_TAGS = '<script src="assets/zf.js"></script><script src="assets/checker.js"></script>' if LIVE_CK else ''
+if LIVE_CK:
+    for f in ('zf.js', 'checker.js'):
+        shutil.copy(os.path.join(here, f), os.path.join(out, 'assets', f))
+open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson_page(chapters).replace('</body>', CK_TAGS + '</body>', 1))
 
 # P3 (batch 2), a preview only: التفخيم with guess, worked example, look here, alone, summary and the chapter bar.
 # lesson-p3.html is not linked from the site and not in the offline list; the live lesson.html is unchanged.
@@ -312,8 +329,8 @@ if bookdir:
     print('terms page:', len(tcards), 'terms,', len(tquiz), 'questions')
 
 # P6 (batch 3), a preview first: review.html «مراجعة اليوم» and progress.html «تقدّمي», built from the live chapters' cards.
-# Not linked and not in the offline list until Dr. Ayman's yes (REVIEW_LIVE).
-REVIEW_LIVE = False
+# Live since 5 Dec (REVIEW_LIVE): linked on the index, in the offline list.
+REVIEW_LIVE = True   # Dr. Ayman, 5 Dec: «موافق» (review and progress live, linked on the index)
 import review
 rpool, rlog = review.build(chapters, ORDER)
 open(os.path.join(out, 'review.html'), 'w', encoding='utf-8').write(lesson_page(None, review.srs_js(rpool)))
@@ -336,39 +353,12 @@ if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18
         type_preview.samples_page(ptpl, chapters, open(os.path.join(out, 'terms.html'), encoding='utf-8').read()))
     print('type preview: lesson-type.html, type-preview.html')
 
-# msimg (batch 3), a preview first: lesson-ms.html, each chapter's opening with a band from an old Kufic leaf (Cleveland
-# Museum of Art, public domain CC0). Dr. Ayman, 5 Dec (Q1): «هذه استثناء» to «no script in images» and «red only on the
-# focus letter». Images from <book dir>/ms/ms-<chapter>.jpg; not linked, not offline.
-MS = {'haraka': 'haraka', 'sakin': 'sukun', 'tafkhim': 'tafkhim', 'shadda': 'shadda', 'muarra': 'muarra', 'tanwin': 'tanween',
-      'madd': 'madd', 'waqf': 'waqf', 'ibtida': 'ibtida'}
-if bookdir and os.path.isdir(os.path.join(bookdir, 'ms')):
-    import copy
-    mc = copy.deepcopy(chapters)
-    os.makedirs(os.path.join(out, 'ms'), exist_ok=True)
-    for k, n in MS.items():
-        shutil.copy(os.path.join(bookdir, 'ms', 'ms-%s.jpg' % n), os.path.join(out, 'ms', 'ms-%s.jpg' % n))
-        if k in mc:
-            mc[k]['ms'] = 'ms/ms-%s.jpg' % n
-    shutil.copy(os.path.join(bookdir, 'ms', 'ms-terms.jpg'), os.path.join(out, 'ms', 'ms-terms.jpg'))
-    open(os.path.join(out, 'lesson-ms.html'), 'w', encoding='utf-8').write(lesson_page(mc))
-    print('msimg preview: lesson-ms.html')
-
-# P7 (batch 3), a preview first: lesson-checker.html, the checker after «دورك» on الأصوات المدّيّة. Dr. Ayman, 5 Dec:
-# «موافق على الفاحص». The model files (Hugging Face Quran-Lab/zipformer_p-arabic-v3, NPL-1.3) and onnxruntime-web 1.31.1
-# (MIT) come from <book dir>/checker/ and go to checker/ unchanged; zf-manifest.json is read from the model itself.
-# Not linked, not offline (the checker keeps its own cache after consent). If Quran Lab revokes the licence: delete
-# checker/ from gh-pages and the book dir, and set C.checker nowhere (HANDOFF, «Batch 3»).
-CK = os.path.join(bookdir or '', 'checker')
-if bookdir and os.path.exists(os.path.join(CK, 'zipformer_p_arabic_v3.1.int8.onnx')):
-    import copy, checker_files
-    checker_files.copy(CK, os.path.join(out, 'checker'))
-    kc = copy.deepcopy(chapters)
-    kc['madd']['checker'] = True
-    tags = '<script src="checker/zf.js"></script><script src="checker/checker.js"></script>'
-    open(os.path.join(out, 'lesson-checker.html'), 'w', encoding='utf-8').write(lesson_page(kc).replace('</body>', tags + '</body>', 1))
-    for f in ('zf.js', 'checker.js'):
-        shutil.copy(os.path.join(here, f), os.path.join(out, 'checker', f))
-    print('checker preview: lesson-checker.html#madd')
+# P7: the checker's files, unchanged, in checker/ (the model, its tokens and licence, onnxruntime-web); not offline.
+# If Quran Lab revokes the licence: delete checker/ from gh-pages and <book dir>, and the checker goes (HANDOFF, «Batch 3»).
+if LIVE_CK:
+    import checker_files
+    checker_files.copy(os.path.join(bookdir, 'checker'), os.path.join(out, 'checker'))
+    print('checker: live in', len(chapters), 'chapters; files in checker/')
 
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
