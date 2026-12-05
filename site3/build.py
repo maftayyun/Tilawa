@@ -257,10 +257,11 @@ os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end2'):
     shutil.copy(os.path.join(imgs, n + '.webp'), os.path.join(out, 'assets', n + '.webp'))
 
-def lesson_page(chs):
+def lesson_page(chs, pre=''):
+    # pre: a script run before the engine; with chs=None, ALL is what tilawaReview() (in pre) returns (P6 review.html)
     lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
     js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
-    js = js.replace('__CHAPTERS__', json.dumps(chs, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
+    js = pre + js.replace('__CHAPTERS__', 'tilawaReview()' if chs is None else json.dumps(chs, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
     lesson = lesson.replace('__JS__', js)
     for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
         lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
@@ -309,6 +310,18 @@ if bookdir:
     open(os.path.join(out, 'terms.html'), 'w', encoding='utf-8').write(pages.page(ptpl, 'كلمات مفتاحيّة', pages.terms_html(tcards, tquiz)))
     PAGES.append('terms.html')
     print('terms page:', len(tcards), 'terms,', len(tquiz), 'questions')
+
+# P6 (batch 3), a preview first: review.html «مراجعة اليوم» and progress.html «تقدّمي», built from the live chapters' cards.
+# Not linked and not in the offline list until Dr. Ayman's yes (REVIEW_LIVE).
+REVIEW_LIVE = False
+import review
+rpool, rlog = review.build(chapters, ORDER)
+open(os.path.join(out, 'review.html'), 'w', encoding='utf-8').write(lesson_page(None, review.srs_js(rpool)))
+open(os.path.join(out, 'progress.html'), 'w', encoding='utf-8').write(
+    pages.page(ptpl, 'تقدّمي', review.progress_body(rpool, {k: chapters[k]['title'] for k in ORDER if k in chapters})))
+if REVIEW_LIVE:
+    PAGES += ['progress.html', 'review.html']
+print('review pool:', len(rpool), 'cards', json.dumps(rlog, ensure_ascii=False))
 
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)

@@ -138,8 +138,8 @@ function render() {
   stopAll(); if (R) R.stop();
   const s = STEPS[i];
   try {   // where the learner is, for «تابع من حيث وقفت» on the index; a finished chapter is no longer «where they stopped»
-    if (s.t === 'end') { const l = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); if (l && l.id === CID) localStorage.removeItem('tilawa-last'); }
-    else if (i >= START && !PRACTICE) localStorage.setItem('tilawa-last', JSON.stringify({ id: CID, i, k: i - START + 1, n: N }));
+    if (s.t === 'end' && !C.isReview) { const l = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); if (l && l.id === CID) localStorage.removeItem('tilawa-last'); }
+    else if (i >= START && !PRACTICE && !C.isReview) localStorage.setItem('tilawa-last', JSON.stringify({ id: CID, i, k: i - START + 1, n: N }));
   } catch (e) {}
   app.classList.toggle('arch', !['cover', 'chapter', 'end'].includes(s.t));
   app.classList.toggle('chap', s.t === 'chapter');
@@ -220,6 +220,15 @@ function render() {
         : it.options.map((o, k) => `<button class="opt q formopt" data-k="${k}">${o}</button>`).join('')}</div>
       <div id="said"></div><div class="cap" id="cap"></div>`, nextBtn());
   }
+  // P6 (batch 3), review only: «كم زمن لفظ الأحمر؟» answered in beads, the answer from her caption on the card
+  if (s.t === 'time') {
+    const it = s.items[li];
+    h = layer(`<div class="tag">${it.act}: كم زمن لفظ الأحمر؟</div>
+      <div class="slip"><div class="words long"><span class="w q">${it.word}</span></div></div>
+      ${hearBtn(it.code, 'استمع إليها')}
+      <div class="olist" style="flex-direction:row;display:flex;gap:8px">${it.opts.map((n, k) => `<button class="opt" data-k="${k}" style="flex:1;padding:12px 4px"><span class="beads" style="transform:scale(.8)">${beads(n, true)}</span></button>`).join('')}</div>
+      <div id="said"></div><div class="cap" id="cap"></div>`, nextBtn());
+  }
   if (s.t === 'say') h = layer(`<div class="tag">${s.tag}</div>
       <div class="slip"><div class="words ${s.long ? 'long' : ''}"><span class="w q">${s.word}</span></div></div>
       ${hearBtn(s.code, 'اسمعها أولًا')}
@@ -251,7 +260,11 @@ function render() {
       <div class="chbar">${prev ? `<a class="pill" href="#${prev}">→ ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ←</a>` : ''}</div>`,
       `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   }
-  if (s.t === 'end' && !C.sumP3) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
+  if (s.t === 'end' && C.isReview) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
+      <div class="sum slip" style="padding:18px 22px">${C.sumText.map((r) => `<div><b>${r.label}</b><span class="stext">${r.text}</span></div>`).join('')}</div>
+      ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
+      `<a class="next show" href="progress.html" style="display:grid;place-items:center;text-decoration:none">تقدّمي</a><a class="again" href="./">إلى الفهرس</a>`);
+  if (s.t === 'end' && !C.sumP3 && !C.isReview) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
       <div class="sum slip" style="padding:18px 22px">${C.sum ? C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('') : C.sumText.map((r) => `<div><b>${r.label}</b><span class="stext">${r.text}</span></div>`).join('')}</div>
       ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
       `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
@@ -293,7 +306,7 @@ function wire(s) {
     app.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
       if (nx.classList.contains('show')) return;
       if ((t.dataset.ans === '1') === it.yes) {
-        if (!tried) score++; asked++;
+        if (!tried) score++; asked++; if (C.onAnswer) C.onAnswer(it, !tried);
         t.classList.add('right'); burst(t); fx('yes'); nx.classList.add('show');
         $('#said').innerHTML = (it.form ? `<div class="said q">تقف عليها: ${it.form}</div>` : '') + (it.said ? `<div class="said q">${it.said}</div>` : '') + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
         cap.innerHTML = it.why;
@@ -356,9 +369,20 @@ function wire(s) {
       if (nx.classList.contains('show')) return;
       const ok = s.t === 'verdict' ? (o.dataset.ans === '1') === it.yes : +o.dataset.k === it.correct;
       if (ok) {
-        if (!tried) score++; asked++;
+        if (!tried) score++; asked++; if (C.onAnswer) C.onAnswer(it, !tried);
         o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show');
         $('#said').innerHTML = `<div class="said q small2">${it.said}</div>`;
+      } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
+  if (s.t === 'time') {
+    const it = s.items[li]; let tried = false;
+    app.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      if (it.opts[+o.dataset.k] === it.n) {
+        if (!tried) score++; asked++; if (C.onAnswer) C.onAnswer(it, !tried);
+        o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show');
+        cap.textContent = ''; $('#said').innerHTML = `<div class="note">من الكتاب: ${it.cap}</div>` + (it.said ? `<div class="said q small2">${it.said}</div>` : '');
       } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
     }));
   }
@@ -389,7 +413,7 @@ function wire(s) {
       }).catch(() => { box.innerHTML = '<div class="mrow">تعذّر القياس في هذا المتصفح</div>'; });
     }));
   }
-  if (s.t === 'end') { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
+  if (s.t === 'end' && !C.isReview) { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
   if (nx) nx.addEventListener('click', () => {
     if (['listen', 'pick', 'mq', 'rows', 'hear', 'verdict', 'judge'].includes(s.t) && li < s.items.length - 1 && !more) { li++; render(); return; }
     li = 0; more = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
