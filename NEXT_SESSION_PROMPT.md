@@ -20,7 +20,7 @@ How to work:
 - Keep every rule in HANDOFF.md and ADOPT_PLAN.md:
   - her terms only, and her rules quoted word for word;
   - Quranic text never typed by hand;
-  - the focus letter is red, and nothing else is red (the summary touches `.sum b`, which is red today: ask him);
+  - the focus letter is red, and nothing else is red (the summary's labels are gold since 5 Dec);
   - new images go on a preview page first;
   - book text, built pages and audio go on gh-pages only;
   - walk all nine chapters at 360×640 before publishing, with «التالي» on screen (serve the out dir laid over a copy of gh-pages);

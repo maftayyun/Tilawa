@@ -66,7 +66,7 @@ Notes from batch 1 for the next agents:
 - kfgqpc and reclist needed no new build: the Quranic text already comes only from its sources (the book's tables, the reader list, and now quran-json for whole ayat), and the site uses the reader list's codes and clips. The about page names both sources.
 - lessonaudio was built inside the card's «في آيتها» panel (closed by default, so the walk and the card's height are unchanged): al-Minshawi's whole ayah, then «دورك: اقرأ الآية», then the same rule in another ayah.
 - P5's key terms are in course.json `intro` (her «كلمات مفتاحيّة»: الحرف، الصوت المدّي، همزة الوصل، زمن اللفظ، الحركة …).
-- Red still outside the focus letter (from before batch 1): the index medals' numbers, the chapter sheet's tags, the end summary's labels, «يهتزّ/يثبت». The summary item (batch 2) touches `.sum b`: ask Dr. Ayman.
+- The index medals' numbers, the chapter sheet's tags and the end summary's labels are gold since 5 Dec (his yes). «يهتزّ/يثبت» is still red and still his to decide.
 
 ## Questions to ask Dr. Ayman before the package that needs them
 
