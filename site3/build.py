@@ -223,6 +223,28 @@ if bookdir and os.path.exists(os.path.join(bookdir, 'her_notes.json')):
     fixes.apply(chapters, json.load(open(os.path.join(bookdir, 'her_notes.json'), encoding='utf-8')),
                 course=json.load(open(os.path.join(bookdir, 'course.json'), encoding='utf-8')))
 
+# sameword (kept from the review, ADOPT_PLAN P1): every answer choice is a form of the card's own word. A «hear» choice must
+# be the word or one of the forms on the very card whose clip it plays; otherwise the build stops.
+def same_word_check(chapters):
+    n, bad = 0, []
+    for cid, c in chapters.items():
+        cards = [it for st in c['steps'] if st['t'] == 'rows' for it in st['items']]
+        for st in c['steps']:
+            if st['t'] != 'hear':
+                continue
+            for q in st['items']:
+                card = next((it for it in cards if any(a.get('code') == q['code'] for a in it['acts'])), None)
+                ws = lambda s: re.sub(r'\s+', ' ', s).strip()
+                forms = {ws(card['word'])} | {ws(a['form']) for a in card['acts']} if card else set()
+                for o in q['options']:
+                    n += 1
+                    if ws(o) not in forms:
+                        bad.append((cid, q['code'], re.sub('<[^>]+>', '', o)))
+    if bad:
+        raise SystemExit('answer choices that are not a form of their card\'s word:\n' + '\n'.join(map(str, bad)))
+    print('same-word check:', n, 'answer choices, all forms of their card\'s word')
+same_word_check(chapters)
+
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end2'):
@@ -255,6 +277,17 @@ for k in ('LENS', 'PAGE', 'COVER'):
     idx = idx.replace('__%s__' % k, A(k.lower() + '.webp'))
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(idx)
 
+# two small pages beside the lessons (ADOPT_PLAN P1): the mushaf marks the book explains, in her words; and about the site
+sys.path.insert(0, here); import pages
+ptpl = open(os.path.join(here, 'page_tpl.html'), encoding='utf-8').read().replace('__BG__', A('bgplain.webp'))
+PAGES = ['about.html']
+open(os.path.join(out, 'about.html'), 'w', encoding='utf-8').write(pages.page(ptpl, 'عن الموقع', pages.ABOUT))
+if bookdir:
+    mgroups, nmarks = pages.build_marks(json.load(open(os.path.join(bookdir, 'course.json'), encoding='utf-8')))
+    open(os.path.join(out, 'marks.html'), 'w', encoding='utf-8').write(pages.page(ptpl, 'إشارات المصحف', pages.marks_html(mgroups)))
+    PAGES.append('marks.html')
+    print('marks page:', nmarks, 'marks')
+
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")
@@ -282,8 +315,8 @@ ayah_src = os.path.join(bookdir or '', 'minshawi-ayat', AYAH + '.mp3')
 assert os.path.exists(ayah_src), 'the whole ayah is missing: ' + ayah_src
 shutil.copy(ayah_src, os.path.join(out, MINSH))
 assert 'everyayah' not in lesson_text.lower()
-files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + sorted('assets/' + n for n in os.listdir(os.path.join(out, 'assets'))) + ['audio/' + c + '.mp3' for c in clips] + [MINSH]
-version = hashlib.sha256((lesson_text + open(os.path.join(out, 'index.html'), encoding='utf-8').read() + ' '.join(files)).encode()).hexdigest()[:12]
+files = ['./', 'index.html', 'lesson.html', 'manifest.json'] + PAGES + sorted('assets/' + n for n in os.listdir(os.path.join(out, 'assets'))) + ['audio/' + c + '.mp3' for c in clips] + [MINSH]
+version = hashlib.sha256((lesson_text + ''.join(open(os.path.join(out, f), encoding='utf-8').read() for f in ['index.html'] + PAGES) + ' '.join(files)).encode()).hexdigest()[:12]
 open(os.path.join(out, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(here, 'sw.js'), encoding='utf-8').read().replace('__VERSION__', version))
 offline = open(os.path.join(here, 'offline.js'), encoding='utf-8').read().replace('__FILES__', json.dumps(files)).replace('__VERSION__', version)
 HEAD = ('<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2E2A1A">'
@@ -295,6 +328,6 @@ for f in ('index.html', 'lesson.html'):
     open(os.path.join(out, f), 'w', encoding='utf-8').write(t)
 print('offline:', len(files), 'files, version', version)
 
-for f in ('index.html', 'lesson.html'):
+for f in ['index.html', 'lesson.html'] + PAGES:
     assert '__' not in re.sub(r'__proto__', '', open(os.path.join(out, f), encoding='utf-8').read().split('<body>')[1]), f
 print('built', out, {k: len(v['steps']) for k, v in chapters.items()})

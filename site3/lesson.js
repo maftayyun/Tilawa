@@ -1,11 +1,12 @@
 const ALL = __CHAPTERS__;
 const AUDIO = '__AUDIO__';
-const CID = ALL[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(ALL)[0];
+const [HID, HSTEP] = location.hash.slice(1).split('/');   // lesson.html#<chapter> or #<chapter>/<step> (to continue)
+const CID = ALL[HID] ? HID : Object.keys(ALL)[0];
 const C = ALL[CID], STEPS = C.steps;
 const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
 const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
-let i = 0, li = 0, score = 0, asked = 0, mine = '';
+let i = HSTEP && STEPS[+HSTEP] ? +HSTEP : 0, li = 0, score = 0, asked = 0, mine = '';
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -111,6 +112,10 @@ const book = (q) => q ? `<p class="book"><b>من الكتاب: </b>${q}</p>` : '
 function render() {
   stopAll(); if (R) R.stop();
   const s = STEPS[i];
+  try {   // where the learner is, for «تابع من حيث وقفت» on the index; a finished chapter is no longer «where they stopped»
+    if (s.t === 'end') { const l = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); if (l && l.id === CID) localStorage.removeItem('tilawa-last'); }
+    else if (i >= START) localStorage.setItem('tilawa-last', JSON.stringify({ id: CID, i, k: i - START + 1, n: N }));
+  } catch (e) {}
   app.classList.toggle('arch', !['cover', 'chapter', 'end'].includes(s.t));
   app.classList.toggle('chap', s.t === 'chapter');
   app.classList.toggle('fin', s.t === 'end');

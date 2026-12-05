@@ -15,10 +15,11 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .head{position:relative;padding:26px 26px 18px;background:linear-gradient(to bottom,rgba(34,29,16,.0),rgba(34,29,16,.0))}
 .head small{color:var(--saffron);font-weight:600;font-size:13px}
 .head h1{font-size:30px;line-height:1.3;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
-.prog{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(34,29,16,.8);border-radius:99px;padding:8px 14px;width:max-content}
-.prog .bar{width:120px;height:8px;border-radius:4px;background:rgba(246,234,208,.2);overflow:hidden}
-.prog .bar i{display:block;height:100%;width:6%;background:var(--saffron);border-radius:4px}
-.prog span{font-size:13px}
+.lead{margin-top:10px;font-size:15px;line-height:1.7;background:rgba(34,29,16,.8);border-radius:14px;padding:8px 12px;width:max-content;max-width:100%}
+.start{margin-top:12px;min-height:54px;padding:8px 16px;border-radius:27px;background:var(--saffron);color:#2B2118;font:700 17px 'Readex Pro';display:flex;flex-direction:column;justify-content:center;align-items:center;text-decoration:none;box-shadow:0 10px 20px -10px rgba(0,0,0,.7);line-height:1.35;text-align:center}
+.start small{font-weight:500;font-size:12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';text-decoration:none}
 /* the path */
 .path{position:relative;margin-top:8px}
 .path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -66,7 +67,9 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 <div class="bgfix"></div>
 <main class="app">
   <div class="head"><small>سناء صبحي الحطاب</small><h1>السنية في<br>التلاوة العملية</h1>
-    <div class="prog"><div class="bar"><i></i></div><span>بابك الآن: الحروف المتحرّكة</span></div>
+    <p class="lead">أبواب الكتاب التسعة، خطوةً خطوة، بصوت المؤلّفة.</p>
+    <a class="start" id="start" href="lesson.html"><span>ابدأ</span></a>
+    <div class="links"><a href="marks.html">إشارات المصحف</a><a href="about.html">عن الموقع</a></div>
     <button class="fxbtn" id="fx" aria-pressed="false">نقر واهتزاز: <b>مطفأ</b></button>
     <div class="offline" id="offline" hidden></div></div>
   <div class="path" id="path"></div>
@@ -84,8 +87,13 @@ let done = {}; try { done = JSON.parse(localStorage.getItem('tilawa-done') || '{
 const nowK = Math.max(0, CH.findIndex((c) => !c.lock && !done[c.id]));
 CH.forEach((c, k) => { c.state = c.lock ? 'lock' : done[c.id] ? 'done' : k === nowK ? 'now' : 'open'; });
 const ndone = CH.filter((c) => c.state === 'done').length;
-document.querySelector('.prog i').style.width = Math.max(6, ndone / CH.length * 100) + '%';
-document.querySelector('.prog span').textContent = CH[nowK].state === 'now' ? 'بابك الآن: ' + CH[nowK].title : 'أنهيت ' + AR(ndone) + ' من ' + AR(CH.length);
+// one button: «ابدأ», or «تابع من حيث وقفت» at the chapter and step the learner last saw (lesson.js keeps it on the phone)
+let last = null; try { last = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); } catch (e) {}
+const lastC = last && CH.find((c) => c.id === last.id && !c.lock);
+const st = document.getElementById('start');
+if (lastC) { st.href = 'lesson.html#' + last.id + '/' + last.i; st.innerHTML = `<span>تابع من حيث وقفت</span><small>${lastC.title} · الخطوة ${AR(last.k)} من ${AR(last.n)}</small>`; }
+else if (ndone && CH[nowK].state === 'now') { st.href = CH[nowK].href; st.innerHTML = `<span>تابع</span><small>${CH[nowK].title}</small>`; }
+else { st.href = CH[0].href; st.innerHTML = `<span>ابدأ</span><small>${CH[0].title}</small>`; }
 const path = document.getElementById('path');
 path.innerHTML = CH.map((c, k) => {
   const side = k % 2 ? 'l' : 'r', now = c.state === 'now', lock = c.state === 'lock';
