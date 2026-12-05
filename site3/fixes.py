@@ -20,6 +20,49 @@ def between_dashes(t):
     return m.group(1).strip()
 
 
+# The UI font (Readex Pro) has no glyphs for these Quranic marks (e.g. «ۡ», «ۛ», «ࣱ»), so a word that carries one, in a
+# label, caption, tag, note or quoted rule, draws as empty boxes unless it is in the Quranic font (.q, Amiri Quran).
+QMARK = re.compile('[ؐ-ؚٗ-ٟۖ-ۭ࣓-ࣿ]')
+QWORD = re.compile('[ؐ-ؚء-غـ-ٰٟ-ۓە-ۭ࣓-ࣿ]+')
+UI_KEYS = {'cap', 'label', 'note', 'quote', 'tag', 'why', 'text', 'title'}
+
+
+def quran_font(h):
+    """Each word with such a mark, outside an existing <span class="q">, goes into <span class="q">; the text is unchanged."""
+    out, depth = [], 0
+    for tok in re.split(r'(<[^>]+>)', h):
+        if tok.startswith('<'):
+            if tok.startswith('<span') and (depth or re.search(r'class="[^"]*\bq\b', tok)):
+                depth += 1
+            elif tok == '</span>' and depth:
+                depth -= 1
+            out.append(tok)
+        elif depth:
+            out.append(tok)
+        else:
+            out.append(QWORD.sub(lambda m: f'<span class="q">{m.group(0)}</span>' if QMARK.search(m.group(0)) else m.group(0), tok))
+    return ''.join(out)
+
+
+def quran_font_all(chapters):
+    n = 0
+
+    def walk(o, key):
+        nonlocal n
+        items = o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()
+        for k, v in list(items):
+            kk = k if isinstance(o, dict) else key
+            if isinstance(v, str):
+                if kk in UI_KEYS:
+                    w = quran_font(v)
+                    if w != v:
+                        o[k] = w; n += 1
+            else:
+                walk(v, kk)
+    walk(chapters, None)
+    return n
+
+
 def apply(chapters, notes, log=print, course=None):
     N = {k: clean(v) for k, v in notes.items()}
     done = []
@@ -185,6 +228,7 @@ def apply(chapters, notes, log=print, course=None):
 
     if course:
         third_review(chapters, N, course, done, step, card, act, rows_of, plain)
+    done.append(('Quranic marks in the Quranic font', quran_font_all(chapters)))
     for what, n in done:
         log(f'  fix {what}: {n}')
     return done

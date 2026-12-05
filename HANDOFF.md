@@ -54,6 +54,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 3. `python3 -I site3/build.py <gh-pages>/classic/index.html <images dir> <out dir> <book dir>` (the classic page needs the gh-pages `audio/` folder beside it or one level up).
 4. Walk every chapter at 360×640 before publishing: `node site3/walk_chapters.js http://localhost:8000/` on the served out dir. It presses every action until «التالي» shows, checks the button is on screen, and goes on to each chapter's end screen; every chapter must say OK.
 5. Copy index.html, lesson.html, sw.js, manifest.json, assets/ and any new audio to gh-pages.
+6. The time-beads preview (until Dr. Ayman approves the beads): `python3 -I site3/preview_beads.py <out dir>` writes `preview-beads.html` beside lesson.html; copy it to gh-pages too. On the live lesson.html the beads stay off (`window.CARD_BEADS` unset).
 
 From review-3 the book dir also holds: `her_notes.json` (the review PDF's form fields), `minshawi-ayat/003101.mp3`, `minshawi-new/` (the MN- cuts and said.csv) and `asr_minsh_new.json`. All are in the review-3 inputs zip on Drive.
 
@@ -100,6 +101,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 
 **On Dr. Ayman:**
 - The review-3 open items above.
+- **The time beads on the cards** (he approved the idea; the Decision log says a preview comes first): https://maftayyun.github.io/Tilawa/preview-beads.html#tanwin (any chapter id after #). One bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in the card's label and, on press, in its caption. Goes live only after his yes: then set the flag on in lesson_tpl.html (or drop the gate) and remove the preview.
 - Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.
 - The Ministry of Awqaf has not been asked.
@@ -137,6 +139,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 7. **Agree on the target before building:** a reference he likes, the learner, and what "done" means. Ten earlier attempts missed by building first.
 8. **Images:** show samples on a preview page before replacing the site's look. Check every image zoomed in: AI carving and bindings often grow fake script. Ask Higgsfield for `nano_banana_2_1`: the id `nano_banana_2` ran as Nano Banana Flash.
 9. **Save every build input on Drive** with the build. The 30 Nov inputs lacked asr_minsh.json, so it had to be remade.
+10. **Fonts (5 Dec):** the UI font Readex Pro has no Quranic marks (U+0610–061A, U+0657–065F, U+06D6–06ED, U+08D3–08FF, e.g. «ۡ»). A word carrying one in a label, caption, tag, note or quoted rule drew as empty boxes (85 strings, most since before review-3). `fixes.quran_font_all` now puts each such word in `<span class="q">` (the text is unchanged). New text in those fields needs the same.
 
 ## Where things are
 

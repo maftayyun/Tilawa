@@ -74,6 +74,24 @@ function record(btn, onDone) {
 }
 
 const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
+// Beads on the cards (preview, 2 Dec): her stated time as beads, one per haraka, half for «بعض حركة», crossed for «لا تلفظ».
+// Off on the live pages until Dr. Ayman approves; the preview page sets window.CARD_BEADS.
+const CARD_BEADS = !!window.CARD_BEADS;
+const TIMES = (t) => {
+  const txt = (t || '').replace(/<[^>]+>/g, ''), n = [];
+  for (const m of txt.matchAll(/بزمن\s*=\s*((?:(?!بزمن)[^،.:؛·])*)/g)) {
+    const p = m[1].trim(), d = p.match(/^([0-9٠-٩]+)\s*حركات/);
+    const k = d ? +d[1].replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)) : /^حركتان/.test(p) ? 2
+      : /^حركة\s*(واحدة)?\s*(\+|و)\s*بعض\s*حركة/.test(p) ? 1.5 : /^حركة/.test(p) ? 1 : 0;
+    if (k) n.push(k);
+  }
+  return { n, x: /لا\s?تُ?لفظ/.test(txt) };
+};
+const cardBeads = (t, shown) => {
+  const { n, x } = TIMES(t);
+  if (!CARD_BEADS || (!n.length && !x)) return '';
+  return `<div class="cbeads">${n.map((k) => `<span class="grp">${beads(k, shown)}</span>`).join('')}${x ? `<span class="grp"><span class="bead x${shown ? ' in' : ''}"></span></span>` : ''}</div>`;
+};
 const beads = (n, shown) => { let h = ''; for (let k = 0; k < Math.floor(n); k++) h += `<span class="bead${shown ? ' in' : ''}"></span>`; if (n % 1) h += `<span class="bead half${shown ? ' in' : ''}"></span>`; return h; };
 function burst(el) {
   if (!el) return; const r = el.getBoundingClientRect();
@@ -157,7 +175,7 @@ function render() {
     const it = s.items[li];
     h = layer(`<div class="tag">${s.tag}</div>
       ${s.items.length > 1 ? `<div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>` : ''}
-      <div class="slip rw">${it.label ? `<div class="rlab">${it.label}</div>` : ''}<div class="words long"><span class="w q" id="rw">${it.word}</span></div><div class="rcap" id="rcap"></div></div>
+      <div class="slip rw">${it.label ? `<div class="rlab">${it.label}</div>${cardBeads(it.label, true)}` : ''}<div class="words long"><span class="w q" id="rw">${it.word}</span></div><div class="rcap" id="rcap"></div><div id="cb"></div></div>
       <div class="acts">${it.acts.map((a, k) => `<button class="act2" data-k="${k}">${a.code ? PLAY + ' ' : ''}${a.label}</button>`).join('')}</div>
       <div id="said"></div>
       ${s.quote.length ? `<details class="bookd"${li === 0 ? ' open' : ''}><summary>من الكتاب</summary>${s.quote.map((q) => `<p>${q}</p>`).join('')}</details>` : ''}`, nextBtn());
@@ -225,7 +243,7 @@ function wire(s) {
         if (!tried) score++; asked++;
         t.classList.add('right'); burst(t); fx('yes'); nx.classList.add('show');
         $('#said').innerHTML = (it.form ? `<div class="said q">تقف عليها: ${it.form}</div>` : '') + (it.said ? `<div class="said q">${it.said}</div>` : '') + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
-        cap.textContent = it.why;
+        cap.innerHTML = it.why;
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
     }));
   }
@@ -235,7 +253,9 @@ function wire(s) {
       const a = it.acts[+b.dataset.k];
       app.querySelectorAll('.act2').forEach((x) => x.classList.toggle('sel', x === b));
       rw.classList.add('swap'); setTimeout(() => { rw.innerHTML = a.form; rw.classList.remove('swap'); }, 180);
-      rcap.textContent = [a.cap, a.note].filter(Boolean).join(' · ');
+      rcap.innerHTML = [a.cap, a.note].filter(Boolean).join(' · ');
+      const cb = $('#cb'); cb.innerHTML = cardBeads([a.cap, a.note, a.form].join(' '), false);
+      cb.querySelectorAll('.bead').forEach((e, k) => setTimeout(() => e.classList.add('in'), 250 + 140 * k));
       $('#said').innerHTML = a.said ? `<div class="said q small2">${a.said}</div>` : '';
       fx('tick'); nx.classList.add('show');
       if (a.code) { b.dataset.label = b.dataset.label || b.innerHTML; playList([her(a.code)], b); }
