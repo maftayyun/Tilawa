@@ -114,16 +114,24 @@ const book = (q) => q ? `<p class="book"><b>من الكتاب: </b>${q}</p>` : '
 const ayNum = (n) => `<span class="an">${AR(n)}</span>`;
 function ayahView(ay) {
   if (!ay) return '';
-  const line = (a, cls) => { const t = AYAT[ay.s + ':' + a]; return t ? `<span class="${cls}">${t}</span> ${ayNum(a)} ` : ''; };
-  let mid = AYAT[ay.s + ':' + ay.a];
-  if (ay.w) { const w = mid.split(' '); mid = [...w.slice(0, ay.w[0]), `<span class="u">${w.slice(ay.w[0], ay.w[1]).join(' ')}</span>`, ...w.slice(ay.w[1])].join(' '); }
+  // only the card's ayah, or its two ayat when the words run across two; the card's words underlined
+  const nums = Array.from({ length: ay.n || 1 }, (_, k) => ay.a + k);
+  let toks = [];
+  nums.forEach((a) => { toks = toks.concat(AYAT[ay.s + ':' + a].split(' ').map((w) => ({ w }))); toks.push({ end: a }); });
+  let k = 0;   // word index, not counting the ayah numbers
+  const html = toks.map((t) => {
+    if (t.end) return ayNum(t.end);
+    const u = ay.w && k >= ay.w[0] && k < ay.w[1]; k++;
+    return u ? `<span class="u">${t.w}</span>` : t.w;
+  }).join(' ');
   return `<details class="ayd"><summary>في آيتها</summary>
-    <div class="ayctx q">${line(ay.a - 1, 'dim')}<span>${mid}</span> ${ayNum(ay.a)} ${line(ay.a + 1, 'dim')}</div>
-    <div class="aybtn">${ay.au ? `<button class="pill" data-u="${ay.au}" data-label="1">${PLAY} المنشاوي: الآية كاملة</button>` : ''}
-      <button class="pill" id="aymic" data-label="1">${MIC} دورك: اقرأ الآية</button>
+    <div class="ayctx q">${html}</div>
+    <div class="aybtn">${ay.au ? `<button class="pill" data-u="${ay.au.join('|')}" data-label="1">${PLAY} المنشاوي: ${ay.au.length > 1 ? 'الآيتان كاملتان' : 'الآية كاملة'}</button>` : ''}
+      <button class="pill" id="aymic" data-label="1">${MIC} دورك: اقرأ ${(ay.n || 1) > 1 ? 'الآيتين' : 'الآية'}</button>
       <button class="pill" data-p="mine" id="aymine" data-label="1" hidden>${PLAY} قراءتك</button>
       ${ay.alt ? `<button class="pill" data-p="${ay.alt.code}" data-label="1">${PLAY} القاعدة نفسها في آية أخرى: <span class="q">${ay.alt.word}</span></button>` : ''}</div></details>`;
 }
+
 
 function render() {
   stopAll(); if (R) R.stop();
@@ -240,7 +248,7 @@ function wire(s) {
       playList(p === 'mine' ? [mine] : p === 'both' ? [her(s.code), mine] : [her(p)], b, start, end);
     });
   });
-  app.querySelectorAll('[data-u]').forEach((b) => b.addEventListener('click', () => playList([b.dataset.u], b)));
+  app.querySelectorAll('[data-u]').forEach((b) => { if (b.dataset.label) b.dataset.label = b.innerHTML; b.addEventListener('click', () => playList(b.dataset.u.split('|'), b)); });   // one ayah, or two in turn
   if (act) act.addEventListener('click', () => {
     act.style.display = 'none';
     if (s.t === 'sakt') {
@@ -267,9 +275,9 @@ function wire(s) {
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
     }));
   }
-  const am = $('#aymic');
+  const am = $('#aymic'), amL = am ? am.innerHTML : '';
   if (am) am.addEventListener('click', () => record(am, (u) => {
-    am.innerHTML = MIC + ' دورك: اقرأ الآية';
+    am.innerHTML = amL;
     if (u) { mine = u; $('#aymine').hidden = false; }
   }));
   if (s.t === 'rows') {
