@@ -8,7 +8,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
 
-**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `0c58351` or newer; offline version b0b5323cc0e5).
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `66f47fb` or newer; offline version 20d947a61772).
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
