@@ -1,0 +1,364 @@
+{
+ "chapter": "tafkhim",
+ "status": "proposal, for the author (5 Dec 2026)",
+ "lessons": [
+  {
+   "lesson": 1,
+   "sections": [
+    "TR-A"
+   ],
+   "rule": "book_chapters.RULES['TR-A']",
+   "codes": [
+    "TR-A-01-W",
+    "TR-A-02-W",
+    "TR-A-03-W",
+    "TR-A-04-W",
+    "TR-A-05-Q",
+    "TR-A-06-W",
+    "TR-A-21-W",
+    "MN-TR-A-22-W",
+    "TR-A-10-Q",
+    "MN-TR-A-11-W",
+    "MN-TR-A-12-W",
+    "MN-TR-A-13-W",
+    "MN-TR-A-14-W",
+    "TR-A-15-Q",
+    "TR-A-16-W",
+    "TR-A-17-W",
+    "TR-A-18-W",
+    "TR-A-19-W",
+    "TR-A-20-Q"
+   ],
+   "roles": {
+    "guess": "TR-A-01-W",
+    "look": [
+     "TR-A-02-W",
+     "TR-A-03-W"
+    ],
+    "alone": [
+     "TR-A-04-W",
+     "TR-A-05-Q",
+     "TR-A-06-W",
+     "TR-A-21-W",
+     "MN-TR-A-22-W",
+     "TR-A-10-Q",
+     "MN-TR-A-11-W",
+     "MN-TR-A-12-W",
+     "MN-TR-A-13-W",
+     "MN-TR-A-14-W",
+     "TR-A-15-Q",
+     "TR-A-16-W",
+     "TR-A-17-W",
+     "TR-A-18-W",
+     "TR-A-19-W",
+     "TR-A-20-Q",
+     "TR-A-01-W",
+     "TR-A-02-W",
+     "TR-A-03-W"
+    ]
+   }
+  },
+  {
+   "lesson": 2,
+   "sections": [
+    "TR-B"
+   ],
+   "rule": "book_chapters.RULES['TR-B']",
+   "codes": [
+    "TR-B-01-W",
+    "TR-B-02-W",
+    "MN-TR-B-03-W",
+    "TR-B-05-Q",
+    "MN-TR-B-06-Q",
+    "TR-B-07-Q",
+    "TR-B-08-W",
+    "MN-TR-B-09-W",
+    "TR-B-10-W",
+    "TR-B-12-Q",
+    "TR-B-14-W",
+    "MN-TR-B-16-W",
+    "MN-TR-B-17-W"
+   ],
+   "roles": {
+    "guess": "TR-B-01-W",
+    "look": [
+     "TR-B-02-W",
+     "MN-TR-B-03-W"
+    ],
+    "alone": [
+     "TR-B-05-Q",
+     "MN-TR-B-06-Q",
+     "TR-B-07-Q",
+     "TR-B-08-W",
+     "MN-TR-B-09-W",
+     "TR-B-10-W",
+     "TR-B-12-Q",
+     "TR-B-14-W",
+     "MN-TR-B-16-W",
+     "MN-TR-B-17-W",
+     "TR-B-01-W",
+     "TR-B-02-W",
+     "MN-TR-B-03-W"
+    ]
+   }
+  },
+  {
+   "lesson": 3,
+   "sections": [
+    "TR-C"
+   ],
+   "rule": "book_chapters.RULES['TR-C']",
+   "codes": [
+    "TR-C-01-W",
+    "TR-C-02-W",
+    "MN-TR-C-03-Q",
+    "TR-C-04-W",
+    "TR-C-05-W",
+    "TR-C-07-W",
+    "TR-C-08-W",
+    "TR-C-09-Q"
+   ],
+   "roles": {}
+  },
+  {
+   "lesson": 4,
+   "sections": [
+    "TR-D"
+   ],
+   "rule": "book_chapters.RULES['TR-D']",
+   "codes": [
+    "MN-TR-D-01-W",
+    "MN-TR-D-02-W",
+    "MN-TR-D-03-W",
+    "MN-TR-D-04-W",
+    "MN-TR-D-05-W"
+   ],
+   "roles": {
+    "guess": "MN-TR-D-01-W",
+    "look": [
+     "MN-TR-D-02-W",
+     "MN-TR-D-03-W"
+    ],
+    "alone": [
+     "MN-TR-D-04-W",
+     "MN-TR-D-05-W",
+     "MN-TR-D-01-W",
+     "MN-TR-D-02-W",
+     "MN-TR-D-03-W"
+    ]
+   }
+  },
+  {
+   "lesson": 5,
+   "sections": [
+    "TR-E"
+   ],
+   "rule": "book_chapters.RULES['TR-E']",
+   "codes": [
+    "TR-E-01-W",
+    "TR-E-02-W",
+    "TR-E-03-W",
+    "MN-TR-E-04a-W",
+    "TR-E-04-W"
+   ],
+   "roles": {
+    "guess": "TR-E-01-W",
+    "look": [
+     "TR-E-02-W",
+     "TR-E-03-W"
+    ],
+    "alone": [
+     "MN-TR-E-04a-W",
+     "TR-E-01-W",
+     "TR-E-02-W",
+     "TR-E-03-W"
+    ]
+   }
+  },
+  {
+   "lesson": 6,
+   "sections": [
+    "TR-F"
+   ],
+   "rule": "book_chapters.RULES['TR-F']",
+   "codes": [
+    "MN-TR-F-01-Q",
+    "TR-F-02-Q",
+    "TR-F-03-Q",
+    "MN-TR-F-04-Q"
+   ],
+   "roles": {
+    "guess": "MN-TR-F-01-Q",
+    "look": [
+     "TR-F-02-Q",
+     "TR-F-03-Q"
+    ],
+    "alone": [
+     "MN-TR-F-04-Q",
+     "MN-TR-F-01-Q",
+     "TR-F-02-Q",
+     "TR-F-03-Q"
+    ]
+   }
+  },
+  {
+   "lesson": 7,
+   "sections": [
+    "TR-G"
+   ],
+   "rule": "book_chapters.RULES['TR-G']",
+   "codes": [
+    "MN-TR-G-01-W",
+    "TR-G-03-Q",
+    "MN-TR-G-04-Q"
+   ],
+   "roles": {
+    "guess": "MN-TR-G-01-W",
+    "look": [
+     "TR-G-03-Q",
+     "MN-TR-G-04-Q"
+    ],
+    "alone": [
+     "MN-TR-G-01-W",
+     "TR-G-03-Q",
+     "MN-TR-G-04-Q"
+    ]
+   }
+  },
+  {
+   "lesson": 8,
+   "sections": [
+    "TR-H"
+   ],
+   "rule": "book_chapters.RULES['TR-H']",
+   "codes": [
+    "TR-H-01-Q",
+    "MN-TR-H-02-Q",
+    "TR-H-03-Q"
+   ],
+   "roles": {
+    "guess": "TR-H-01-Q",
+    "look": [
+     "MN-TR-H-02-Q",
+     "TR-H-03-Q"
+    ],
+    "alone": [
+     "TR-H-01-Q",
+     "MN-TR-H-02-Q",
+     "TR-H-03-Q"
+    ]
+   }
+  },
+  {
+   "lesson": 9,
+   "sections": [
+    "TR-I"
+   ],
+   "rule": "book_chapters.RULES['TR-I']",
+   "codes": [
+    "TR-I-01-Q",
+    "TR-I-02-Q",
+    "TR-I-03a-Q",
+    "MN-TR-I-04-Q",
+    "TR-I-05-Q",
+    "TR-I-06-Q",
+    "TR-I-08-Q",
+    "TR-I-09-W"
+   ],
+   "roles": {
+    "guess": "TR-I-01-Q",
+    "look": [
+     "TR-I-02-Q",
+     "MN-TR-I-04-Q"
+    ],
+    "alone": [
+     "TR-I-05-Q",
+     "TR-I-06-Q",
+     "TR-I-08-Q",
+     "TR-I-09-W",
+     "TR-I-01-Q",
+     "TR-I-02-Q",
+     "MN-TR-I-04-Q"
+    ]
+   }
+  },
+  {
+   "lesson": 10,
+   "sections": [
+    "TR-J"
+   ],
+   "rule": "book_chapters.RULES['TR-J']",
+   "codes": [
+    "TR-J-01-B",
+    "TR-J-02-B",
+    "MN-TR-J-03-W",
+    "MN-TR-J-04-W",
+    "TR-J-06-W",
+    "TR-J-07-W",
+    "TR-J-08-W"
+   ],
+   "roles": {
+    "guess": "TR-J-01-B",
+    "look": [
+     "TR-J-02-B",
+     "TR-J-07-W"
+    ],
+    "alone": [
+     "MN-TR-J-03-W",
+     "MN-TR-J-04-W",
+     "TR-J-06-W",
+     "TR-J-08-W",
+     "TR-J-01-B",
+     "TR-J-02-B",
+     "TR-J-07-W"
+    ]
+   }
+  },
+  {
+   "lesson": 11,
+   "sections": [
+    "TR-K"
+   ],
+   "rule": "book_chapters.RULES['TR-K']",
+   "codes": [
+    "TR-K-54-Q",
+    "TR-K-62-W",
+    "TR-K-70-W",
+    "TR-K-83-W",
+    "TR-K-96-W"
+   ],
+   "roles": {
+    "guess": "TR-K-54-Q",
+    "look": [
+     "TR-K-62-W",
+     "TR-K-70-W"
+    ],
+    "alone": [
+     "TR-K-83-W",
+     "TR-K-96-W",
+     "TR-K-54-Q",
+     "TR-K-62-W",
+     "TR-K-70-W"
+    ]
+   }
+  },
+  {
+   "lesson": 12,
+   "sections": [
+    "TR-L"
+   ],
+   "rule": "book_chapters.RULES['TR-L']",
+   "codes": [
+    "MN-TR-L-02-W",
+    "TR-L-03-W",
+    "TR-L-04-W",
+    "MN-TR-L-05-W",
+    "TR-L-06-W",
+    "TR-L-07-W",
+    "TR-L-08-W",
+    "MN-TR-L-09-W"
+   ],
+   "roles": {}
+  }
+ ]
+}

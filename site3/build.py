@@ -257,15 +257,26 @@ os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end2'):
     shutil.copy(os.path.join(imgs, n + '.webp'), os.path.join(out, 'assets', n + '.webp'))
 
-lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
-js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
-js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
-lesson = lesson.replace('__JS__', js)
-for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
-    lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
-# the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark
-lesson = lesson.replace('\u065e', '\u08f1')
-open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson)
+def lesson_page(chs):
+    lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
+    js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
+    js = js.replace('__CHAPTERS__', json.dumps(chs, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
+    lesson = lesson.replace('__JS__', js)
+    for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
+        lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
+    # the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark
+    return lesson.replace('\u065e', '\u08f1')
+open(os.path.join(out, 'lesson.html'), 'w', encoding='utf-8').write(lesson_page(chapters))
+
+# P3 (batch 2), a preview only: التفخيم with guess, worked example, look here, alone, summary and the chapter bar.
+# lesson-p3.html is not linked from the site and not in the offline list; the live lesson.html is unchanged.
+if bookdir and 'tafkhim' in chapters:
+    import copy, p3
+    pc = copy.deepcopy(chapters)
+    trc = next(c for c in json.load(open(os.path.join(bookdir, 'course.json'), encoding='utf-8'))['chapters'] if c['id'] == 'TR')
+    pc['tafkhim']['steps'], pc['tafkhim']['sumP3'], plog = p3.build(pc['tafkhim'], trc)
+    open(os.path.join(out, 'lesson-p3.html'), 'w', encoding='utf-8').write(lesson_page(pc))
+    print('P3 preview (lesson-p3.html#tafkhim):', len(pc['tafkhim']['steps']), 'steps'); [print('  ' + x) for x in plog]
 
 # the index: the confirmed chapters first, in the site's order; the rest locked
 titles = [c['title'] for c in DATA['chapters']]

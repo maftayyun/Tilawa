@@ -3,11 +3,12 @@ const AUDIO = '__AUDIO__';
 const AYAT = __AYAT__;   // 'sura:ayah' -> the Uthmani text (quran-json), for the cards' ayah view
 const [HID, HSTEP] = location.hash.slice(1).split('/');   // lesson.html#<chapter> or #<chapter>/<step> (to continue)
 const CID = ALL[HID] ? HID : Object.keys(ALL)[0];
-const C = ALL[CID], STEPS = C.steps;
+const C = ALL[CID], PRACTICE = HSTEP === 'p';   // «تمرّن»: lesson.html#<chapter>/p plays the chapter's questions again
+const STEPS = PRACTICE ? C.steps.filter((s) => s.t === 'judge').concat(C.steps.filter((s) => s.t === 'end')) : C.steps;
 const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
 const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
-let i = HSTEP && STEPS[+HSTEP] ? +HSTEP : 0, li = 0, score = 0, asked = 0, mine = '';
+let i = HSTEP && STEPS[+HSTEP] ? +HSTEP : 0, li = 0, score = 0, asked = 0, mine = '', guessed = null, more = 0;
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -75,7 +76,7 @@ function record(btn, onDone) {
   }).catch(() => onDone(''));
 }
 
-const thread = () => `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
+const thread = () => N > 24 ? `<div class="thread bar"><i style="width:${Math.round(Math.max(0, i - START) / N * 100)}%"></i></div>` : `<div class="thread">${Array.from({ length: N }, (_, k) => `<b class="${k < i - START ? 'on' : ''}"></b>${k < N - 1 ? '<i></i>' : ''}`).join('')}</div>`;
 // Beads on the cards (live since 5 Dec, Dr. Ayman's yes): her stated time as beads, one per haraka, half for «بعض حركة»,
 // crossed for «لا تلفظ», read from «بزمن=» in the card's label and, on press, its caption.
 const TIMES = (t) => {
@@ -138,7 +139,7 @@ function render() {
   const s = STEPS[i];
   try {   // where the learner is, for «تابع من حيث وقفت» on the index; a finished chapter is no longer «where they stopped»
     if (s.t === 'end') { const l = JSON.parse(localStorage.getItem('tilawa-last') || 'null'); if (l && l.id === CID) localStorage.removeItem('tilawa-last'); }
-    else if (i >= START) localStorage.setItem('tilawa-last', JSON.stringify({ id: CID, i, k: i - START + 1, n: N }));
+    else if (i >= START && !PRACTICE) localStorage.setItem('tilawa-last', JSON.stringify({ id: CID, i, k: i - START + 1, n: N }));
   } catch (e) {}
   app.classList.toggle('arch', !['cover', 'chapter', 'end'].includes(s.t));
   app.classList.toggle('chap', s.t === 'chapter');
@@ -226,7 +227,31 @@ function render() {
       <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="1">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="1">${PLAY} هي ثم أنت</button></div>
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
       <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
-  if (s.t === 'end') h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
+  // P3 (batch 2): guess first, the worked example, look here, alone
+  const TILES = (pick) => `<div class="tiles p3"><button class="tile${pick === 1 ? ' sel' : ''}" data-ans="1"><span class="lab">تُفخّم</span><small>تسمين الحرف</small></button><button class="tile${pick === 0 ? ' sel' : ''}" data-ans="0"><span class="lab">تُرقّق</span><small>تنحيف الحرف</small></button></div>`;
+  if (s.t === 'guess') h = layer(`<div class="tag">خمّن أولًا: تُفخّم أم تُرقّق؟</div>
+      <div class="slip"><div class="words long"><span class="w q">${s.word}</span></div></div>
+      ${hearBtn(s.code, 'استمع إليها')}${TILES(null)}<div class="cap" id="cap"></div>`, nextBtn());
+  if (s.t === 'worked') h = layer(`<div class="tag">${s.tag}</div>
+      <div class="slip"><div class="words long"><span class="w q" id="rw">${s.word}</span></div></div>
+      <div class="cap" id="cap">مثال محلول</div><div id="rule"></div><div id="hear" style="visibility:hidden">${hearBtn(s.code, 'استمع إليها')}</div>`,
+      `<button class="act" id="act">انظر</button>${nextBtn()}`);
+  if (s.t === 'judge') {
+    const it = more ? s.more[(more - 1) % s.more.length] : s.items[li], alone = s.kind === 'alone';
+    h = layer(`<div class="tag">${alone ? 'وحدك: تُفخّم أم تُرقّق؟' : 'انظر هنا: تُفخّم أم تُرقّق؟'}</div>
+      ${s.items.length > 1 ? `<div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      <div class="slip"><div class="words long"><span class="w q">${it.word}</span></div>${alone ? '<div class="rlab">كما في المصحف</div>' : ''}</div>
+      ${TILES(null)}<div id="said"></div><div class="cap" id="cap"></div>`, nextBtn());
+  }
+  if (s.t === 'end' && C.sumP3) {
+    const ids = Object.keys(ALL), k = ids.indexOf(CID), prev = ids[k - 1], nxt = ids[k + 1];
+    h = layer(`<div class="title" id="well" style="margin-top:2vh">أحسنت</div>
+      ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}
+      <div class="sum slip sump3">${C.sumP3.map((r) => `<div><b>${r.label}</b><span class="q">${r.ex}</span></div>`).join('')}</div>
+      <div class="chbar">${prev ? `<a class="pill" href="#${prev}">→ ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ←</a>` : ''}</div>`,
+      `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
+  }
+  if (s.t === 'end' && !C.sumP3) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
       <div class="sum slip" style="padding:18px 22px">${C.sum ? C.sum.map((r) => `<div><b>${r.label}</b><span class="beads">${beads(r.beads, true)}</span></div>`).join('') : C.sumText.map((r) => `<div><b>${r.label}</b><span class="stext">${r.text}</span></div>`).join('')}</div>
       ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}`,
       `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
@@ -249,7 +274,7 @@ function wire(s) {
     });
   });
   app.querySelectorAll('[data-u]').forEach((b) => { if (b.dataset.label) b.dataset.label = b.innerHTML; b.addEventListener('click', () => playList(b.dataset.u.split('|'), b)); });   // one ayah, or two in turn
-  if (act) act.addEventListener('click', () => {
+  if (act && s.t !== 'worked') act.addEventListener('click', () => {
     act.style.display = 'none';
     if (s.t === 'sakt') {
       $('#ay').classList.add('open'); const bs = [...app.querySelectorAll('#gap .bead')];
@@ -273,6 +298,37 @@ function wire(s) {
         $('#said').innerHTML = (it.form ? `<div class="said q">تقف عليها: ${it.form}</div>` : '') + (it.said ? `<div class="said q">${it.said}</div>` : '') + (it.note ? `<div class="note">من الكتاب: ${it.note}</div>` : '');
         cap.innerHTML = it.why;
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
+    }));
+  }
+  if (s.t === 'guess') {
+    app.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
+      guessed = +t.dataset.ans; app.querySelectorAll('.tile').forEach((x) => x.classList.toggle('sel', x === t)); fx('tick');
+      cap.textContent = 'الجواب بعد القاعدة'; nx.classList.add('show');
+    }));
+  }
+  if (s.t === 'worked') {
+    let press = 0;
+    act.addEventListener('click', () => {
+      press++; fx('tick');
+      if (press === 1) { act.style.display = ''; act.textContent = 'القاعدة'; $('#rw').innerHTML = s.red; cap.textContent = 'انظر إلى الحرف الأحمر'; return; }
+      act.style.display = 'none';
+      const ans = s.yes ? 'تُفخّم' : 'تُرقّق';
+      $('#rule').innerHTML = s.quote.map((q) => book(q)).join('');
+      cap.innerHTML = `الجواب: <b>${ans}</b>` + (s.guess && guessed !== null ? ` · خمّنت: ${guessed ? 'تُفخّم' : 'تُرقّق'}` : '');
+      $('#hear').style.visibility = 'visible'; nx.classList.add('show'); guessed = null;
+    });
+  }
+  if (s.t === 'judge') {
+    const it = more ? s.more[(more - 1) % s.more.length] : s.items[li]; let tried = false;
+    app.querySelectorAll('.tile').forEach((o) => o.addEventListener('click', () => {
+      if (nx.classList.contains('show')) return;
+      if ((o.dataset.ans === '1') === it.yes) {
+        if (!tried && !more) score++; if (!more) asked++;
+        o.classList.add('right'); burst(o); fx('yes'); nx.classList.add('show');
+        $('#said').innerHTML = `<div class="cmp"><button class="pill" data-p="${it.code}">${PLAY} استمع إليها</button>${s.kind === 'alone' && s.more.length ? '<button class="pill" id="more">مثال آخر</button>' : ''}</div><div class="said q small2">${it.said}</div>`;
+        $('#said').querySelectorAll('[data-p]').forEach((b) => { b.dataset.label = b.innerHTML; b.addEventListener('click', () => playList([her(b.dataset.p)], b)); });
+        const m = $('#more'); if (m) m.addEventListener('click', () => { more++; render(); });
+      } else { tried = true; fx('no'); o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); cap.textContent = 'انظر مرة أخرى'; }
     }));
   }
   const am = $('#aymic'), amL = am ? am.innerHTML : '';
@@ -335,8 +391,8 @@ function wire(s) {
   }
   if (s.t === 'end') { try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d[CID] = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {} setTimeout(() => burst($('#well')), 200); }
   if (nx) nx.addEventListener('click', () => {
-    if (['listen', 'pick', 'mq', 'rows', 'hear', 'verdict'].includes(s.t) && li < s.items.length - 1) { li++; render(); return; }
-    li = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
+    if (['listen', 'pick', 'mq', 'rows', 'hear', 'verdict', 'judge'].includes(s.t) && li < s.items.length - 1 && !more) { li++; render(); return; }
+    li = 0; more = 0; i = (i + 1) % STEPS.length; if (i === 0) { score = 0; asked = 0; }
     render();
   });
 }
