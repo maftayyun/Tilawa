@@ -149,7 +149,8 @@ function render() {
   if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
       <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">${C.title}</div></div>
       <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}<a class="again" href="./">إلى الفهرس</a></div></div>`;
-  if (s.t === 'cover') h = `<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
+  // msimg (batch 3, preview only): a band from an old Kufic leaf at the top of the chapter's opening (C.ms; Dr. Ayman: «هذه استثناء»)
+  if (s.t === 'cover') h = `${C.ms ? `<div class="msband" style="background-image:url(${C.ms})"></div>` : ''}<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
       <div class="tag" style="color:var(--saffron)">الباب</div><div class="title">${C.title.replace(' ', '<br>')}</div></div>
       <div class="foot">${nextBtn('ابدأ', true)}</div></div>
       <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass${s.mark ? ' gmark' : ''}"><span class="q">${s.focus}</span></div></div>`;

@@ -336,6 +336,23 @@ if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18
         type_preview.samples_page(ptpl, chapters, open(os.path.join(out, 'terms.html'), encoding='utf-8').read()))
     print('type preview: lesson-type.html, type-preview.html')
 
+# msimg (batch 3), a preview first: lesson-ms.html, each chapter's opening with a band from an old Kufic leaf (Cleveland
+# Museum of Art, public domain CC0). Dr. Ayman, 5 Dec (Q1): «هذه استثناء» to «no script in images» and «red only on the
+# focus letter». Images from <book dir>/ms/ms-<chapter>.jpg; not linked, not offline.
+MS = {'haraka': 'haraka', 'sakin': 'sukun', 'tafkhim': 'tafkhim', 'shadda': 'shadda', 'muarra': 'muarra', 'tanwin': 'tanween',
+      'madd': 'madd', 'waqf': 'waqf', 'ibtida': 'ibtida'}
+if bookdir and os.path.isdir(os.path.join(bookdir, 'ms')):
+    import copy
+    mc = copy.deepcopy(chapters)
+    os.makedirs(os.path.join(out, 'ms'), exist_ok=True)
+    for k, n in MS.items():
+        shutil.copy(os.path.join(bookdir, 'ms', 'ms-%s.jpg' % n), os.path.join(out, 'ms', 'ms-%s.jpg' % n))
+        if k in mc:
+            mc[k]['ms'] = 'ms/ms-%s.jpg' % n
+    shutil.copy(os.path.join(bookdir, 'ms', 'ms-terms.jpg'), os.path.join(out, 'ms', 'ms-terms.jpg'))
+    open(os.path.join(out, 'lesson-ms.html'), 'w', encoding='utf-8').write(lesson_page(mc))
+    print('msimg preview: lesson-ms.html')
+
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")
