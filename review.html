@@ -112,6 +112,7 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .app.chap{background:#3B2A14 url(assets/cover.webp) center/cover no-repeat}
 .app.chap::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,rgba(20,12,4,.88) 82%);pointer-events:none}
 .app.chap .layer{z-index:1}
+.msband{position:absolute;top:0;left:0;right:0;height:21vh;background:center/cover no-repeat;z-index:0;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);opacity:.92}
 .app.fin{background:#C9783A url(assets/end.webp) center/cover no-repeat}
 .app.fin .title{text-shadow:0 2px 18px rgba(90,30,0,.7)}
 .app.fin .cap{background:rgba(34,29,16,.8);border-radius:99px;padding:4px 14px}
@@ -415,7 +416,8 @@ function render() {
   if (s.t === 'chapter') h = `<div class="layer fade" style="padding-bottom:28px"><div class="mid" style="justify-content:flex-end;gap:6px;padding-bottom:18px">
       <div class="tag" style="color:var(--saffron)">سناء صبحي الحطاب</div><div class="title">السنية في<br>التلاوة العملية</div><div class="cap">${C.title}</div></div>
       <div class="foot" style="height:auto">${nextBtn('افتح الباب', true)}<a class="again" href="./">إلى الفهرس</a></div></div>`;
-  if (s.t === 'cover') h = `<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
+  // msimg (batch 3, preview only): a band from an old Kufic leaf at the top of the chapter's opening (C.ms; Dr. Ayman: «هذه استثناء»)
+  if (s.t === 'cover') h = `${C.ms ? `<div class="msband" style="background-image:url(${C.ms})"></div>` : ''}<div class="layer fade"><div class="mid" style="justify-content:flex-start;padding-top:24vh;gap:10px;align-items:flex-start;text-align:right">
       <div class="tag" style="color:var(--saffron)">الباب</div><div class="title">${C.title.replace(' ', '<br>')}</div></div>
       <div class="foot">${nextBtn('ابدأ', true)}</div></div>
       <div class="lens away" id="lens" style="top:62%;left:38%"><div class="glass${s.mark ? ' gmark' : ''}"><span class="q">${s.focus}</span></div></div>`;
