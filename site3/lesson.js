@@ -1,5 +1,6 @@
 const ALL = __CHAPTERS__;
 const AUDIO = '__AUDIO__';
+const AYAT = __AYAT__;   // 'sura:ayah' -> the Uthmani text (quran-json), for the cards' ayah view
 const [HID, HSTEP] = location.hash.slice(1).split('/');   // lesson.html#<chapter> or #<chapter>/<step> (to continue)
 const CID = ALL[HID] ? HID : Object.keys(ALL)[0];
 const C = ALL[CID], STEPS = C.steps;
@@ -108,6 +109,21 @@ const nextBtn = (label = 'التالي', show = false) => `<button class="next${
 const hearBtn = (code, label, hidden) => `<div class="hear"${hidden ? ' id="hear" style="visibility:hidden"' : ''}><button class="play" data-p="${code}" aria-label="استمع">${PLAY}</button>${label}</div>`;
 const pills = (clips) => `<div class="cmp">${clips.map((a) => `<button class="pill" data-p="${a.code}" data-mode="${a.mode || ''}" data-label="1">${PLAY} ${a.label}</button>`).join('')}</div>`;
 const book = (q) => q ? `<p class="book"><b>من الكتاب: </b>${q}</p>` : '';
+// the card's word in its ayah (underlined, not red), the ayat around it, and three sounds: al-Minshawi reads the whole
+// ayah, then the learner, then the same rule in another ayah (ADOPT_PLAN P2)
+const ayNum = (n) => `<span class="an">${AR(n)}</span>`;
+function ayahView(ay) {
+  if (!ay) return '';
+  const line = (a, cls) => { const t = AYAT[ay.s + ':' + a]; return t ? `<span class="${cls}">${t}</span> ${ayNum(a)} ` : ''; };
+  let mid = AYAT[ay.s + ':' + ay.a];
+  if (ay.w) { const w = mid.split(' '); mid = [...w.slice(0, ay.w[0]), `<span class="u">${w.slice(ay.w[0], ay.w[1]).join(' ')}</span>`, ...w.slice(ay.w[1])].join(' '); }
+  return `<details class="ayd"><summary>في آيتها</summary>
+    <div class="ayctx q">${line(ay.a - 1, 'dim')}<span>${mid}</span> ${ayNum(ay.a)} ${line(ay.a + 1, 'dim')}</div>
+    <div class="aybtn">${ay.au ? `<button class="pill" data-u="${ay.au}" data-label="1">${PLAY} المنشاوي: الآية كاملة</button>` : ''}
+      <button class="pill" id="aymic" data-label="1">${MIC} دورك: اقرأ الآية</button>
+      <button class="pill" data-p="mine" id="aymine" data-label="1" hidden>${PLAY} قراءتك</button>
+      ${ay.alt ? `<button class="pill" data-p="${ay.alt.code}" data-label="1">${PLAY} القاعدة نفسها في آية أخرى: <span class="q">${ay.alt.word}</span></button>` : ''}</div></details>`;
+}
 
 function render() {
   stopAll(); if (R) R.stop();
@@ -181,7 +197,7 @@ function render() {
       ${s.items.length > 1 ? `<div class="dots">${s.items.map((_, k) => `<i class="${k <= li ? 'on' : ''}"></i>`).join('')}</div>` : ''}
       <div class="slip rw">${it.label ? `<div class="rlab">${it.label}</div>${cardBeads(it.label, true)}` : ''}<div class="words long"><span class="w q" id="rw">${it.word}</span></div><div class="rcap" id="rcap"></div><div id="cb"></div></div>
       <div class="acts">${it.acts.map((a, k) => `<button class="act2" data-k="${k}">${a.code ? PLAY + ' ' : ''}${a.label}</button>`).join('')}</div>
-      <div id="said"></div>
+      <div id="said"></div>${ayahView(it.ay)}
       ${s.quote.length ? `<details class="bookd"${li === 0 ? ' open' : ''}><summary>من الكتاب</summary>${s.quote.map((q) => `<p>${q}</p>`).join('')}</details>` : ''}`, nextBtn());
   }
   if (s.t === 'hear' || s.t === 'verdict') {
@@ -251,6 +267,11 @@ function wire(s) {
       } else { tried = true; fx('no'); t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); cap.textContent = 'اسمع مرة أخرى'; }
     }));
   }
+  const am = $('#aymic');
+  if (am) am.addEventListener('click', () => record(am, (u) => {
+    am.innerHTML = MIC + ' دورك: اقرأ الآية';
+    if (u) { mine = u; $('#aymine').hidden = false; }
+  }));
   if (s.t === 'rows') {
     const it = s.items[li], rw = $('#rw'), rcap = $('#rcap');
     app.querySelectorAll('.act2').forEach((b) => b.addEventListener('click', () => {

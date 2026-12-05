@@ -245,6 +245,13 @@ def same_word_check(chapters):
     print('same-word check:', n, 'answer choices, all forms of their card\'s word')
 same_word_check(chapters)
 
+# the word in its ayah, al-Minshawi's whole ayah, and the same rule in another ayah (ADOPT_PLAN P2; site3/ayat.py)
+AYAT, AYAH_AUDIO = {}, []
+if bookdir and os.path.exists(os.path.join(bookdir, 'quran.json')):
+    import ayat
+    AYAT, AYAH_AUDIO, nc, ns = ayat.add(chapters, bookdir, out, special={AYAH: MINSH})
+    print('ayah view:', nc, 'cards,', ns, 'with their words marked,', len(AYAT), 'ayat of text,', len(AYAH_AUDIO), 'whole-ayah recordings')
+
 A = lambda n: 'assets/' + n
 os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end2'):
@@ -252,7 +259,7 @@ for n in ('bg', 'bgplain', 'arch', 'lens', 'page', 'paper', 'cover', 'end', 'end
 
 lesson = open(os.path.join(here, 'lesson_tpl.html'), encoding='utf-8').read()
 js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
-js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/')
+js = js.replace('__CHAPTERS__', json.dumps(chapters, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
 lesson = lesson.replace('__JS__', js)
 for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
     lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))

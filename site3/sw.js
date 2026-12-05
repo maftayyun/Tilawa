@@ -21,6 +21,12 @@ self.addEventListener('fetch', (e) => {
     const hit = await cache.match(req, { ignoreSearch: true }) || (url.pathname.endsWith('/') && await cache.match(url.pathname + 'index.html'));
     if (hit) return hit;
     try {
+      // whole ayat (al-Minshawi) are not in the first download: each is kept, whole, the first time it is played
+      if (url.origin === location.origin && url.pathname.includes('/audio/ayah/')) {
+        const full = await fetch(url.href);
+        if (full.ok) cache.put(url.href, full.clone());
+        return full;
+      }
       const res = await fetch(req);
       if (res.ok && (font || url.origin === location.origin) && !req.headers.has('range')) cache.put(req, res.clone());
       return res;

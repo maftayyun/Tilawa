@@ -188,6 +188,28 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .slip{background:transparent!important;border-radius:0;box-shadow:none;border-image:url(__PAPER__) 46 fill / 14px / 0 stretch;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
 .slip::after{display:none}
 .tile{background:#F3EADB url(__PAGE__) center/cover}
+/* the word in its ayah (P2) */
+.pill[hidden]{display:none}
+.ayd{width:100%;max-width:330px;background:rgba(34,29,16,.82);border-radius:12px;padding:0 12px;text-align:right}
+.ayd summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:14px;color:var(--saffron)}
+.ayctx{font-size:21px;line-height:2.1;color:var(--cream);padding-bottom:6px}
+.ayctx .dim{opacity:.5}
+.ayctx .u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--saffron)}
+.ayctx .an{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;border:1px solid rgba(201,162,74,.7);font:500 12px 'Readex Pro';vertical-align:middle;padding:0 3px}
+.aybtn{display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
+.aybtn .pill{justify-content:flex-start;text-align:right;height:auto;min-height:44px;padding:8px 14px;line-height:1.5;font-size:14px}
+.aybtn .pill svg{flex:none}
+/* dark mode, following the phone (ADOPT_PLAN P8 «look»): the warm scenes stay; the paper turns dark brown and the focus
+   letter a lighter red, 5:1 on it. The magnifier's glass stays light, so its letter keeps the usual red. */
+@media (prefers-color-scheme:dark){
+  :root{--paper:#2A2418;--ink:#EADCC0;--red:#EE6A5C}
+  .slip{border-image:none!important;background:var(--paper)!important;border:1px solid rgba(201,162,74,.35);border-radius:8px;filter:none;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+  .slip::after{opacity:.5}
+  .lens .glass span{color:#A8231D}
+  .said.small2{background:rgba(42,36,24,.95)}
+  .tile,.opt{box-shadow:0 0 0 1px rgba(201,162,74,.3),0 12px 26px -14px rgba(0,0,0,.8)}
+  .next,.play,.pill{background:#E9DCBE}
+}
 </style>
 </head>
 <body>
