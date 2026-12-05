@@ -4,6 +4,8 @@
 
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
+**Next work (5 Dec):** `ADOPT_PLAN.md`: the features Dr. Ayman chose from the Zin al-Harf review, in packages P0–P8, with the questions to ask him first.
+
 Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
@@ -72,7 +74,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - **`MN-<code>`**: a new al-Minshawi cut for a code that uses her temporary recording. Not yet in the approved list or the Drive records. Source: Quran.com (`verses.quran.com/Minshawi/Murattal/mp3/SSSAAA.mp3`), cut by quran-align's word timings. 106 cut, 89 passed the speech check, 80 are on the site (the card shows «بصوت المنشاوي»; the «دورك» steps keep her voice). Gate: `minsh_new_pass.txt` fixes the verdicts.
 - **`RC-<code>`**: a reciter is needed. Al-Minshawi cannot give it: he reads on where the book stops or starts, the words cross two ayat, or his clip failed the check. 246 positions.
 - Lists: `review-3_minshawi-new-cuts.csv` (each cut, check result, on site, records status) and `review-3_reciter-needed.csv` (code, words, ayah, reason). On Drive in «Tilawa/review-3 (2 Dec 2026)».
-- **Copyright** of the al-Minshawi recordings: set aside by Dr. Ayman for now.
+- **Copyright** of the al-Minshawi recordings: not an issue, per Dr. Ayman (5 Dec, on the review page: «لا حقوق لها أنسى هذا الامو»).
 
 **Review-3 fixes on the site** (`fixes.py`): «كما سبقت الإشارة» and «قولا واحدا» removed; «حركة + بعض حركة»; «تلفظ ا / تضاف ا» removed from the tanwin answers; all asterisks removed; her captions and notes on TR-I-03a, TR-J-06, TR-J-08; always-thin letters: her five examples and her rule; the shadda waqf rule completed; one muarra card held three examples; «= ا» removed; her two madd rules; الصلة الكبرى right after الصغرى; her four-verb rules and wasl captions in ibtida; lam of Allah: «تُفخّم / تُرقّق» and the book's condition on every card; the condition line on three heavy-letter cards; stop forms on TR-B-06, TR-B-07, TR-I-08; her stop answer «بِٱلۡحَجۡجۡ»; one card for جَزَآءً ٱلۡحُسۡنَىٰ; the joined answer for غُزّٗى لَّوۡ; the start answers on L6-B-01 to 03. The book-matching fix in book_chapters.py also put the book's answers on the muarra, shadda «نّ، مّ», madd MD-C/E/I and وَسَارِبُۢ cards.
 
@@ -118,7 +120,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 
 ## Rules that do not change without Dr. Ayman's yes
 
-- **زن الحرف:** do not open, use or mention anything built for it.
+- **زن الحرف:** do not open, use or mention anything built for it. Lifted on 5 Dec only for the items `ADOPT_PLAN.md` marks Add or Adjust; its name still never goes on Tilawa's pages.
 - **Her terms only:** no classical tajweed names in our own words. Her rules are quoted word for word.
 - **Design:**
   - The focus letter is red, and nothing else is red.
