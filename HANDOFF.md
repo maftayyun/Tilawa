@@ -12,7 +12,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
 
-**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `60ee7e2` or newer, batch 1 of 5 Dec; offline version 643726a91178, 409 files).
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `2b3acb2` or newer, batch 1 of 5 Dec; offline version 15454f4ed7b4, 409 files).
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
@@ -116,7 +116,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
 
 **On Dr. Ayman:**
-- Red outside the focus letter, still on the site from before batch 1: the chapter numbers in the index's medals and the tags in the chapter sheet (`index_tpl.html` `.node b`, `.steps span`), the end summary's labels (`.sum b`), besides «يهتزّ/يثبت» (`.tile .lab`). Ask before changing (batch 2 touches the end summary).
+- Red outside the focus letter: the index medals' numbers, the chapter sheet's tags and the end summary's labels became gold on 5 Dec (Dr. Ayman: «نعم، اجعل الأحمر ذهبيًا في الفهرس والخلاصة»). Still red and still his to decide: «يهتزّ/يثبت» (`.tile .lab`) and the circle behind the answer letters.
 - The review-3 open items above.
 - Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.

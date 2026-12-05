@@ -27,7 +27,7 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .node{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;
   background:radial-gradient(circle at 35% 30%,#F1DCA0,#C9A24A 45%,#7A5A22);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
 .node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
-.node b{position:relative;font-size:28px;color:var(--red);font-weight:700}
+.node b{position:relative;font-size:28px;color:#7A5512;font-weight:700}
 .node.done{filter:saturate(.8)}
 .node.done b{color:#0E5A4E}
 .node.lock{filter:grayscale(.85) brightness(.75);cursor:default}
@@ -51,7 +51,7 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .sheet h2{font-size:24px}
 .sheet p{font-size:15px;line-height:1.8;color:#5b4528}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
-.steps span{font-size:12px;background:rgba(168,35,29,.1);color:var(--red);border-radius:99px;padding:3px 10px;font-weight:600}
+.steps span{font-size:12px;background:rgba(201,162,74,.22);color:#7A5512;border-radius:99px;padding:3px 10px;font-weight:600}
 .go{height:56px;border-radius:28px;border:0;background:var(--teal);color:var(--cream);font:700 17px 'Readex Pro';cursor:pointer;margin-top:6px;display:grid;place-items:center;text-decoration:none}
 .fxbtn{margin-top:10px;background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';cursor:pointer}
 .fxbtn[aria-pressed=true]{background:var(--saffron);color:#3A2306;border-color:var(--saffron)}
@@ -63,7 +63,6 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .offline.warn{background:rgba(201,162,74,.25)}
 @media (prefers-color-scheme:dark){
   :root{--red:#EE6A5C}
-  .node b{color:#A8231D}
   .sheet{background:#2A2418;color:#EADCC0;box-shadow:0 -20px 40px -10px rgba(0,0,0,.9),0 0 0 1px rgba(201,162,74,.3)}
   .sheet p{color:#CDBB98}
   .go{background:var(--saffron);color:#2B2118}
