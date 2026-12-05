@@ -15,7 +15,7 @@ What is open:
 How to work:
 - Rebuild the live site from the inputs first (HANDOFF.md, «How to rebuild») and confirm it matches gh-pages (6bcca8d or newer). Batch 3 added inputs: `fonts/`, `ms/` and `checker/` in the book dir; their sources and hashes are in HANDOFF «Batch 3».
 - Propose before building, and wait for his yes. Previews first for anything new the author has not seen.
-- Keep a new backup branch of gh-pages before you publish anything. Never reuse an existing backup branch's name (there are nine: see HANDOFF).
+- Keep a new backup branch of gh-pages before you publish anything. Never reuse an existing backup branch's name (there are eight: see HANDOFF).
 - Keep every rule in HANDOFF.md and ADOPT_PLAN.md:
   - her terms only, and her rules quoted word for word;
   - Quranic text never typed by hand;
