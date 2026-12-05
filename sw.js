@@ -1,6 +1,6 @@
 // Tilawa offline: every page, image, font and clip the course needs is kept on the phone once downloaded.
 // The page (index.html) fills the cache with progress shown; this worker answers from the cache first.
-const VERSION = 'f1b4e58bdafa';
+const VERSION = '52d59a4251d5';
 const CACHE = 'tilawa-' + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -16,6 +16,14 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const font = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !font) return;
+  // the checker (batch 3, P7) keeps its own files in its own cache, after consent; they are never part of the course download
+  if (url.origin === location.origin && url.pathname.includes('/checker/')) {
+    e.respondWith((async () => {
+      try { const c = await caches.open('checker-model-v1'); const hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit; } catch (err) {}
+      try { return await fetch(req); } catch (err) { return new Response('', { status: 503, statusText: 'offline' }); }
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true }) || (url.pathname.endsWith('/') && await cache.match(url.pathname + 'index.html'));

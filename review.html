@@ -126,6 +126,13 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .mrow b{font-weight:700;direction:rtl}
 .mverdict{font-size:15px;font-weight:700;color:var(--ink);text-align:center}
 .meter .beta{align-self:center;margin:0}
+.ck .mrow{display:block;font-weight:500;line-height:1.7}
+.ckhead{font-weight:700;font-size:15px;color:var(--ink)}
+.ckw{font-size:34px;text-align:center;line-height:2;color:var(--ink)}
+.ckw .u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px;text-decoration-color:var(--saffron)}
+.ckmadd{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:13px;color:var(--ink)}
+.ckmadd b{display:flex;gap:8px;align-items:center;font-weight:600}
+.ck .cmp{justify-content:center}
 .again{background:none;border:0;color:var(--cream);font:600 15px 'Readex Pro';padding:6px;cursor:pointer;text-decoration:underline}
 .app.fin .again{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .foot:has(.again){gap:6px}
@@ -503,7 +510,7 @@ function render() {
       <button class="mic" id="mic" aria-label="سجّل">${MIC}</button>
       <div class="cmp" id="cmp" hidden><button class="pill" data-p="mine" data-label="1">${PLAY} قراءتك</button><button class="pill" data-p="both" data-label="1">${PLAY} هي ثم أنت</button></div>
       <div class="small" id="cap">اضغط، اقرأ، ثم اضغط مرة أخرى</div>
-      <div class="slip meter" id="meter" hidden></div>`, nextBtn('التالي', true));
+      <div class="slip meter" id="meter" hidden></div>${C.checker ? '<div class="slip meter ck" id="ck" hidden></div>' : ''}`, nextBtn('التالي', true));
   // P3 (batch 2): guess first, the worked example, look here, alone
   const TILES = (pick) => `<div class="tiles p3"><button class="tile${pick === 1 ? ' sel' : ''}" data-ans="1"><span class="lab">تُفخّم</span><small>تسمين الحرف</small></button><button class="tile${pick === 0 ? ' sel' : ''}" data-ans="0"><span class="lab">تُرقّق</span><small>تنحيف الحرف</small></button></div>`;
   if (s.t === 'guess') h = layer(`<div class="tag">خمّن أولًا: تُفخّم أم تُرقّق؟</div>
@@ -669,6 +676,8 @@ function wire(s) {
     m.addEventListener('click', () => record(m, (u) => {
       if (!u) { cap.textContent = 'لم يعمل الميكروفون في هذا المتصفح'; return; }
       mine = u; $('#cmp').hidden = false; cap.textContent = 'استمع وقارن';
+      // P7 (batch 3, preview): the checker on the phone, after «دورك» (checker.js)
+      if (C.checker && window.TCheck) TCheck.after($('#ck'), Object.assign({ plain: s.word.replace(/<[^>]+>/g, '') }, s), her(s.code), u, CID === 'madd');
       const box = $('#meter'); box.hidden = false; box.innerHTML = '<div class="mrow">يقيس…</div>';
       Promise.all([speechSpan(her(s.code)), speechSpan(u)]).then(([a, b]) => {
         if (!b) { box.innerHTML = '<div class="mrow">لم يُسمع صوت في تسجيلك</div>'; return; }
