@@ -323,6 +323,19 @@ if REVIEW_LIVE:
     PAGES += ['progress.html', 'review.html']
 print('review pool:', len(rpool), 'cards', json.dumps(rlog, ensure_ascii=False))
 
+# P8 «type» (batch 3), a preview first: lesson-type.html (the lessons in the new fonts) and type-preview.html (today's
+# fonts beside the new ones). Not linked, not offline. The Complex's font file comes from <book dir>/fonts/, unchanged.
+if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18.ttf')):
+    import type_preview
+    fsrc = os.path.join(bookdir, 'fonts', type_preview.FONT_FILE)
+    type_preview.check_font(fsrc)
+    os.makedirs(os.path.join(out, 'type'), exist_ok=True)   # its own folder: not in the offline list until it goes live
+    shutil.copy(fsrc, os.path.join(out, 'type', type_preview.FONT_FILE))
+    open(os.path.join(out, 'lesson-type.html'), 'w', encoding='utf-8').write(type_preview.retype(open(os.path.join(out, 'lesson.html'), encoding='utf-8').read()))
+    open(os.path.join(out, 'type-preview.html'), 'w', encoding='utf-8').write(
+        type_preview.samples_page(ptpl, chapters, open(os.path.join(out, 'terms.html'), encoding='utf-8').read()))
+    print('type preview: lesson-type.html, type-preview.html')
+
 # the confirmed page, unchanged except that it now reads the shared audio from one level up
 os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")
