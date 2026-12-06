@@ -16,7 +16,7 @@ The three batches of features chosen from the Zin al-Harf review are live:
   - the manuscript band at each chapter's opening;
   - the checker after «دورك».
 
-The new fonts went live on 6 Dec (Dr. Ayman: «الخطوط تمام»; gh-pages `9b1ba63`).
+The new fonts went live on 6 Dec (Dr. Ayman: «الخطوط تمام»; gh-pages `9b1ba63`). Three fixes from the independent review of 6 Dec went live the same day (gh-pages `2561d56`, Dr. Ayman: «موافق على هذا»): the last reds outside the focus letter became gold, MD-C-02 lost an ayah number, and the browser titles name the page.
 
 Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of التفخيم (`lesson-p3.html`).
 
@@ -50,9 +50,10 @@ Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of الت
   - `--saffron` #C9A24A, `--gold` #D9A441.
 
 **Red and gold.**
-- Red is only the focus letter.
-- On 5 Dec the index medals' numbers, the chapter sheet's tags and the end summary's labels became gold (#7A5512 / #8A6416 on light paper, #D9A441 on dark).
-- Still red and still undecided: the labels «يهتزّ/يثبت» (`.tile .lab`) and the circle behind the letters in the answer choices.
+- Nothing is red but the focus letter: `.r`, the magnifier's glass and `.glyphs` (with #EE6A5C on dark paper).
+- Gold on light paper: #7A5512 for small text (5.4:1 on the paper texture), #8A6416 for large text (4:1 or more); #D9A441 on dark (6.9:1).
+- 5 Dec: the index medals' numbers, the chapter sheet's tags and the end summary's labels became gold.
+- 6 Dec (Dr. Ayman: «موافق على هذا»): the answer labels «يهتزّ/يثبت», «وصلت/وقفت», «تُفخّم/تُرقّق» (`.tile .lab`, #7A5512; the tiles stay light in dark mode), the «ق/ع» circle (`.mini`, #8A6416), the stop-mark boxes `.mk`/`.mkbig` (#8A6416, #D9A441 dark), the marked word's tint in its ayah (`.ayah .mkw`), and a right answer's sparks (`COLORS` in lesson.js: #F0B12E, #D9A441, #C9A24A, #E8CF8E).
 
 **Dark mode** follows the phone:
 - the paper turns dark brown (#2A2418);
@@ -108,7 +109,7 @@ All are built by `site3/build.py`. Phone width 360–460 px; the button bar is s
   - save the final files on Drive with the build.
 - **Quranic text is never typed by hand,** and never drawn into an image as text.
 - **Before publishing:**
-  - a new backup branch of gh-pages, with a new name (ten exist: `gh-pages-backup-2026-12-05`, `-b2`, `-b2-terms`, `-b3`, `-b3-type`, `-b3-ms`, `-b3-checker`, `-b3-live`, and `gh-pages-backup-2026-12-06-b3-fonts`, plus any made since);
+  - a new backup branch of gh-pages, with a new name (eleven exist: `gh-pages-backup-2026-12-05`, `-b2`, `-b2-terms`, `-b3`, `-b3-type`, `-b3-ms`, `-b3-checker`, `-b3-live`, `gh-pages-backup-2026-12-06-b3-fonts` and `gh-pages-backup-2026-12-06-fixes`, plus any made since);
   - the walk of all nine chapters at 360×640 with «التالي» on screen (HANDOFF.md, «How to rebuild», step 4).
 - **Book text, built pages and audio go on gh-pages only,** never on the code branch.
 - **Never put the name «زن الحرف» on Tilawa's pages.**

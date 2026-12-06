@@ -263,6 +263,8 @@ def lesson_page(chs, pre=''):
     js = open(os.path.join(here, 'lesson.js'), encoding='utf-8').read()
     js = pre + js.replace('__CHAPTERS__', 'tilawaReview()' if chs is None else json.dumps(chs, ensure_ascii=False).replace('</', '<\\/')).replace('__AUDIO__', 'audio/').replace('__AYAT__', json.dumps(AYAT, ensure_ascii=False))
     lesson = lesson.replace('__JS__', js)
+    # the browser title before the script sets the open chapter's: the first chapter's, or review.html's own
+    lesson = lesson.replace('__TITLE__', next(iter(chs.values()))['title'] if chs else 'مراجعة اليوم')
     for k in ('BG', 'ARCH', 'LENS', 'PAGE', 'PAPER', 'COVER', 'END'):
         lesson = lesson.replace('__%s__' % k, A(k.lower() + '.webp'))
     # the open double damma is written U+065E in the source text; the Quranic font draws it only as U+08F1, the same mark

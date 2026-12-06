@@ -228,6 +228,21 @@ def apply(chapters, notes, log=print, course=None):
 
     if course:
         third_review(chapters, N, course, done, step, card, act, rows_of, plain)
+
+    # ---- independent review of 6 Dec (Dr. Ayman: «موافق على هذا») ----
+    # MD-C-02: the card's word comes from the book's row (al-Qalam 15) with that ayah's number «١٥» at its end, but its
+    # clips are from al-An'am 25. Only the number goes: the word stays as the data has it, nothing is retyped.
+    it = card(rows_of('madd', 'MD-C'), 'MD-C-02-W')
+    num = re.compile(r'\s*[٠-٩]+$')
+    n = 0
+    for o, k in [(it, 'word')] + [(a, 'form') for a in it['acts']]:
+        new, hit = num.subn('', o.get(k) or '')
+        if hit:
+            o[k] = new; n += 1
+    assert n == 2 and not num.search(plain(it['word'])), (n, it['word'])   # the word and its joined form
+    heard = re.search(r'<span class="hit">(.*?)</span>', act(it, 'MD-C-02-W')['said']).group(1)
+    assert plain(it['word']) == plain(heard), (it['word'], heard)       # now exactly the words of its clip
+    done.append(('MD-C-02 ayah number', n))
     done.append(('Quranic marks in the Quranic font', quran_font_all(chapters)))
     for what, n in done:
         log(f'  fix {what}: {n}')

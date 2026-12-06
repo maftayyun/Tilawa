@@ -4,6 +4,7 @@ const AYAT = __AYAT__;   // 'sura:ayah' -> the Uthmani text (quran-json), for th
 const [HID, HSTEP] = location.hash.slice(1).split('/');   // lesson.html#<chapter> or #<chapter>/<step> (to continue)
 const CID = ALL[HID] ? HID : Object.keys(ALL)[0];
 const C = ALL[CID], PRACTICE = HSTEP === 'p';   // «تمرّن»: lesson.html#<chapter>/p plays the chapter's questions again
+document.title = 'تلاوة · ' + C.title;   // the open chapter's title (review.html: «مراجعة اليوم»)
 const STEPS = PRACTICE ? C.steps.filter((s) => s.t === 'judge').concat(C.steps.filter((s) => s.t === 'end')) : C.steps;
 const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
@@ -12,7 +13,7 @@ let i = HSTEP && STEPS[+HSTEP] ? +HSTEP : 0, li = 0, score = 0, asked = 0, mine 
 const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const COLORS = ['#F0B12E', '#A8231D', '#1F6B6F', '#FBF3E2'];
+const COLORS = ['#F0B12E', '#D9A441', '#C9A24A', '#E8CF8E'];   // sparks: gold and saffron (red is only the focus letter)
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 // ---- audio: one player, a list plays in turn; hooks run when it starts and stops ----

@@ -2,11 +2,19 @@
 
 **As of 6 Dec 2026: all three batches of the features chosen from the Zin al-Harf review are done and live** (on top of «review-3», the third review). **Code branch: `claude/brave-hamilton-yp6q1h`** (batches 2 and 3; it holds all of `claude/ecstatic-cori-7zg6mb`, batch 1, which continues `claude/exciting-carson-legjvu`). Start from `claude/brave-hamilton-yp6q1h`. Earlier states are in git history and in the project doc's Decision log.
 
+**Fixes from the independent review of 6 Dec, live since gh-pages `2561d56`** (Dr. Ayman: «موافق على هذا»; backup `gh-pages-backup-2026-12-06-fixes` = `9b1ba63`; all nine chapters walked at 360×640, «التالي» on screen; Decision log, three rows of 6 Dec):
+1. **Nothing is red but the focus letter.** Gold now: the answer labels «يهتزّ/يثبت», «وصلت/وقفت», «تُفخّم/تُرقّق» (`.tile .lab`, #7A5512: 5.4:1 on the tile's paper; the tiles stay light in dark mode), the «ق/ع» circle (`.mini`, #8A6416, large text), the stop-mark boxes `.mk`/`.mkbig` (#8A6416 light, #D9A441 dark) and the marked word's tint `.ayah .mkw`; a right answer's sparks (`COLORS` in lesson.js) are gold and saffron. Still red: `.r`, the magnifier's glass, `.glyphs`. The `--red` token on index_tpl and page_tpl is defined but unused.
+2. **MD-C-02:** `fixes.py` strips the ayah number «١٥» (the book's row is al-Qalam 15; the clips are al-An'am 25) from the card's word and its joined form, asserting it found both and that the word then equals the words heard in its clip. Noticed, not changed: MD-C-03's stop form (no clip) also ends «١٨», its own ayah (al-Qalam 18).
+3. **Titles:** review.html «تلاوة · مراجعة اليوم»; lesson.html (and lesson-p3.html) set `document.title` to the open chapter's title (`lesson.js`; the static title is the first chapter's, `__TITLE__` in lesson_tpl.html, filled by `build.lesson_page`).
+- Before/after screenshots (360×640, light and dark) were taken in that session's scratchpad and are not kept (they show book text, so not in git); the rebuild before the fixes was byte-identical to gh-pages `9b1ba63`. Offline version 9cb9707bd23b, 424 files.
+- Not done, waiting on Dr. Ayman: hiding the timing check on long «دورك» clips.
+
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
 **Next work (5 Dec):** `ADOPT_PLAN.md`: the features Dr. Ayman chose from the Zin al-Harf review, in packages P0–P8, with the questions to ask him first.
 - **His way of working (5 Dec):** one agent per batch, about ten items each, each batch published when done. Batch 1 (10 items) is live. Batch 2 is done: P5 is live, and P3 and P4 stop at a preview page and the lesson map, waiting for the author. Batch 3 is live (see «Batch 3» below): review and progress, the manuscript bands, the checker in all nine chapters, and the new fonts. All three batches are listed in ADOPT_PLAN.md, «Batches».
 - **Backup of the site before batch 1:** branch `gh-pages-backup-2026-12-05` (= gh-pages `66f47fb`), and a viewable copy at https://maftayyun.github.io/Tilawa/backup-2026-12-05/ (offline download switched off in that copy). To roll back: push that branch's tree to gh-pages.
+- **Backup before the review fixes of 6 Dec:** `gh-pages-backup-2026-12-06-fixes` (= `9b1ba63`).
 - **Backups from batch 3:** `gh-pages-backup-2026-12-06-b3-fonts` (= `6bcca8d`, before the fonts went live), `gh-pages-backup-2026-12-05-b3-live` (= `581b47d`, before batch 3 went live), `gh-pages-backup-2026-12-05-b3` (= `5371a68`, before the P6 preview), `-b3-type` (= `257205f`, before the fonts preview), `-b3-ms` (= `d051495`, before the manuscript preview), `-b3-checker` (= `0a8733b`, before the checker preview).
 - **Backups from batch 2:** `gh-pages-backup-2026-12-05-b2` (= `2b3acb2`, before the P3 preview) and `gh-pages-backup-2026-12-05-b2-terms` (= `0fb20f1`, before the terms page). Never reuse a backup branch's name: make a new one.
 
@@ -14,7 +22,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 
 ## What exists
 
-**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `9b1ba63` or newer, batch 3 of 6 Dec; offline version 33e1ca374853, 424 files).
+**The site:** https://maftayyun.github.io/Tilawa/ (branch `gh-pages`, latest commit `2561d56` or newer, the review fixes of 6 Dec; offline version 9cb9707bd23b, 424 files).
 - `index.html`: the book's 9 chapters as a path, in the book's order: الحروف المتحرّكة، الحروف السّاكنة، التفخيم أو الترقيق، الحروف المشدّدة، الحروف المعرّاة، الحروف المنوّنة، الأصوات المدّيّة، الوقف والسّكت، الابتداء.
 - `lesson.html#<id>`: each chapter as short tap steps in the author's voice. Ids: haraka, sakin, tafkhim, shadda, muarra, tanwin, madd, waqf, ibtida.
 - `classic/`: the earlier confirmed two-chapter page, unchanged except for its audio path.
@@ -66,7 +74,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
     - **If Quran Lab revokes the licence** (NPL-1.3 is revocable, Sections 2, 7, 10): delete `checker/` from gh-pages (and the model from the book dir), remove `C.checker` from every chapter and the two script tags, take its line off the about page, and tell learners nothing is kept: the model sits only in their browser cache `checker-model-v1`; a later build can clear it by adding `caches.delete('checker-model-v1')` to sw.js `activate`. Never train or tune any model on it or its outputs.
     - When it goes live: the about page names Quran Lab's model and its licence (no credit is required, but ADOPT_PLAN asks for it), and publish the new sw.js with the walk.
 - `assets/`: the 9 images and the icons; `audio/`: the clips the lessons use.
-- **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold).
+- **The look (2 Dec, Dr. Ayman's choice):** realistic, warm images of an old mosque by lamplight, made with Higgsfield Nano Banana 2.1. The colours are warm dark olive and brown with gold, taken from the images. All writing sits on handmade paper with deckled edges (`paper.webp`, drawn with CSS border-image so the edges keep their size). The magnifier is a real brass one. Red is only on the focus letter (decorative red became brass and gold; since 6 Dec the answer labels, the «ق/ع» circle, the stop marks and the sparks are gold too).
 - **Time beads on the cards (live 5 Dec, Dr. Ayman's yes):** one bead per haraka, half a bead for «بعض حركة», a crossed bead for «لا تلفظ», read from «بزمن=» in a card's label (shown at once) and, when an action is pressed, in its caption (beads appear one by one). Cards without «بزمن=» or «لا تلفظ» show none. Code: `TIMES` and `cardBeads` in `site3/lesson.js`.
 - **Status:** all nine chapters went live on 30 Nov at Dr. Ayman's request, for the author's review. The new look went live on 2 Dec, built from this branch's code: the chapter data is identical to 30 Nov's, all nine chapters were walked to their end at 360×640 with «التالي» on screen at every step, and the live site downloads and opens offline (403 course files).
 
@@ -142,7 +150,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 
 **Review-3, still open:**
 - Haraka: join and stop cards for her replacement examples L2-A-07 (her answer is not in mushaf script; the wasl clip failed) and L2-A-08.
-- Haraka and sakin: the book's two haraka rules and two sakin definitions in place of the site's own lines, and the «اهتزاز / ثبات» chips (touches the open question on the red «يهتزّ / يثبت» labels).
+- Haraka and sakin: the book's two haraka rules and two sakin definitions in place of the site's own lines, and the «اهتزاز / ثبات» chips (the «يهتزّ / يثبت» labels are gold since 6 Dec).
 - Sakt: her time sentence and the cards for WS-B-02 to WS-B-05.
 - Madd: «حمٓ» letter answers; stopped answers as whole word plus chip.
 - Tanwin: «عَطَآءً» stop answer missing a fatha in the book's own row.
@@ -164,9 +172,8 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - Her open questions: how she counts a haraka aloud; whether «بعض حركة» is a fixed amount; clicks or vibration; the written agreement for the digital version.
 
 **On Dr. Ayman:**
-- Red outside the focus letter: the index medals' numbers, the chapter sheet's tags and the end summary's labels became gold on 5 Dec (Dr. Ayman: «نعم، اجعل الأحمر ذهبيًا في الفهرس والخلاصة»). Still red and still his to decide: «يهتزّ/يثبت» (`.tile .lab`) and the circle behind the answer letters.
+- Hiding the timing check on long «دورك» clips (from the independent review of 6 Dec).
 - The review-3 open items above.
-- Whether the labels «يهتزّ/يثبت» and the circle behind the letters in the answer choices stay red (the only red left besides the focus letter).
 - Where the timing study results are. They are not in any branch.
 - The Ministry of Awqaf has not been asked.
 

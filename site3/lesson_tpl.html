@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تلاوة · الحروف المتحرّكة</title>
+<title>تلاوة · __TITLE__</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 :root{--teal:#2E2A1A;--cream:#F6EAD0;--paper:#FBF3E2;--ink:#2B2118;--red:#A8231D;--saffron:#C9A24A;--gold:#D9A441;--muted:rgba(246,234,208,.72)}
@@ -104,7 +104,7 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .cmp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .pill{height:48px;border-radius:24px;border:0;background:var(--cream);color:var(--teal);font:600 15px 'Readex Pro';padding:0 18px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .pill.on{background:var(--saffron);color:#3A2306}
-.tile .lab{font-size:15px;font-weight:700;color:var(--red)}
+.tile .lab{font-size:15px;font-weight:700;color:#7A5512}   /* gold, not red: red is only the focus letter (Dr. Ayman, 6 Dec); 5:1 on the tile's paper */
 .arch .tag{background:rgba(34,29,16,.82);color:var(--cream);border-radius:99px;padding:5px 16px;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
 .book{background:rgba(34,29,16,.78);border-radius:12px;padding:8px 12px;color:var(--cream)}
 
@@ -149,19 +149,19 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
 .lt .row+.row{border-top:1px dashed rgba(91,69,40,.3);padding-top:10px}
 .book .q,.cap .q,.note .q{font-size:1.35em;line-height:1.6}
 .lt .lsay{font-size:15px;font-weight:600;color:#5b4528}
-.mini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(168,35,29,.12)}
-.mini b{font:700 24px 'Readex Pro';color:var(--red)}
+.mini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(138,100,22,.14)}
+.mini b{font:700 24px 'Readex Pro';color:#8A6416}
 .tile small{font-size:12px;color:#5b4528;font-weight:500}
 /* stop marks */
 .marklist{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
 .marklist>div{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--ink)}
-.mk{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:rgba(168,35,29,.1);overflow:hidden}
-.mk span{display:block;font-size:52px;line-height:1;color:var(--red);transform:translateY(92%)}
-.mkbig{display:grid;place-items:center;width:84px;height:84px;margin:-4px auto 2px;border-radius:50%;background:rgba(168,35,29,.1);overflow:hidden}
-.mkbig span{display:block;font-size:92px;line-height:1;color:var(--red);transform:translateY(92%)}
+.mk{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:rgba(138,100,22,.12);overflow:hidden}
+.mk span{display:block;font-size:52px;line-height:1;color:#8A6416;transform:translateY(92%)}
+.mkbig{display:grid;place-items:center;width:84px;height:84px;margin:-4px auto 2px;border-radius:50%;background:rgba(138,100,22,.12);overflow:hidden}
+.mkbig span{display:block;font-size:92px;line-height:1;color:#8A6416;transform:translateY(92%)}
 .slip.ay{padding:12px 16px}
 .ayah{font-size:clamp(24px,7vw,29px);line-height:2.15;color:var(--ink);text-align:center}
-.ayah .mkw{background:rgba(168,35,29,.12);border-radius:8px;padding:0 3px}
+.ayah .mkw{background:rgba(138,100,22,.14);border-radius:8px;padding:0 3px}
 .ayah .pre,.ayah .post{transition:opacity .4s,filter .4s}
 .ayah.cut .post,.ayah.from .pre{opacity:.18;filter:blur(1px)}
 .ayah.full .pre,.ayah.full .post,.ayah.cut .pre,.ayah.from .post{background:rgba(201,162,74,.22);border-radius:8px}
@@ -225,6 +225,9 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;o
   .slip::after{opacity:.5}
   .lens .glass span{color:#A8231D}
   .sum b{color:#D9A441}
+  .mk span,.mkbig span{color:#D9A441}
+  .mk,.mkbig{background:rgba(217,164,65,.14)}
+  .ayah .mkw{background:rgba(217,164,65,.16)}
   .said.small2{background:rgba(42,36,24,.95)}
   .tile,.opt{box-shadow:0 0 0 1px rgba(201,162,74,.3),0 12px 26px -14px rgba(0,0,0,.8)}
   .next,.play,.pill{background:#E9DCBE}
