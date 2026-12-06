@@ -4,6 +4,8 @@
 
 Read this file, then the project doc (Documentation and Decision log tabs): https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr
 
+**Graphics session (6 Dec, branch `claude/cool-sagan-aaks9y`):** icon styles shown on a private preview, live site unchanged, full site backup on Drive; waiting for Dr. Ayman to choose A, B or C. See GRAPHICS_HANDOFF.md, «Icons session».
+
 **Next work (5 Dec):** `ADOPT_PLAN.md`: the features Dr. Ayman chose from the Zin al-Harf review, in packages P0–P8, with the questions to ask him first.
 - **His way of working (5 Dec):** one agent per batch, about ten items each, each batch published when done. Batch 1 (10 items) is live. Batch 2 is done: P5 is live, and P3 and P4 stop at a preview page and the lesson map, waiting for the author. Batch 3 is live (see «Batch 3» below): review and progress, the manuscript bands, the checker in all nine chapters, and the new fonts. All three batches are listed in ADOPT_PLAN.md, «Batches».
 - **Backup of the site before batch 1:** branch `gh-pages-backup-2026-12-05` (= gh-pages `66f47fb`), and a viewable copy at https://maftayyun.github.io/Tilawa/backup-2026-12-05/ (offline download switched off in that copy). To roll back: push that branch's tree to gh-pages.

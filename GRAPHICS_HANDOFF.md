@@ -20,6 +20,20 @@ The new fonts went live on 6 Dec (Dr. Ayman: «الخطوط تمام»; gh-pages
 
 Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of التفخيم (`lesson-p3.html`).
 
+## Icons session (6 Dec 2026): waiting for Dr. Ayman's choice
+
+- **Target agreed:** all the icons (app icon; play, stop, microphone; the index medals' ✓, lock and numbers; the chapter-end arrows) in one new style. He asked to see three styles with screenshots of the site before any change; done = a preview, then his approval.
+- **His rule for this session:** «لا تغير على الموقع وقم بعمل backup في الدرايف قبل اي شيء». The live site is unchanged. The whole site (gh-pages `9b1ba63`, 1288 files in 17 zips, sha256 manifest, README; without the checker model and its wasm, which are too large and are remade from their sources) is on Drive in «Tilawa/site-backups (5 Dec 2026, read-only copies)/tilawa-site-2026-12-06-9b1ba63 (before graphics session)».
+- **Rebuild check:** the rebuild from the Drive inputs (review-3 inputs zip over the 2 Dec zip, clips from `4ce27d2`, al-Minshawi zips, MN cuts, quran.json, ayah48, the font, the ms bands and checker/ from gh-pages, images from `make_images.py` byte-exact) matched gh-pages `9b1ba63` file for file, offline version 33e1ca374853. `make_images.py` needs `pip install scipy`.
+- **Preview (private Claude page, not on gh-pages):** https://claude.ai/artifact/BxBwF7CGHz4ZEv9nQ2GVWP. App icon, icon sheet on light and dark, and four screens (index, «دورك», playing, chapter end) today and in each style, light and dark:
+  - A **brass** (نحاس منقوش): dark rim, brass body, light edge, engraved inner line; app icon = the lens inside an engraved brass ring.
+  - B **geo** (هندسي إسلامي): each glyph inside an eight-pointed star of two squares; app icon = the lens inside a double star.
+  - C **line** (بسيط حديث): thin rounded lines in the text colour; app icon = a magnifier drawn in one gold line.
+- **Code:** `site3/icons.py` (the three sets as SVG, no gradients or ids; `SIZE` per style; `app_svg`). Not yet used by build.py. `site3/tools_icons/`: `variant.py` (a local copy of the built site with one style, for screenshots only), `shot.js` (the four screens, light and dark), `app.js` (renders the app icons), `find.js` (finds steps with a play button or a mic).
+- No new images were generated (all icons are drawn in code), so no Higgsfield job ids.
+- **Live today:** the lock never shows (all nine chapters are open), and the arrows show only on the P3 preview end screen. The progress page's «✓ أتممته» (review.py) is a text ✓ too.
+- **When he chooses:** wire the chosen set into lesson.js (`PLAY`, `STOP`, `MIC`), index_tpl.html (✓ and lock; change `.path svg` to `.path>svg` so the icons are not stretched), review.py, the chapter bar arrows, and build.py's app icons (`icon-192/512`, rendered from `app_svg` in Chromium or kept as today). Then a new backup branch, the nine-chapter walk at 360×640, and publish only with his yes.
+
 ## The look today
 
 **Scenes (2 Dec, Dr. Ayman's choice).**
