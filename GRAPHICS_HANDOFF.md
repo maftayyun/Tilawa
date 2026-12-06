@@ -16,7 +16,7 @@ The three batches of features chosen from the Zin al-Harf review are live:
   - the manuscript band at each chapter's opening;
   - the checker after «دورك».
 
-The new fonts were approved on 6 Dec («الخطوط تمام»). The batch 3 session was moving them live while this file was written. Check HANDOFF.md «Batch 3» for whether they are live.
+The new fonts went live on 6 Dec (Dr. Ayman: «الخطوط تمام»; gh-pages `9b1ba63`).
 
 Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of التفخيم (`lesson-p3.html`).
 
@@ -71,11 +71,10 @@ Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of الت
 - They are Dr. Ayman's one exception to two image rules: they show Quranic script and red dots («هذه استثناء», 5 Dec).
 
 **Fonts.**
-- Today: Readex Pro for text, Amiri Quran for Quranic words (`.q`).
-- Approved (6 Dec):
+- Live since 6 Dec (before: Readex Pro for text, Amiri Quran for Quranic words):
   - IBM Plex Sans Arabic for text;
   - Noto Kufi Arabic for headings;
-  - KFGQPC Hafs (UthmanicHafs1Ver18.ttf) for Quranic words, at `size-adjust: 115%`.
+  - KFGQPC Hafs (UthmanicHafs1Ver18.ttf, in `assets/` and the offline download) for Quranic words (`.q`), at `size-adjust: 115%`.
 - The KFGQPC file is used on Dr. Ayman's responsibility. Its terms allow use and copying but forbid modification, so ship it unchanged: no subsetting, no renaming.
 - Code: `site3/type_preview.py` (`retype`).
 - The open double damma U+065E breaks the Quranic font, so it is drawn as U+08F1.
