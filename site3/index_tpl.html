@@ -22,12 +22,12 @@ body{background:#1E1B10;color:var(--cream);font-family:'Readex Pro',sans-serif;-
 .links a{background:rgba(34,29,16,.8);color:var(--cream);border:1px solid rgba(246,234,208,.3);border-radius:99px;padding:6px 14px;font:500 13px 'Readex Pro';text-decoration:none}
 /* the path */
 .path{position:relative;margin-top:8px}
-.path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.path>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stop{position:relative;height:150px;display:flex;align-items:center}
 .node{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;
   background:radial-gradient(circle at 35% 30%,#F1DCA0,#C9A24A 45%,#7A5A22);box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}
 .node::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBF1DC,#E9D3A6);box-shadow:inset 0 0 0 2px #B8862B}
-.node b{position:relative;font-size:28px;color:#7A5512;font-weight:700}
+.node b{position:relative;display:grid;place-items:center;font-size:28px;color:#7A5512;font-weight:700}
 .node.done{filter:saturate(.8)}
 .node.done b{color:#0E5A4E}
 .node.lock{filter:grayscale(.85) brightness(.75);cursor:default}
@@ -104,7 +104,7 @@ const path = document.getElementById('path');
 path.innerHTML = CH.map((c, k) => {
   const side = k % 2 ? 'l' : 'r', now = c.state === 'now', lock = c.state === 'lock';
   const sub = now ? 'ابدأ من هنا' : c.state === 'done' ? 'أنهيته' : c.state === 'open' ? 'مفتوح' : 'يُفتح لاحقًا';
-  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '🔒︎' : c.state === 'done' ? '✓' : AR(k + 1)}</b></button>
+  return `<div class="stop ${side}"><button class="node ${c.state}" ${lock ? 'disabled' : ''} data-k="${k}" aria-label="${c.title}"><b>${lock ? '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M6.5 10.5h11v9h-11zM12 14v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : c.state === 'done' ? '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : AR(k + 1)}</b></button>
     <div class="label ${now ? 'now' : ''}"><b>${c.title}</b><small>${sub}</small></div>
     ${now ? '<div class="lens" style="' + (side === 'r' ? 'right:118px' : 'left:118px') + ';top:4px"></div>' : ''}</div>`;
 }).join('');

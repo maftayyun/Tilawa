@@ -124,3 +124,18 @@ def app_svg(style, lens_uri):
 SIZE = {'brass': {'play': 28, 'stop': 24, 'mic': 40},
         'geo': {'play': 34, 'stop': 30, 'mic': 48},
         'line': {'play': 26, 'stop': 22, 'mic': 36}}
+
+
+def app_png(size):
+    """The app icon in style C, drawn with PIL at 4x and scaled down: the same shapes as app_svg('line')."""
+    from PIL import Image, ImageDraw
+    k = 4 * size / 512
+    im = Image.new('RGB', (4 * size, 4 * size), (46, 42, 26))
+    d = ImageDraw.Draw(im, 'RGBA')
+    c, r, w = 226 * k, 112 * k, 26 * k
+    d.ellipse((c - 72 * k, c - 72 * k, c + 72 * k, c + 72 * k), fill=(246, 234, 208, 46))
+    d.ellipse((c - r - w / 2, c - r - w / 2, c + r + w / 2, c + r + w / 2), outline=(217, 164, 65, 255), width=round(w))
+    d.line((308 * k, 308 * k, 408 * k, 408 * k), fill=(217, 164, 65, 255), width=round(w))
+    e = w / 2
+    d.ellipse((408 * k - e, 408 * k - e, 408 * k + e, 408 * k + e), fill=(217, 164, 65, 255))
+    return im.resize((size, size), Image.LANCZOS).convert('RGB')

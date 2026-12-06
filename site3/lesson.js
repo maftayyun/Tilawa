@@ -9,9 +9,11 @@ const app = document.getElementById('app');
 const START = STEPS.findIndex((s) => !['chapter', 'cover'].includes(s.t));
 const N = STEPS.length - START - 1; // beads on the thread: every lesson step before the end
 let i = HSTEP && STEPS[+HSTEP] ? +HSTEP : 0, li = 0, score = 0, asked = 0, mine = '', guessed = null, more = 0;
-const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6a1 1 0 0 0 1.5.86l9.3-5.8a1 1 0 0 0 0-1.72L10 5.34a1 1 0 0 0-1.5.86z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STOP = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5A1.5 1.5 0 0 1 8.5 7h7A1.5 1.5 0 0 1 17 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 15.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MIC = '<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6a2.5 2.5 0 0 1 5 0v5a2.5 2.5 0 0 1-5 0zM6 11a6 6 0 0 0 12 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PREV = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13M14 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NEXT = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 12h-13M10 7.5L5.5 12l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COLORS = ['#F0B12E', '#A8231D', '#1F6B6F', '#FBF3E2'];
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
@@ -258,7 +260,7 @@ function render() {
     h = layer(`<div class="title" id="well" style="margin-top:2vh">أحسنت</div>
       ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}
       <div class="sum slip sump3">${C.sumP3.map((r) => `<div><b>${r.label}</b><span class="q">${r.ex}</span></div>`).join('')}</div>
-      <div class="chbar">${prev ? `<a class="pill" href="#${prev}">→ ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ←</a>` : ''}</div>`,
+      <div class="chbar">${prev ? `<a class="pill" href="#${prev}">${PREV} ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ${NEXT}</a>` : ''}</div>`,
       `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   }
   if (s.t === 'end' && C.isReview) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>

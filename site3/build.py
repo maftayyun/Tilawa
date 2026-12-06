@@ -371,12 +371,9 @@ if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18
 # ---- works without internet once downloaded: manifest, icons, service worker, and the list of every file to keep ----
 import hashlib
 from PIL import Image
+import icons
 for size in (192, 512):
-    icon = Image.new('RGB', (size, size), (46, 42, 26))
-    lens = Image.open(os.path.join(imgs, 'lens.webp')).convert('RGBA')
-    lens.thumbnail((int(size * .8), int(size * .8)))
-    icon.paste(lens, ((size - lens.width) // 2, (size - lens.height) // 2), lens)
-    icon.save(os.path.join(out, 'assets', f'icon-{size}.png'))
+    icons.app_png(size).save(os.path.join(out, 'assets', f'icon-{size}.png'))   # style C (Dr. Ayman, 6 Dec: «ج»)
 json.dump({'name': 'السنية في التلاوة العملية', 'short_name': 'تلاوة', 'lang': 'ar', 'dir': 'rtl', 'start_url': './', 'scope': './',
            'display': 'standalone', 'background_color': '#2E2A1A', 'theme_color': '#2E2A1A',
            'icons': [{'src': f'assets/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]},

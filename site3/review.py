@@ -157,6 +157,6 @@ const n = r.queue.length, cards = n === 1 ? 'بطاقة واحدة' : n === 2 ? 
 document.getElementById('due').textContent = !nd ? 'تبدأ المراجعة بعد أن تُتمّ بابًا.' : n ? 'للمراجعة اليوم: ' + cards : 'لا بطاقات للمراجعة اليوم.';
 document.getElementById('go').innerHTML = r.queue.length ? '<a class="go" href="review.html">ابدأ المراجعة</a>' : '';
 document.getElementById('nch').textContent = 'أتممت ' + AR(nd) + ' من ' + AR(Object.keys(TITLES).length) + ' أبواب';
-document.getElementById('chs').innerHTML = Object.entries(TITLES).map(([k, t]) => `<div class="chk"><b>${t}</b><i>${r.done[k] ? '✓ أتممته' : ''}</i></div>`).join('');
+document.getElementById('chs').innerHTML = Object.entries(TITLES).map(([k, t]) => `<div class="chk"><b>${t}</b><i>${r.done[k] ? '<svg style="vertical-align:-3px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> أتممته' : ''}</i></div>`).join('');
 document.getElementById('mst').textContent = r.open ? 'أتقنت ' + AR(r.mastered) + ' من ' + AR(r.open) + ' بطاقة (أصبت فيها من أول مرة في يومين مختلفين)' : 'لا بطاقات بعد.';
 </script>'''
