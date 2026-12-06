@@ -260,8 +260,8 @@ function render() {
     h = layer(`<div class="title" id="well" style="margin-top:2vh">أحسنت</div>
       ${asked ? `<div class="cap">أصبت ${AR(score)} من ${AR(asked)} من أول محاولة</div>` : ''}
       <div class="sum slip sump3">${C.sumP3.map((r) => `<div><b>${r.label}</b><span class="q">${r.ex}</span></div>`).join('')}</div>
-      <div class="chbar">${prev ? `<a class="pill" href="#${prev}">${PREV} ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ${NEXT}</a>` : ''}</div>`,
-      `<a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
+      `,
+      `<div class="chbar">${prev ? `<a class="pill" href="#${prev}">${PREV} ${ALL[prev].title}</a>` : ''}<a class="pill" href="#${CID}/p">تمرّن</a>${nxt ? `<a class="pill" href="#${nxt}">${ALL[nxt].title} ${NEXT}</a>` : ''}</div><a class="next show" href="./" style="display:grid;place-items:center;text-decoration:none">إلى الفهرس</a><button class="again" id="nx">أعد الباب</button>`);
   }
   if (s.t === 'end' && C.isReview) h = layer(`<div class="title" id="well" style="margin-bottom:auto;margin-top:6vh">أحسنت</div>
       <div class="sum slip" style="padding:18px 22px">${C.sumText.map((r) => `<div><b>${r.label}</b><span class="stext">${r.text}</span></div>`).join('')}</div>
