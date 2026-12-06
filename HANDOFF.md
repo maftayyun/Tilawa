@@ -187,6 +187,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - Not checked: pdf.js reading the fields (running a downloaded pdf.js package was refused in this session). Acrobat and Preview were not tried either.
 - Noticed, not changed: TR-D's rule quote on the site is only «تفخيم (ر)» and TR-G's only «ترقق (ر)».
 - It is not sent. Dr. Ayman sends it to the author himself. Any further edit asks his permission first.
+- **Companion list «الأمثلة المتاحة»** (Dr. Ayman, 6 Dec: «قائمة تابعة لخرائط الدروس لكل درس الايات المسجلة والكودات التابعة لها سمي الملف الأمثلة المتاحة واجعل المثال المستخدم في الموقع بلون معين»), in the same folder: a PDF (47 pages, https://drive.google.com/file/d/1887B_V7fegFQfQO1hjH8BY7QU6ZD2nPy/view) and a Google Sheet «الأمثلة المتاحة (جدول)» (https://docs.google.com/spreadsheets/d/1FUA2V2IeMM5tvGNiZBdG4EZnzi7VTDcyPUk4bjcaoIU/edit). Every recorded clip, one row per code, in the maps' order: code, reader, mode, ayah (quran.json, recorded words underlined), speech check, used on the site. 571 clips (her 307, his 158 approved cuts, 106 MN- cuts); 391 used, in light green. 12 rows have no ayah (their words occur in several places). Built by `python3 -I site3/examples_list.py <dir with lesson.html> <out dir> <book dir>` (the book dir also needs minsh_pass.txt and `review-3_minshawi-new-cuts.csv` from Drive «Tilawa/review-3 (2 Dec 2026)»).
 
 **Not built:**
 - The chapter checkpoint (a recitation sent to the author).
