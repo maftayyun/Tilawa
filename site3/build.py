@@ -340,19 +340,6 @@ if REVIEW_LIVE:
     PAGES += ['progress.html', 'review.html']
 print('review pool:', len(rpool), 'cards', json.dumps(rlog, ensure_ascii=False))
 
-# P8 «type» (batch 3), a preview first: lesson-type.html (the lessons in the new fonts) and type-preview.html (today's
-# fonts beside the new ones). Not linked, not offline. The Complex's font file comes from <book dir>/fonts/, unchanged.
-if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18.ttf')):
-    import type_preview
-    fsrc = os.path.join(bookdir, 'fonts', type_preview.FONT_FILE)
-    type_preview.check_font(fsrc)
-    os.makedirs(os.path.join(out, 'type'), exist_ok=True)   # its own folder: not in the offline list until it goes live
-    shutil.copy(fsrc, os.path.join(out, 'type', type_preview.FONT_FILE))
-    open(os.path.join(out, 'lesson-type.html'), 'w', encoding='utf-8').write(type_preview.retype(open(os.path.join(out, 'lesson.html'), encoding='utf-8').read()))
-    open(os.path.join(out, 'type-preview.html'), 'w', encoding='utf-8').write(
-        type_preview.samples_page(ptpl, chapters, open(os.path.join(out, 'terms.html'), encoding='utf-8').read()))
-    print('type preview: lesson-type.html, type-preview.html')
-
 # P7: the checker's files, unchanged, in checker/ (the model, its tokens and licence, onnxruntime-web); not offline.
 # If Quran Lab revokes the licence: delete checker/ from gh-pages and <book dir>, and the checker goes (HANDOFF, «Batch 3»).
 if LIVE_CK:
@@ -365,6 +352,22 @@ os.makedirs(os.path.join(out, 'classic'), exist_ok=True)
 n = page.count("'audio/' +")
 assert n == 2, n
 open(os.path.join(out, 'classic', 'index.html'), 'w', encoding='utf-8').write(page.replace("'audio/' +", "'../audio/' +"))
+# P8 «type» (batch 3), live since 6 Dec (Dr. Ayman: «الخطوط تمام»): text in IBM Plex Sans Arabic, headings in Noto Kufi
+# Arabic, Quranic words in the King Fahd Complex's KFGQPC HAFS Uthmanic Script 0.18, unchanged (its licence forbids any
+# change), drawn at size-adjust 115% to match the earlier size. The font sits in assets/, so it joins the offline download.
+# Every built page except classic/ (the confirmed page stays as it was). <book dir>/fonts/UthmanicHafs1Ver18.ttf.
+if bookdir and os.path.exists(os.path.join(bookdir, 'fonts', 'UthmanicHafs1Ver18.ttf')):
+    import type_preview
+    fsrc = os.path.join(bookdir, 'fonts', type_preview.FONT_FILE)
+    type_preview.check_font(fsrc)
+    shutil.copy(fsrc, os.path.join(out, 'assets', type_preview.FONT_FILE))
+    for f in ['index.html', 'lesson.html', 'lesson-p3.html'] + PAGES:
+        fp = os.path.join(out, f)
+        if os.path.exists(fp):
+            t = type_preview.retype(open(fp, encoding='utf-8').read(), 'assets/')   # read first: opening for writing empties it
+            open(fp, 'w', encoding='utf-8').write(t)
+    print('fonts: KFGQPC Hafs, IBM Plex Sans Arabic, Noto Kufi Arabic on', 3 + len(PAGES), 'pages')
+
 # ---- works without internet once downloaded: manifest, icons, service worker, and the list of every file to keep ----
 import hashlib
 from PIL import Image

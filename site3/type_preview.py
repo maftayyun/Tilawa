@@ -1,4 +1,4 @@
-"""P8 «type» (batch 3): a preview of the new fonts. Dr. Ayman, 5 Dec (Q4): «ابحث في Quran.com او منصة فنار او غيرها إذا
+"""P8 «type» (batch 3): the new fonts, live since 6 Dec (Dr. Ayman: «الخطوط تمام»). Dr. Ayman, 5 Dec (Q4): «ابحث في Quran.com او منصة فنار او غيرها إذا
 لم تجد استعمل خط مجمع الملك فهد على مسؤوليتي». No open-licensed Hafs font was found, so the Quranic words use the
 King Fahd Complex's «KFGQPC HAFS Uthmanic Script» version 0.18 (UthmanicHafs1Ver18.ttf, Quran.com's copy at
 verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/), shipped as it is: its licence allows use, copy and
@@ -26,12 +26,13 @@ def check_font(path):
     assert hashlib.sha256(open(path, 'rb').read()).hexdigest() == FONT_SHA256, 'the Complex font file changed: ' + path
 
 
-def retype(html):
+def retype(html, folder='type/'):
+    # folder: where the page finds the font (assets/ once live, so it joins the offline download)
     html = re.sub(r'https://fonts\.googleapis\.com/css2\?family=Readex\+Pro[^"]*', GOOGLE.replace('&', '&amp;') if '&amp;' in html else GOOGLE, html, count=1)
     html = html.replace("'Readex Pro'", "'IBM Plex Sans Arabic'")
     html = html.replace("'Amiri Quran','Amiri',serif", "'KFGQPC Hafs',serif").replace("'Amiri Quran',serif", "'KFGQPC Hafs',serif")
     assert 'Readex' not in html and 'Amiri Quran' not in html.split('<script')[0], 'a font was left unchanged'
-    html = html.replace('<style>', '<style>' + CSS, 1)
+    html = html.replace('<style>', '<style>' + CSS.replace('url(type/', 'url(' + folder), 1)
     return html.replace('ࣱ', 'ٞ')
 
 
