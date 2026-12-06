@@ -18,6 +18,7 @@
    "title": "خريطة الدروس 01 — كلمات مفتاحيّة",
    "pages": 3,
    "boxes": 3,
+   "groups": 1,
    "text": 10,
    "lessons": 0,
    "fields": [
@@ -42,6 +43,7 @@
    "title": "خريطة الدروس 02 — الحروف المتحرّكة",
    "pages": 9,
    "boxes": 3,
+   "groups": 1,
    "text": 18,
    "lessons": 1,
    "fields": [
@@ -74,6 +76,7 @@
    "title": "خريطة الدروس 03 — الحروف السّاكنة",
    "pages": 17,
    "boxes": 6,
+   "groups": 2,
    "text": 43,
    "lessons": 2,
    "fields": [
@@ -132,8 +135,9 @@
    "num": "04",
    "cid": "tafkhim",
    "title": "خريطة الدروس 04 — التفخيم أو الترقيق",
-   "pages": 97,
+   "pages": 98,
    "boxes": 36,
+   "groups": 12,
    "text": 227,
    "lessons": 12,
    "fields": [
@@ -408,6 +412,7 @@
    "title": "خريطة الدروس 05 — الحروف المشدّدة",
    "pages": 16,
    "boxes": 6,
+   "groups": 2,
    "text": 38,
    "lessons": 2,
    "fields": [
@@ -463,6 +468,7 @@
    "title": "خريطة الدروس 06 — الحروف المعرّاة",
    "pages": 38,
    "boxes": 15,
+   "groups": 5,
    "text": 106,
    "lessons": 5,
    "fields": [
@@ -595,6 +601,7 @@
    "title": "خريطة الدروس 07 — الحروف المنوّنة",
    "pages": 43,
    "boxes": 18,
+   "groups": 6,
    "text": 111,
    "lessons": 6,
    "fields": [
@@ -735,6 +742,7 @@
    "title": "خريطة الدروس 08 — الأصوات المدّيّة",
    "pages": 62,
    "boxes": 36,
+   "groups": 12,
    "text": 192,
    "lessons": 12,
    "fields": [
@@ -974,6 +982,7 @@
    "title": "خريطة الدروس 09 — الوقف والسّكت",
    "pages": 12,
    "boxes": 6,
+   "groups": 2,
    "text": 29,
    "lessons": 2,
    "fields": [
@@ -1020,6 +1029,7 @@
    "title": "خريطة الدروس 10 — الابتداء",
    "pages": 52,
    "boxes": 27,
+   "groups": 9,
    "text": 142,
    "lessons": 9,
    "fields": [
