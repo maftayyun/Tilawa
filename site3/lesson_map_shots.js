@@ -22,7 +22,7 @@ const ORDER = ['haraka', 'sakin', 'tafkhim', 'shadda', 'muarra', 'tanwin', 'madd
       const { t, n } = steps[k];
       if (['chapter', 'cover', 'end'].includes(t)) continue;
       if (page === 'lesson-p3.html' && !['guess', 'worked', 'judge'].includes(t)) continue;
-      const items = ['rows', 'listen', 'pick'].includes(t) ? n : 1;   // a card of the hand-built chapters is an item of listen or pick
+      const items = ['rows', 'listen', 'pick', 'hear', 'verdict'].includes(t) ? n : 1;   // every item: a lesson's card or its own question in the chapter's shared steps
       for (let j = 0; j < items; j++) {
         await pg.evaluate(([k, j]) => { i = k; li = j; more = 0; render(); window.scrollTo(0, 0); }, [k, j]);
         await pg.waitForTimeout(700);

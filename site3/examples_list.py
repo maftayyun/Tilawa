@@ -37,15 +37,8 @@ def main(site, out, book):
         for s in ch['sections']:
             for r in s['recs']:
                 c = r['code']
-                if r['reader'] == 'minshawi' and c not in A.clip:
-                    # his approved cuts: the ayah from the list's context, the words from its note («الكلمة: …», «صِل: …»)
-                    w = r['note'].split('|')[0].split(':', 1)[-1].strip()
-                    A.clip[c] = '⟦%s⟧' % w
-                    A.clip[c + '#ctx'] = r['context']
                 rows.append([c, 'المنشاوي' if r['reader'] == 'minshawi' else 'المؤلّفة', 'رسب' if c in failed else 'نجح'])
     for r in csv.DictReader(open(os.path.join(book, 'review-3_minshawi-new-cuts.csv'), encoding='utf-8-sig')):
-        A.clip[r['code']] = '⟦%s⟧' % r['words']
-        A.clip[r['code'] + '#key'] = (int(r['sura']), int(r['ayah']))
         rows.append([r['code'], 'المنشاوي', 'نجح' if r['speech_check'] == 'pass' else 'رسب'])
     by = {}
     for code, who, chk in rows:
@@ -73,18 +66,10 @@ def main(site, out, book):
             continue
         tr = []
         for code, who, chk in lst:
-            base = re.sub(r'^MN-', '', code)
-            key = A.clip.get(code + '#key')
-            if key:
-                keys, span = [key], A.ayat.word_span(code, [key], A.text, A.clip)
-            else:
-                keys = A.ayat.locate(code, A.text, A.n, A.clip) or A.ayat.locate(base, A.text, A.n, A.clip)
-                span = A.ayat.word_span(code, keys, A.text, A.clip) if keys else None
-                if keys and not span:
-                    span = A.ayat.word_span(base, keys, A.text, A.clip)
+            keys, span = A.find([code])   # lesson_map.Ayat: the site's lookup, then the clip's source ayah or its number
             if keys:
                 words = ' '.join(A.text[k] for k in keys).split(' ')
-                where = 'سورة %s، %d' % (A.sura[keys[0][0]], keys[0][1]) + ('–%d' % keys[-1][1] if len(keys) > 1 else '')
+                where = A.where(keys)
                 ay = '<b>%s</b><br><span class="q">%s</span>' % (where, M.underline(words, span))
             else:
                 where, ay = '', '<span class="small">لم تُحدَّد الآية</span>'

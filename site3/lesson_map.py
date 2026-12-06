@@ -37,29 +37,29 @@ MERGE = {'L3-A1': 'L3-A', 'L3-A2': 'L3-A', 'L3-B1': 'L3-B', 'L3-B2': 'L3-B'}
 
 # التفخيم, as written on 5 Dec (one lesson per section; Claude's opinion and the options, our own words in her terms)
 TAFKHIM = [
-    ('TR-A', 'هذا القسم أطول أقسام الباب: ١٩ مثالًا لأربعة حروف. أقترح أن يبقى درسًا واحدًا لأن القاعدة واحدة للحروف الأربعة.',
+    ('TR-A', 'هذا القسم أطول أقسام الباب: ١٩ مثالًا لأربعة حروف. نقترح أن يبقى درسًا واحدًا لأن القاعدة واحدة للحروف الأربعة.',
      ['يبقى درسًا واحدًا', 'يُقسم درسين: (ص، ض) ثم (ط، ظ)']),
-    ('TR-B', 'أقترح درسًا مستقلًّا لحالات التفخيم الأربع في (ق، غ، خ).',
+    ('TR-B', 'نقترح درسًا مستقلًّا لحالات التفخيم الأربع في (ق، غ، خ).',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي «تفخيم نسبي»']),
     ('TR-C', 'درس قصير بالمثال المحلول وحده، بلا أسئلة، لأن الكتاب لا يسأل عن «تفخيم نسبي» حكمًا ثالثًا (قرار د. أيمن).',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    ('TR-D', 'أقترح درسًا مستقلًّا: (ر) تُفخّم وصلًا بالفتحة والضمة، وفوقها سكون بعد مفتوح أو مضموم أو همزة الوصل.',
+    ('TR-D', 'نقترح درسًا مستقلًّا: (ر) تُفخّم وصلًا بالفتحة والضمة، وفوقها سكون بعد مفتوح أو مضموم أو همزة الوصل.',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي (رۡ قبل ص، ط، ق)']),
-    ('TR-E', 'قاعدة قصيرة بأربعة أمثلة. أقترح أن تبقى درسًا مستقلًّا لأن شرطها (اتصال ص، ط، ق) يختلف عن الدرس السابق.',
+    ('TR-E', 'قاعدة قصيرة بأربعة أمثلة. نقترح أن تبقى درسًا مستقلًّا لأن شرطها (اتصال ص، ط، ق) يختلف عن الدرس السابق.',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    ('TR-F', 'أقترح درسًا مستقلًّا للوقف على (ر) بالتسكين بعد مفتوح أو مضموم أو ألف أو واو.',
+    ('TR-F', 'نقترح درسًا مستقلًّا للوقف على (ر) بالتسكين بعد مفتوح أو مضموم أو ألف أو واو.',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع درس «ر: تُفخّم»']),
-    ('TR-G', 'أقترح درسًا مستقلًّا لترقيق (ر). فيه ثلاثة أمثلة مسجّلة فقط، فيتكرّر مثال «خمّن» في سؤال «وحدك».',
+    ('TR-G', 'نقترح درسًا مستقلًّا لترقيق (ر). فيه ثلاثة أمثلة مسجّلة فقط، فيتكرّر مثال «خمّن» في سؤال «وحدك».',
      ['يبقى درسًا مستقلًّا', 'تُضاف أمثلة من الكتاب لها تسجيل']),
-    ('TR-H', 'ثلاثة أمثلة: الحكم فيها بحركة الحرف قبل الساكن. أقترح أن يبقى درسًا مستقلًّا قبل حالات رواية حفص.',
+    ('TR-H', 'ثلاثة أمثلة: الحكم فيها بحركة الحرف قبل الساكن. نقترح أن يبقى درسًا مستقلًّا قبل حالات رواية حفص.',
      ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي (حالات رواية حفص)']),
     ('TR-I', 'ثمانية أمثلة مختلفة الحكم. مثال «فِرۡقٖ» (تفخم أو ترقق) لا يدخل الأسئلة لأن حكمه ليس واحدًا.',
      ['يبقى درسًا مستقلًّا', 'يُقسم: ما يُفخّم، ثم ما يُرقّق']),
-    ('TR-J', 'أقترح درسًا مستقلًّا للام في لفظ الجلالة: تُفخّم في خمس حالات وتُرقّق في حالتين.',
+    ('TR-J', 'نقترح درسًا مستقلًّا للام في لفظ الجلالة: تُفخّم في خمس حالات وتُرقّق في حالتين.',
      ['يبقى درسًا مستقلًّا', 'يُقسم: التفخيم، ثم الترقيق']),
-    ('TR-K', 'أقترح درسًا مستقلًّا. ويمكن أن يأتي بعد الدرس الأول (ص، ض، ط، ظ) ليقابل ما يُفخّم دائمًا بما يُرقّق دائمًا.',
+    ('TR-K', 'نقترح درسًا مستقلًّا. ويمكن أن يأتي بعد الدرس الأول (ص، ض، ط، ظ) ليقابل ما يُفخّم دائمًا بما يُرقّق دائمًا.',
      ['يبقى في مكانه', 'يُنقل بعد الدرس الأول']),
-    ('TR-L', 'هذه القاعدة عن الرسم لا عن التفخيم، فليس فيها سؤال «تُفخّم أم تُرقّق؟». أقترح أن تبقى آخر الباب.',
+    ('TR-L', 'هذه القاعدة عن الرسم لا عن التفخيم، فليس فيها سؤال «تُفخّم أم تُرقّق؟». نقترح أن تبقى آخر الباب.',
      ['تبقى آخر الباب', 'تُنقل إلى باب آخر: ____']),
 ]
 LESSONS = TAFKHIM   # the name the 5 Dec map used
@@ -94,6 +94,10 @@ VERDICT = {
 MIX = {'L3-B': 'L3-A', 'L4-C': 'L4-A', 'L6-H': 'L6-G'}
 # the time her rule gives the whole section, for «كم زمن لفظ الأحمر؟» on cards whose caption does not state it
 TIME_RULE = {'MD-A': 'حركتان', 'MD-I': '4 حركات', 'MD-K': '6 حركات', 'MD-L': '6 حركات'}
+# sections whose quoted rule is only a heading: her conditions are a column of her table (course.json tables), quoted too
+COND = {'TR-D', 'TR-G'}
+# a card our view must flag by hand (Dr. Ayman, 6 Dec: the book row's number does not match the clip's ayah)
+CARD_NOTE = {'MD-C-02': 'رقم الآية «١٥» في صفّ الكتاب لا يوافق آية التسجيل (سورة الأنعام، الآية 25). سيُحذف الرقم من الموقع (قرار د. أيمن). نرجو أن تخبرينا: أيّ الموضعين أردتِ؟'}
 # no usable example: no steps are proposed, and the page says why
 NONE = {
     'MD-H': 'لا مثال صالح للخطوات: الكلمة واحدة في رواية حفص كما تقول القاعدة، وعلى الموقع بطاقتها وحدها بصوت المنشاوي (MN-MD-H-01-W). فلا «خمّن» ولا «انظر هنا» ولا «وحدك».',
@@ -102,65 +106,65 @@ NONE = {
 
 # the other chapters, one lesson per section: Claude's opinion and the options (our own words, in her terms)
 OTHER = {
-    'L2-A': ('الباب قاعدة واحدة بحالتين (وصلًا، وقفًا)، فأقترح أن يبقى درسًا واحدًا. على الموقع اليوم سطر «رسمًا» وحده من القاعدة؛ وأقترح أن تظهر معه فقرتا «وصلًا» و«وقفًا» بنصّهما (من بنود المراجعة الثالثة المفتوحة).',
+    'L2-A': ('الباب قاعدة واحدة بحالتين (وصلًا، وقفًا)، فنقترح أن يبقى درسًا واحدًا. على الموقع اليوم سطر «رسمًا» وحده من القاعدة؛ ونقترح أن تظهر معه فقرتا «وصلًا» و«وقفًا» بنصّهما (من بنود المراجعة الثالثة المفتوحة).',
              ['يبقى درسًا واحدًا', 'يُقسم درسين: وصلًا، ثم وقفًا']),
-    'L3-A': ('أقترح أن يصير الباب درسين: المهتزّة ثم الثابتة. سؤال «يهتزّ أم يثبت؟» موجود اليوم في آخر الباب للنوعين معًا؛ وفي الدرسين يأتي على أمثلة كل درس.',
+    'L3-A': ('نقترح أن يصير الباب درسين: المهتزّة ثم الثابتة. سؤال «يهتزّ أم يثبت؟» موجود اليوم في آخر الباب للنوعين معًا؛ وفي الدرسين يأتي على أمثلة كل درس.',
              ['درس مستقل للمهتزّة', 'يبقى الباب درسًا واحدًا كما هو اليوم']),
     'L3-B': ('في الدرس الثاني يأتي «انظر هنا» بمثال يثبت ومثال يهتزّ من الدرس الأول، فيقارن المتعلّم بين النوعين.',
              ['درس مستقل للثابتة', 'يُدمج مع الدرس السابق']),
-    'L3-C': ('أقترح درسًا مستقلًّا: الحرف المشدّد حرفان، الأول ساكن والثاني متحرك. سؤال «أيّها قرأت؟» على أمثلته موجود اليوم في آخر الباب؛ وأقترح أن يأتي بعد أمثلته مباشرة.',
+    'L3-C': ('نقترح درسًا مستقلًّا: الحرف المشدّد حرفان، الأول ساكن والثاني متحرك. سؤال «أيّها قرأت؟» على أمثلته موجود اليوم في آخر الباب؛ ونقترح أن يأتي بعد أمثلته مباشرة.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس (نّ، مّ)']),
-    'L3-D': ('أقترح درسًا مستقلًّا لأن زمن الحرف الأول هنا حركتان، لا «حركة + بعض حركة». فيه ١١ مثالًا.',
+    'L3-D': ('نقترح درسًا مستقلًّا لأن زمن الحرف الأول هنا حركتان، لا «حركة + بعض حركة». فيه ١١ مثالًا.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L4-A': ('أكبر أقسام الباب (١٦ مثالًا). أقترح درسًا مستقلًّا، و«وقفًا» (تُلفظ بالتّسكين) يأتي في المثال المحلول نفسه.',
+    'L4-A': ('أكبر أقسام الباب (١٦ مثالًا). نقترح درسًا مستقلًّا، و«وقفًا» (تُلفظ بالتّسكين) يأتي في المثال المحلول نفسه.',
              ['يبقى درسًا واحدًا', 'يُقسم: وصلًا، ثم وقفًا']),
-    'L4-B': ('استثناء الحالة الأولى. أقترح درسًا قصيرًا بعدها مباشرة: الحكم واحد (لا تُلفظ)، والفرق في لفظ الواو والياء.',
+    'L4-B': ('استثناء الحالة الأولى. نقترح درسًا قصيرًا بعدها مباشرة: الحكم واحد (لا تُلفظ)، والفرق في لفظ الواو والياء.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L4-C': ('هنا يتغيّر الحكم: تُلفظ ن المعرّاة بزمن حركتين. أقترح أن يأتي «انظر هنا» بمثال من هذا الدرس ومثال من الحالة الأولى، ليقارن المتعلّم.',
+    'L4-C': ('هنا يتغيّر الحكم: تُلفظ ن المعرّاة بزمن حركتين. نقترح أن يأتي «انظر هنا» بمثال من هذا الدرس ومثال من الحالة الأولى، ليقارن المتعلّم.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس الميم المعرّاة']),
-    'L4-D': ('ثلاثة أمثلة فقط. أقترح أن يبقى درسًا قصيرًا، أو يُدمج مع درس النون المعرّاة لأن الزمن واحد (حركتان).',
+    'L4-D': ('ثلاثة أمثلة فقط. نقترح أن يبقى درسًا قصيرًا، أو يُدمج مع درس النون المعرّاة لأن الزمن واحد (حركتان).',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L4-E': ('أربعة أمثلة في الكتاب، اثنان منها مسجّلان: تُلفظ طـ بالتّسكين دون اهتزاز. أقترح درسًا قصيرًا آخر الباب.',
+    'L4-E': ('أربعة أمثلة في الكتاب، اثنان منها مسجّلان: تُلفظ طـ بالتّسكين دون اهتزاز. نقترح درسًا قصيرًا آخر الباب.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس آخر: ____']),
-    'L5-A': ('أول دروس الباب، وفيه تعريف التنوين المتتابع «رسمًا». أقترح أن يبقى التعريف في رأس هذا الدرس، ثم أمثلته.',
+    'L5-A': ('أول دروس الباب، وفيه تعريف التنوين المتتابع «رسمًا». نقترح أن يبقى التعريف في رأس هذا الدرس، ثم أمثلته.',
              ['يبقى درسًا مستقلًّا', 'يُفصل التعريف في درس قصير قبله']),
-    'L5-B': ('أقترح درسًا مستقلًّا: الواو والياء بعد التنوين المتتابع.',
+    'L5-B': ('نقترح درسًا مستقلًّا: الواو والياء بعد التنوين المتتابع.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L5-C': ('أقترح درسًا مستقلًّا: يليه متحرك دون تشديد، وزمن ن التنوين حركتان.',
+    'L5-C': ('نقترح درسًا مستقلًّا: يليه متحرك دون تشديد، وزمن ن التنوين حركتان.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L5-D': ('أقترح درسًا مستقلًّا للتنوين مع (م) يليه البا، وفيه تعريفه «رسمًا».',
+    'L5-D': ('نقترح درسًا مستقلًّا للتنوين مع (م) يليه البا، وفيه تعريفه «رسمًا».',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس آخر: ____']),
-    'L5-E': ('أول درسي التنوين المتراكب، وفيه تعريفه «رسمًا». أقترح أن يبقى درسًا مستقلًّا.',
+    'L5-E': ('أول درسي التنوين المتراكب، وفيه تعريفه «رسمًا». نقترح أن يبقى درسًا مستقلًّا.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي']),
-    'L5-F': ('أقترح درسًا مستقلًّا: يليه همزة الوصل، فتُلفظ ن التنوين بالكسرة وصلًا.',
+    'L5-F': ('نقترح درسًا مستقلًّا: يليه همزة الوصل، فتُلفظ ن التنوين بالكسرة وصلًا.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'MD-A': ('أول دروس الباب: الأصوات المدّيّة الخالية من الإشارات بزمن حركتين. السؤال المناسب هنا «كم زمن لفظ الأحمر؟» بالخرز. تعليق بطاقاته اليوم لا يذكر الزمن، فلا تدخل «مراجعة اليوم»؛ وأقترح أن يُؤخذ الجواب من قاعدتك.',
+    'MD-A': ('أول دروس الباب: الأصوات المدّيّة الخالية من الإشارات بزمن حركتين. السؤال المناسب هنا «كم زمن لفظ الأحمر؟» بالخرز. تعليق بطاقاته اليوم لا يذكر الزمن، فلا تدخل «مراجعة اليوم»؛ ونقترح أن يُؤخذ الجواب من قاعدتك.',
              ['يبقى درسًا مستقلًّا', 'يُقسم: وصلًا، ثم وقفًا']),
-    'MD-B': ('مثالان. أقترح أن تأتي الصلة الكبرى بعده مباشرة، كما طلبتِ في المراجعة الثالثة، ويبقيا درسين.',
+    'MD-B': ('مثالان. نقترح أن تأتي الصلة الكبرى بعده مباشرة، كما طلبتِ في المراجعة الثالثة، ويبقيا درسين.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي (الصلة الكبرى)']),
-    'MD-J': ('مثالان، بعد الصلة الصغرى كما طلبتِ. الفرق بينهما في الزمن (حركتان، ٤ حركات)، فأقترح سؤال الزمن بالخرز.',
+    'MD-J': ('مثالان، بعد الصلة الصغرى كما طلبتِ. الفرق بينهما في الزمن (حركتان، ٤ حركات)، فنقترح سؤال الزمن بالخرز.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'MD-C': ('الحكم هنا للوقف: ٢ أو ٤ أو ٦ حركات جوازًا، فلا جواب واحد لسؤال الزمن على «قِف». أقترح سؤال الزمن على «صِل» وحده (حركتان)، و«أيّها قرأت؟».',
+    'MD-C': ('الحكم هنا للوقف: ٢ أو ٤ أو ٦ حركات جوازًا، فلا جواب واحد لسؤال الزمن على «قِف». نقترح سؤال الزمن على «صِل» وحده (حركتان)، و«أيّها قرأت؟».',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي (واو أو يا ساكنتان)']),
-    'MD-D': ('مثل الدرس السابق: الوقف ٢ أو ٤ أو ٦ حركات جوازًا، فسؤال الزمن على «صِل» وحده. أقترح أن يُدمجا، أو يبقيا متتاليين.',
+    'MD-D': ('مثل الدرس السابق: الوقف ٢ أو ٤ أو ٦ حركات جوازًا، فسؤال الزمن على «صِل» وحده. نقترح أن يُدمجا، أو يبقيا متتاليين.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'MD-E': ('الحكم واضح: لا تُلفظ وصلًا بهمزة الوصل، وتُلفظ وقفًا بزمن حركتين. أقترح خطوات «خمّن أولًا» و«انظر هنا» على الوصل.',
+    'MD-E': ('الحكم واضح: لا تُلفظ وصلًا بهمزة الوصل، وتُلفظ وقفًا بزمن حركتين. نقترح خطوات «خمّن أولًا» و«انظر هنا» على الوصل.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس الصفر المستدير']),
-    'MD-F': ('ثمانية أمثلة في الكتاب، ستة منها مسجّلة، والحكم واحد: لا تُلفظ وصلًا أو وقفًا. أقترح درسًا مستقلًّا.',
+    'MD-F': ('ثمانية أمثلة في الكتاب، ستة منها مسجّلة، والحكم واحد: لا تُلفظ وصلًا أو وقفًا. نقترح درسًا مستقلًّا.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس الصفر المستطيل']),
     'MD-G': ('مثالان: لا تُلفظ الألف وصلًا، وتُلفظ وقفًا بزمن حركتين. لقلّة الأمثلة يتكرّر مثال «خمّن» في «وحدك».',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'MD-H': ('أقترح أن تبقى بطاقة واحدة بلا أسئلة، أو تُضمّ إلى درس قريب.',
+    'MD-H': ('نقترح أن تبقى بطاقة واحدة بلا أسئلة، أو تُضمّ إلى درس قريب.',
              ['تبقى بطاقة في درس الصفر المستطيل', 'تبقى درسًا مستقلًّا من بطاقة واحدة']),
-    'MD-I': ('أربع حركات، في ثمانية أمثلة من حالات مختلفة. أقترح سؤال «كم زمن لفظ الأحمر؟» بالخرز في الدرس.',
+    'MD-I': ('أربع حركات، في ثمانية أمثلة من حالات مختلفة. نقترح سؤال «كم زمن لفظ الأحمر؟» بالخرز في الدرس.',
              ['يبقى درسًا واحدًا', 'يُقسم حسب الحالات']),
-    'MD-K': ('ست حركات وسط الكلمة. أقترح سؤال الزمن ليفرّق المتعلّم بينه وبين الدرس السابق (٤ حركات).',
+    'MD-K': ('ست حركات وسط الكلمة. نقترح سؤال الزمن ليفرّق المتعلّم بينه وبين الدرس السابق (٤ حركات).',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
     'MD-L': ('ست حركات. ثلاثة أمثلة في الكتاب، اثنان منها مسجّلان بصوت المنشاوي. وفي المراجعة الثالثة بند مفتوح عن كتابة الحروف في الجواب.',
              ['يبقى آخر الباب', 'يُنقل إلى مكان آخر: ____']),
-    'WS-A': ('على الموقع اليوم: الإشارات الخمس، ثم كل إشارة في آيتها، ثم سؤال «ماذا تفعل عند الإشارة الحمراء؟». أقترح أن يبقى درسًا واحدًا، لأن الإشارات تُفهم بالمقارنة بينها.',
+    'WS-A': ('على الموقع اليوم: الإشارات الخمس، ثم كل إشارة في آيتها، ثم سؤال «ماذا تفعل عند الإشارة الحمراء؟». نقترح أن يبقى درسًا واحدًا، لأن الإشارات تُفهم بالمقارنة بينها.',
              ['يبقى درسًا واحدًا', 'يُقسم درسين: ثلاث إشارات، ثم إشارتان']),
-    'WS-B': ('على الموقع موضع واحد من مواضع السّكت الخمسة؛ وبطاقات المواضع الأربعة الأخرى من بنود المراجعة الثالثة المفتوحة. أقترح سؤال «اسمع: وصلت أم وقفت؟» على تسجيلات السّكت.',
+    'WS-B': ('على الموقع موضع واحد من مواضع السّكت الخمسة؛ وبطاقات المواضع الأربعة الأخرى من بنود المراجعة الثالثة المفتوحة. نقترح سؤال «اسمع: وصلت أم وقفت؟» على تسجيلات السّكت.',
              ['يبقى درسًا مستقلًّا بالمواضع الخمسة', 'يبقى بموضع واحد كما اليوم']),
     'L6-A': ('ثلاثة أمثلة بتسجيل «ابدأ». درس قصير يفتح الباب.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي']),
@@ -168,17 +172,17 @@ OTHER = {
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
     'L6-C': ('ثلاثة أمثلة: الابتداء بالحرف المتحرك من المشدّد. درس قصير.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L6-D': ('أول دروس همزة الوصل: «أل التعريف»، وفيه تعريف همزة الوصل «رسمًا». أقترح أن يبقى التعريف في رأسه.',
+    'L6-D': ('أول دروس همزة الوصل: «أل التعريف»، وفيه تعريف همزة الوصل «رسمًا». نقترح أن يبقى التعريف في رأسه.',
              ['يبقى درسًا مستقلًّا', 'يُفصل التعريف في درس قصير قبله']),
-    'L6-E': ('٢١ مثالًا للأسماء السبعة، أطول أقسام الباب. أقترح أن يُعرض مثال لكل اسم، والباقي تحت «أمثلة أخرى».',
+    'L6-E': ('٢١ مثالًا للأسماء السبعة، أطول أقسام الباب. نقترح أن يُعرض مثال لكل اسم، والباقي تحت «أمثلة أخرى».',
              ['يبقى بأمثلته كلها', 'مثال لكل اسم، والباقي تحت «أمثلة أخرى»']),
     'L6-F': ('الأفعال الأربعة: «صِل» (همزة الوصل لا تُلفظ) و«ابدأ». سؤال «أيّها قرأت؟» موجود اليوم في آخر الباب على مثالين منه.',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع درس الأسماء السبعة']),
-    'L6-G': ('الحكم بحركة الحرف الذي يلي الساكن. أقترح خطوات «خمّن أولًا» و«انظر هنا» على «ابدأ».',
+    'L6-G': ('الحكم بحركة الحرف الذي يلي الساكن. نقترح خطوات «خمّن أولًا» و«انظر هنا» على «ابدأ».',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس التالي (بعده ضمة)']),
     'L6-H': ('يقابل الدرس السابق: «انظر هنا» بمثال منه (همزة + ضمة) ومثال من الدرس السابق (همزة + كسرة).',
              ['يبقى درسًا مستقلًّا', 'يُدمج مع الدرس السابق']),
-    'L6-I': ('أقترح أن يُسجّل «ابدأ» للمثالين من جديد، ثم يُبنى الدرس.',
+    'L6-I': ('نقترح أن يُسجّل «ابدأ» للمثالين من جديد، ثم يُبنى الدرس.',
              ['يُسجّل الابتداء من جديد ثم يُبنى الدرس', 'تبقى البطاقتان بالوصل فقط']),
 }
 
@@ -289,7 +293,7 @@ def chapter_lessons(cid, ch, course, pool):
             pairs = step_codes(st)
             s = sec(sid_of(pairs[0][0]))
             s['rows'] = st
-            s['shot'].setdefault(t, k_)
+            s['shot'].setdefault(t, (k_, 0))
             for li, it in enumerate(st['items']):
                 s['items'].append((k_, li, it))
                 for a in it['acts']:
@@ -304,7 +308,7 @@ def chapter_lessons(cid, ch, course, pool):
             shared_k[t] = k_
             continue
         if t in ('mq', 'marks'):
-            sec('WS-A')['shot'].setdefault(t, k_)
+            sec('WS-A')['shot'].setdefault(t, (k_, 0))
             sec('WS-A')['live'].append((t, len(st.get('items') or st.get('marks') or []), []))
             continue
         pairs = step_codes(st)
@@ -313,7 +317,8 @@ def chapter_lessons(cid, ch, course, pool):
             by.setdefault(sid_of(c), []).append((c, w))
         for sid, ps in by.items():
             s = sec(sid)
-            s['shot'].setdefault(t, k_)
+            mine = {c for c, _ in ps}   # the lesson's own item in a step the whole chapter shares (hear, verdict, pick, listen)
+            s['shot'].setdefault(t, (k_, next((j for j, x in enumerate(st.get('items', [])) if x.get('code') in mine), 0)))
             for c, _ in ps:   # in listen and pick a card is one item of the step
                 li = next((j for j, x in enumerate(st.get('items', [])) if x.get('code') == c), 0) if t in ('listen', 'pick') else 0
                 s['at'].setdefault(c, (k_, li))
@@ -330,7 +335,7 @@ def chapter_lessons(cid, ch, course, pool):
         s = secs[sid]
         for t in shared:
             s['live'].insert(0, (t, 0, []))
-            s['shot'][t] = shared_k[t]
+            s['shot'][t] = (shared_k[t], 0)
         if s['rows']:
             title, quote = s['rows']['tag'], s['rows']['quote']
         else:
@@ -341,7 +346,20 @@ def chapter_lessons(cid, ch, course, pool):
                 assert p.startswith(head), (sid, k, p[:30])
                 quote.append(q(p))
         times = [it for it in pool if it['k'] == 'time' and sid_of(it['code']) == sid]
-        s.update(title=title, quote=quote, times=times)
+        cond, r3 = [], False
+        if s['rows']:
+            from book_chapters import RULES, has_quran
+            # her own words, as edited at her review-3 request (fixes.py), differ from the book's paragraphs
+            raw = ' '.join(paras[a][b] for a, b in RULES.get(sid, []))
+            flat = lambda t: re.sub(r'[\s\u0640*]+', '', re.sub(r'\(\s*\)', '', plain(t)))
+            r3 = flat(' '.join(quote)) != flat(raw)
+            if sid in COND:   # the rule is only a heading; her conditions are a column of her table
+                tab = next(t for c in course['chapters'] for x in c['sections'] if x['id'] == sid for t in x['tables'])
+                for row in tab[1:]:
+                    cells = [x.strip() for x in row if x.strip()]
+                    words = [x for x in cells if has_quran(x)]
+                    cond += [(x, words[0] if words else '') for x in cells if not has_quran(x)]
+        s.update(title=title, quote=quote, times=times, cond=cond, r3=r3)
         s['prop'] = proposals(cid, s, secs)
         out.append(s)
     return out
@@ -492,35 +510,83 @@ def underline(words, span):
 
 
 class Ayat:
+    """Each clip's ayah from quran.json. ayat.locate (the site's own lookup, left unchanged so a site build is unaffected)
+    first; then, for the maps only: an MN- cut's source ayah (review-3 csv), al-Minshawi's approved cuts from the approved
+    list's context and note, and the ayah number at the end of a clip's context when its words occur in several places."""
+    AR = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+
     def __init__(self, book):
-        import ayat
+        import ayat, csv
         self.ayat = ayat
         self.text, self.n, self.clip = ayat.load(book)
         Q = json.load(open(os.path.join(book, 'quran.json'), encoding='utf-8'))
         self.sura = {s['id']: s['name'] for s in Q}
+        self.key, self.ctx = {}, {}
+        course = json.load(open(os.path.join(book, 'course.json'), encoding='utf-8'))
+        for ch in course['chapters']:
+            for sec in ch['sections']:
+                for r in sec['recs']:
+                    self.ctx[r['code']] = r['context']
+                    if r['code'] not in self.clip:   # his approved cuts: the words from the note («الكلمة: …», «صِل: …»)
+                        self.clip[r['code']] = '⟦%s⟧' % r['note'].split('|')[0].split(':', 1)[-1].strip()
+                        self.clip[r['code'] + '#ctx'] = r['context']
+        mn = os.path.join(book, 'review-3_minshawi-new-cuts.csv')
+        if os.path.exists(mn):
+            for r in csv.DictReader(open(mn, encoding='utf-8-sig')):
+                self.key[r['code']] = (int(r['sura']), int(r['ayah']))
+                self.clip.setdefault(r['code'], '⟦%s⟧' % r['words'])
+
+    def where(self, keys):
+        if len(keys) > 1:
+            return 'سورة %s، الآيتان %d و%d' % (self.sura[keys[0][0]], keys[0][1], keys[-1][1])
+        return 'سورة %s، الآية %d' % (self.sura[keys[0][0]], keys[0][1])
+
+    def by_number(self, code):
+        """The ayah whose number ends the clip's context, among the ayat holding its words."""
+        ctx = self.ctx.get(code) or self.ctx.get(re.sub(r'^MN-', '', code)) or ''
+        m = re.search(r'([٠-٩0-9]+)\s*$', ctx.strip())
+        if not m:
+            return None
+        num = int(m.group(1).translate(self.AR))
+        words = self.ayat.strip(self.clip.get(code + '#ctx') or self.clip.get(code) or ctx)
+        hits = [k for k, v in self.n.items() if k[1] == num and words and words in v]
+        if not hits:   # the whole context: the clip's own words may be a few
+            whole = self.ayat.strip(ctx)
+            hits = [k for k, v in self.n.items() if k[1] == num and whole and whole in v]
+        if len(hits) == 1:
+            return [hits[0]]
+        # last: among the ayat with that number, the one sharing most of the context's words (spellings differ a little)
+        cw = set(self.ayat.strip(ctx).split())
+        if len(cw) < 4:
+            return None
+        score = sorted(((len(cw & set(v.split())) / len(cw), k) for k, v in self.n.items() if k[1] == num), reverse=True)
+        if score and score[0][0] >= 0.6 and (len(score) == 1 or score[1][0] < score[0][0] - 0.3):
+            return [score[0][1]]
+        return None
+
+    def find(self, codes):
+        """(keys, span) for a card or a clip, or (None, None)."""
+        for c in codes:
+            base = re.sub(r'^MN-', '', c)
+            for cc in (c, base):
+                k = ([self.key[cc]] if cc in self.key else None) or self.ayat.locate(cc, self.text, self.n, self.clip) or self.by_number(cc)
+                if k:
+                    span = self.ayat.word_span(cc, k, self.text, self.clip) or (self.ayat.word_span(base, k, self.text, self.clip) if cc != base else None)
+                    return k, span
+        return None, None
 
     def of(self, codes, ay=None):
-        """(html, located) for a card: its ayah from quran.json with the card's words underlined."""
-        keys = span = None
+        """The ayah block for a card: sura and ayah, the text from quran.json with the card's words underlined."""
         if ay:
             keys = [(ay['s'], ay['a'] + k) for k in range(ay.get('n', 1))]
             span = ay.get('w')
         else:
-            for c in codes:
-                base = re.sub(r'^MN-', '', c)
-                for cc in (c, base):
-                    k = self.ayat.locate(cc, self.text, self.n, self.clip)
-                    if k:
-                        keys, span = k, self.ayat.word_span(cc, k, self.text, self.clip)
-                        break
-                if keys:
-                    break
+            keys, span = self.find(codes)
         if not keys:
             return None
         words = ' '.join(self.text[k] for k in keys).split(' ')
-        where = 'سورة %s، الآية %d' % (self.sura[keys[0][0]], keys[0][1]) + ('–%d' % keys[-1][1] if len(keys) > 1 else '')
         return '<div class="ayah"><b>%s</b>%s<br><span class="q">%s</span></div>' % (
-            where, '' if span else ' <span class="small">(لم تُحدَّد كلمات البطاقة في الآية)</span>', underline(words, span))
+            self.where(keys), '' if span else ' <span class="small">(لم تُحدَّد كلمات البطاقة في الآية)</span>', underline(words, span))
 
 
 def shot_html(shots, key, alt='لا لقطة'):
@@ -594,6 +660,9 @@ def card_view(sid, codes, roles, left_out, ayah_ok, has_clip):
     gone = [c for c in left_out if c[:-2] in pre and c not in codes and 'MN-' + c not in codes]
     if gone:
         v.append('تسجيل %s لهذا المثال لم يجتز فحص الكلام، فليس على البطاقة.' % '، '.join('«%s» (%s)' % (MODE.get(c[-1], c[-1]), c) for c in gone))
+    for k, note in CARD_NOTE.items():
+        if any(re.sub(r'^MN-', '', c).startswith(k) for c in codes):
+            v.append(note)
     if has_clip and not ayah_ok:
         v.append('لم نحدّد آيته: كلماته في أكثر من موضع.')
     return ' '.join(v) or 'لا ملاحظة.'
@@ -601,13 +670,13 @@ def card_view(sid, codes, roles, left_out, ayah_ok, has_clip):
 
 def rule_view(sid, hand):
     if hand:
-        return 'اخترنا هذه الفقرات من الكتاب بأيدينا، لأن هذا الباب على الموقع لا يقتبس القاعدة كاملة. أرجو التأكد أنها القاعدة كاملة.'
+        return 'اخترنا هذه الفقرات من الكتاب بأيدينا، لأن هذا الباب على الموقع لا يقتبس القاعدة كاملة. نرجو التأكد أنها القاعدة كاملة.'
     from book_chapters import RULES
     other = {s for s, _ in RULES.get(sid, []) if s != sid}
     if other:
-        return 'جزء من هذا النص تحت القسم المجاور في الكتاب (%s)؛ أخذناه لأنه قاعدة هذا القسم. أرجو التأكد.' % '، '.join(sorted(other))
-    if sid in ('TR-D', 'TR-G'):
-        return 'النص هنا عنوان القاعدة وحده كما على الموقع. هل نضيف الفقرة التي تليه؟'
+        return 'جزء من هذا النص تحت القسم المجاور في الكتاب (%s)؛ أخذناه لأنه قاعدة هذا القسم. نرجو التأكد.' % '، '.join(sorted(other))
+    if sid in COND:
+        return 'القاعدة على الموقع عنوانها وحده، وشروطها في عمود من جدولك نقلناه هنا بنصّه. نرجو أن تخبرينا: هل نعرض هذه الشروط مع القاعدة في الدرس؟'
     return 'لا ملاحظة.'
 
 
@@ -618,7 +687,12 @@ def lesson_points(B, ch_title, k, n, L, opinion, opts, ctx):
     hand = not L['rows']
     tv = ('العنوان من عنوان القسم في الكتاب%s. نوصي بإبقائه.' % ('، ويجمع جدولي القسم' if sid in ('L3-A', 'L3-B') else '')) if hand else 'هو عنوان القسم كما على الموقع اليوم. نوصي بإبقائه.'
     B.point(head, '<b class="h">الدرس %d · عنوانه</b><h2>%s</h2>' % (k, L['title']), tv, '%s-title' % sid, newpage=True)
-    B.point(head, '<b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">%s</div>' % '<br>'.join(L['quote']), rule_view(sid, hand), '%s-rule' % sid)
+    rule = '<br>'.join(L['quote'])
+    if L.get('cond'):
+        rule += '<br><b>ومن جدولك:</b><br>' + '<br>'.join('– %s%s' % (c, ': <span class="q">%s</span>' % w if w else '') for c, w in L['cond'])
+    if L.get('r3'):
+        rule += '<br><span class="small">(بتعديلك في المراجعة الثالثة)</span>'
+    B.point(head, '<b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">%s</div>' % rule, rule_view(sid, hand), '%s-rule' % sid)
     if sid in NONE:
         B.add('<div class="warn">%s</div>' % NONE[sid], head)
     # the cards
@@ -741,30 +815,79 @@ def render(B, path):
             w.text_fontsize = 10
             w.field_label = 'ملاحظتك'
         page.add_widget(w)
+    groups = make_radio(doc)   # each option group: one choice only
     doc.save(path + '.tmp', garbage=3, deflate=True); doc.close(); os.replace(path + '.tmp', path)
     check_fields(path, len(boxes))
     os.remove(src)
-    return {'pages': res['n'], 'boxes': sum(b['check'] for b in boxes), 'text': sum(not b['check'] for b in boxes),
+    return {'pages': res['n'], 'boxes': sum(b['check'] for b in boxes), 'text': sum(not b['check'] for b in boxes), 'groups': len(groups),
             'dense': res['dense'], 'bytes': os.path.getsize(path)}
 
 
-def check_fields(pdf, n):
-    """Fill every field in a copy, save, reopen and read each value back."""
-    doc = pymupdf.open(pdf)
-    seen = 0
+def make_radio(doc, pat=re.compile(r'^(.*)-o(\d+)$')):
+    """Turns each set of tick boxes «<name>-oN» into one radio field «<name>-choice» (one choice only): a parent field
+    with the boxes as its kids, each kid's on-state named oN."""
+    groups = {}
     for page in doc:
         for w in page.widgets():
-            w.field_value = w.on_state() if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else 'تجربة ' + w.field_name
-            w.update()
+            m = pat.match(w.field_name or '')
+            if m and w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX:
+                groups.setdefault(m.group(1), []).append((int(m.group(2)), w.xref))
+    cat = doc.pdf_catalog()
+    t, fields = doc.xref_get_key(cat, 'AcroForm/Fields')
+    refs = re.findall(r'(\d+) 0 R', fields)
+    for name, kids in groups.items():
+        kids.sort()
+        parent = doc.get_new_xref()
+        doc.update_object(parent, '<< /FT /Btn /Ff 49152 /T (%s-choice) /V /Off /Kids [%s] >>' % (name, ' '.join('%d 0 R' % x for _, x in kids)))
+        for j, x in kids:
+            for k in ('FT', 'T', 'Ff', 'V', 'DV', 'TU'):
+                doc.xref_set_key(x, k, 'null')
+            doc.xref_set_key(x, 'Parent', '%d 0 R' % parent)
+            for ap in ('AP/N', 'AP/D'):
+                tt, v = doc.xref_get_key(x, ap)
+                if tt == 'dict':
+                    on = [s for s in re.findall(r'/(\w+)\s', v) if s != 'Off']
+                    if on:
+                        doc.xref_set_key(x, ap, v.replace('/' + on[0] + ' ', '/o%d ' % j))
+            doc.xref_set_key(x, 'AS', '/Off')
+            if str(x) in refs:
+                refs.remove(str(x))
+        refs.append(str(parent))
+    doc.xref_set_key(cat, 'AcroForm/Fields', '[%s]' % ' '.join('%s 0 R' % r for r in refs))
+    return groups
+
+
+def check_fields(pdf, n):
+    """Fill every field in a copy (each radio group: its last option), save, reopen and read each value back."""
+    doc = pymupdf.open(pdf)
+    seen, pick = 0, {}
+    for page in doc:
+        for w in page.widgets():
             seen += 1
+            if w.field_type == pymupdf.PDF_WIDGET_TYPE_RADIOBUTTON:
+                pick[w.field_name] = w.xref
+    for page in doc:
+        for w in page.widgets():
+            if w.field_type == pymupdf.PDF_WIDGET_TYPE_RADIOBUTTON:
+                if pick[w.field_name] == w.xref:
+                    w.field_value = w.on_state(); w.update()
+            else:
+                w.field_value = w.on_state() if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else 'تجربة ' + w.field_name
+                w.update()
     assert seen == n, (seen, n)
     tmp = pdf + '.filltest.pdf'
     doc.save(tmp); doc.close()
     doc = pymupdf.open(tmp)
+    on = {}
     for page in doc:
         for w in page.widgets():
-            ok = (w.field_value not in (False, 'Off', '', None)) if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else (w.field_value == 'تجربة ' + w.field_name)
-            assert ok, ('field not filled', w.field_name, w.field_value)
+            if w.field_type == pymupdf.PDF_WIDGET_TYPE_RADIOBUTTON:
+                if doc.xref_get_key(w.xref, 'AS')[1] != '/Off':
+                    on.setdefault(w.field_name, []).append(w.xref)
+            else:
+                ok = (w.field_value not in (False, 'Off', '', None)) if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else (w.field_value == 'تجربة ' + w.field_name)
+                assert ok, ('field not filled', w.field_name, w.field_value)
+    assert on == {k: [x] for k, x in pick.items()}, ('radio groups', pick, on)
     doc.close(); os.remove(tmp)
 
 
@@ -783,7 +906,7 @@ def live_items(L, cid):
             txt += ': %d %s' % (n, 'سؤال' if t not in ('say', 'shake') else 'مثال') + (' (%s)' % ex if ex else '')
         elif t in ('join', 'stop', 'mark', 'sakt'):
             txt += ' (%d)' % n
-        key = None if t == 'rows' or t not in L['shot'] else ('lesson.html', cid, L['shot'][t], 0)
+        key = None if t == 'rows' or t not in L['shot'] else ('lesson.html', cid) + L['shot'][t]
         out.append((t, txt, key))
     if L.get('times'):
         out.append(('time', '«كم زمن لفظ الأحمر؟» بالخرز، في «مراجعة اليوم» بعد إنهاء الباب: %d من تسجيلات الدرس' % len(L['times']), None))
@@ -929,11 +1052,11 @@ def main(site, outdir, book, shotdir):
         r = render(B, path)
         r.update(num=num, cid=cid, title='خريطة الدروس %s — %s' % (num, name), path=path, lessons=n_less, fields=B.names)
         report.append(r)
-        print('%s %-8s %3d pages %3d tick boxes %4d text fields %6.1f MB  set smaller: %s' % (num, cid, r['pages'], r['boxes'], r['text'], r['bytes'] / 1e6, r['dense']))
+        print('%s %-8s %3d pages %3d options in %2d one-choice groups %4d text fields %6.1f MB  set smaller: %s' % (num, cid, r['pages'], r['boxes'], r['groups'], r['text'], r['bytes'] / 1e6, r['dense']))
     json.dump({'status': 'proposal, for the author (6 Dec 2026): ten files, every point with our view and her field', 'order': ORDER,
-               'files': [{k: r[k] for k in ('num', 'cid', 'title', 'pages', 'boxes', 'text', 'lessons', 'fields')} for r in report], 'lessons': ref},
+               'files': [{k: r[k] for k in ('num', 'cid', 'title', 'pages', 'boxes', 'groups', 'text', 'lessons', 'fields')} for r in report], 'lessons': ref},
               open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lesson_map.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    json.dump([{k: r[k] for k in ('num', 'cid', 'title', 'path', 'pages', 'boxes', 'text', 'bytes')} for r in report], open(os.path.join(outdir, 'report.json'), 'w'), ensure_ascii=False, indent=1)
+    json.dump([{k: r[k] for k in ('num', 'cid', 'title', 'path', 'pages', 'boxes', 'groups', 'text', 'bytes')} for r in report], open(os.path.join(outdir, 'report.json'), 'w'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
