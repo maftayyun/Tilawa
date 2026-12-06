@@ -1,6 +1,11 @@
 """P4 (batch 2): the lesson map of the whole book, for the author's approval, as a PDF she can fill in.
 
-usage: python3 -I site3/lesson_map.py <dir with the built lesson.html and lesson-p3.html> <pdf path> <book dir>
+usage: NODE_PATH=$(npm root -g) node site3/lesson_map_shots.js https://maftayyun.github.io/Tilawa/ <shots dir>
+       python3 -I site3/lesson_map.py <dir with the built lesson.html and lesson-p3.html> <out dir> <book dir> <shots dir>
+       (the book dir needs course.json, clip-check.txt, sunniya_reader_list.csv and quran.json; pip install pymupdf pillow)
+
+Since 6 Dec (Dr. Ayman: «Add ayahs and who read it and all a screen shot of each», «Spilt it», «Leave a place for
+comment for every point», «Add your opinion and recommendation»): ten files, see FILES and the second half of this file.
 
 One PDF for the whole book, so the author reviews it once (Dr. Ayman, 5 Dec): one cover, the key-terms page, then one part
 per chapter in the book's order (ORDER, as on the index). Each part opens with a page for the chapter, then one page per
@@ -271,12 +276,12 @@ def chapter_lessons(cid, ch, course, pool):
 
     def sec(sid):
         if sid not in secs:
-            secs[sid] = {'sid': sid, 'cards': [], 'nocl': [], 'live': [], 'rows': None}
+            secs[sid] = {'sid': sid, 'cards': [], 'nocl': [], 'live': [], 'rows': None, 'items': [], 'at': {}, 'shot': {}}
             order.append(sid)
         return secs[sid]
 
-    shared = []   # steps without codes: they belong to every lesson of the chapter
-    for st in ch['steps']:
+    shared, shared_k = [], {}   # steps without codes: they belong to every lesson of the chapter
+    for k_, st in enumerate(ch['steps']):
         t = st['t']
         if t in ('chapter', 'cover', 'end'):
             continue
@@ -284,14 +289,22 @@ def chapter_lessons(cid, ch, course, pool):
             pairs = step_codes(st)
             s = sec(sid_of(pairs[0][0]))
             s['rows'] = st
+            s['shot'].setdefault(t, k_)
+            for li, it in enumerate(st['items']):
+                s['items'].append((k_, li, it))
+                for a in it['acts']:
+                    if a.get('code'):
+                        s['at'].setdefault(a['code'], (k_, li))
             s['cards'] += pairs
             s['nocl'] += [plain(it['word']) for it in st['items'] if not any(a.get('code') for a in it['acts'])]
             s['live'].append((t, len(st['items']), []))
             continue
         if t in ('learn', 'letters'):
             shared.append(t)
+            shared_k[t] = k_
             continue
         if t in ('mq', 'marks'):
+            sec('WS-A')['shot'].setdefault(t, k_)
             sec('WS-A')['live'].append((t, len(st.get('items') or st.get('marks') or []), []))
             continue
         pairs = step_codes(st)
@@ -300,6 +313,10 @@ def chapter_lessons(cid, ch, course, pool):
             by.setdefault(sid_of(c), []).append((c, w))
         for sid, ps in by.items():
             s = sec(sid)
+            s['shot'].setdefault(t, k_)
+            for c, _ in ps:   # in listen and pick a card is one item of the step
+                li = next((j for j, x in enumerate(st.get('items', [])) if x.get('code') == c), 0) if t in ('listen', 'pick') else 0
+                s['at'].setdefault(c, (k_, li))
             if cid in ('haraka', 'sakin', 'waqf') and t not in ('say',):
                 s['cards'] += [p for p in ps if p[0] not in {c for c, _ in s['cards']}]
             s['live'].append((t, 1 if t in ('mark', 'sakt') else len(ps), [w for _, w in ps]))
@@ -313,6 +330,7 @@ def chapter_lessons(cid, ch, course, pool):
         s = secs[sid]
         for t in shared:
             s['live'].insert(0, (t, 0, []))
+            s['shot'][t] = shared_k[t]
         if s['rows']:
             title, quote = s['rows']['tag'], s['rows']['quote']
         else:
@@ -349,6 +367,7 @@ def proposals(cid, s, secs):
         else:
             look = rest[:2]
         alone = [w for w in rest if w not in look] or [g]
+        s['roles'] = {'guess': [g[0]], 'look': [c for c, _ in look], 'alone': [alone[0][0]]}
         p += [('خمّن أولًا', '«%s» على %s، بلا أحمر ولا نتيجة؛ الجواب بعد القاعدة' % (qn, wq(g))),
               ('مثال محلول', 'المثال نفسه: الضغطة الأولى تُظهر الحرف بالأحمر، والثانية قاعدتك بنصّها والجواب: %s' % v),
               ('انظر هنا', 'السؤال نفسه على %s، والحرف أحمر' % '، '.join(wq(x) for x in look)),
@@ -386,80 +405,373 @@ def wq(cw):
     return '<span class="q">%s</span>' % cw[1]
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The ten files (Dr. Ayman, 6 Dec: «Spilt it»): 01 key terms, then one file per chapter in the book's order. Every point
+# (a lesson's title, her rule, each card, each step, our summary, each option group) has «رأينا وتوصيتنا» (our view, in
+# our own words: «Add your opinion and recommendation») and a «ملاحظتك» field under it («Leave a place for comment for
+# every point»). Each card shows its ayah, who reads each clip and a screenshot of the live site («Add ayahs and who read
+# it and all a screen shot of each»).
+
+FILES = [('01', 'terms', 'كلمات مفتاحيّة')] + [('%02d' % (k + 2), c, None) for k, c in enumerate(ORDER)]
+REC = {'L6-E': 1}   # the option our opinion recommends, when it is not the first
+LIVE_VIEW = {
+    'learn': 'لا ملاحظة.', 'letters': 'لا ملاحظة.', 'join': 'لا ملاحظة.', 'stop': 'لا ملاحظة.',
+    'listen': 'نوصي بإبقائه: يميّز المتعلّم الوصل من الوقف بأذنه.',
+    'shake': 'لا ملاحظة.', 'pick': 'نوصي بإبقائه؛ وفي الدرسين المقترحين يأتي على أمثلة كل درس.',
+    'marks': 'لا ملاحظة.', 'mark': 'لا ملاحظة.', 'mq': 'نوصي بإبقائه.', 'sakt': 'لا ملاحظة.',
+    'rows': 'لقطة كل بطاقة مع البطاقة أعلاه.',
+    'hear': 'نوصي بإبقائه، وبأن يأتي بعد أمثلة الدرس نفسه بدل آخر الباب.',
+    'verdict': 'في المعاينة تحلّ محلّه «انظر هنا» و«وحدك» داخل كل درس (قرار د. أيمن). يحتاج موافقتك.',
+    'say': 'لا ملاحظة.', 'time': 'لا ملاحظة.',
+}
+PROP_VIEW = {
+    'خمّن أولًا': 'نوصي به: يفكّر المتعلّم قبل أن يرى القاعدة، ولا نتيجة تُحسب. هل هذا المثال أوضح بداية؟',
+    'مثال محلول': 'نوصي به: يرى الحرف بالأحمر، ثم قاعدتك بنصّها والجواب.',
+    'انظر هنا': 'نوصي به على مثالين، والحرف أحمر؛ واحد لكل حكم حين يكون في الدرس حكمان.',
+    'وحدك': 'نوصي به: السؤال كما في المصحف بلا أحمر، و«مثال آخر» لمن أراد.',
+    'بعد الأمثلة': 'نوصي به: يقترب السؤال من أمثلته.',
+    'سؤال جديد': 'سؤال ليس في الباب اليوم؛ يحتاج موافقتك.',
+    'الزمن بالخرز': 'نوصي به: الخرز يعني الزمن في الموقع كله.',
+    'دورك': 'نوصي به، فيقرأ المتعلّم بعد كل قاعدة. وإن رأيتِ الدرس طويلًا فيكفي «دورك» في آخر الباب.',
+}
 CSS = """
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Readex Pro',sans-serif;color:#2B2118;background:#fff}
-.page{width:794px;height:1123px;padding:48px 52px;position:relative;overflow:hidden;page-break-after:always;direction:rtl}
-.q{font-family:'Amiri Quran',serif;font-size:1.25em;line-height:1.9}
+#src{position:absolute;left:-9999px;top:0;width:690px}
+.page{width:794px;height:1123px;padding:40px 52px 44px;position:relative;overflow:hidden;page-break-after:always;direction:rtl}
+.page .n{color:#8A6416;font-size:12px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+.page .foot{position:absolute;bottom:18px;left:52px;right:52px;font-size:10px;color:#999;text-align:center}
+.blk{margin:0 0 12px;direction:rtl}
+.q{font-family:'Amiri Quran',serif;font-size:1.2em;line-height:1.9}
 h1{font-size:26px;margin:0 0 6px;color:#2E2A1A}
-h2{font-size:20px;margin:0 0 4px;color:#2E2A1A}
-.n{color:#8A6416;font-size:14px;font-weight:600}
-.sec{margin:12px 0 0}
-.sec b.h{display:block;font-size:13px;color:#8A6416;margin-bottom:4px}
-.rule{background:#FBF3E2;border-right:4px solid #C9A24A;padding:8px 12px;font-size:14px;line-height:1.9}
-.cards{font-size:13px;columns:2;column-gap:20px}
-.cards div{break-inside:avoid;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee}
-.cards code{font-size:11px;color:#666;direction:ltr}
-.mine{background:#F3F6F0;border:1px dashed #9BB08A;padding:8px 12px;font-size:13.5px;line-height:1.8}
-.opt{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+h2{font-size:20px;margin:0 0 2px;color:#2E2A1A}
+b.h{display:block;font-size:12.5px;color:#8A6416;margin-bottom:4px}
+.rule{background:#FBF3E2;border-right:4px solid #C9A24A;padding:8px 12px;font-size:13.5px;line-height:1.85}
+.mine{background:#F3F6F0;border:1px dashed #9BB08A;padding:8px 12px;font-size:13px;line-height:1.75}
+.view{background:#F3F6F0;border-right:3px solid #9BB08A;padding:4px 10px;font-size:12px;line-height:1.65;margin-top:6px}
+.view b{color:#4C6B3F;font-weight:600}
+.lab{font-size:11.5px;color:#8A6416;margin:5px 0 2px}
+.field{border:1px solid #bbb;border-radius:6px;background:#fcfcfc;height:46px}
+.field.big{height:110px}
+.field.one{height:30px}
+.opt{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:5px 0}
 .box{width:16px;height:16px;border:1.5px solid #2B2118;border-radius:3px;flex:none}
-.field{border:1px solid #bbb;border-radius:6px;background:#fcfcfc}
-.small{font-size:12px;color:#666}
-.roles div{font-size:13px;display:flex;gap:8px;align-items:baseline}
-.roles span.l{color:#8A6416;min-width:170px}
-.steps div{font-size:12.5px;line-height:1.7;display:flex;gap:8px;align-items:baseline;margin:2px 0}
-.chip{flex:none;font-size:10.5px;border-radius:9px;padding:0 8px;line-height:18px;min-width:92px;text-align:center}
+.small{font-size:11.5px;color:#666}
+.card{border:1px solid #E6DCC8;border-radius:8px;padding:10px 12px}
+.card .row{display:flex;gap:14px;align-items:flex-start}
+.card .info{flex:1;min-width:0}
+.card .w{font-family:'Amiri Quran',serif;font-size:24px;line-height:2.3;margin-top:4px}
+.clips{font-size:11.5px;line-height:1.7;margin:2px 0 6px}
+.clips code{direction:ltr;display:inline-block;color:#555;font-size:10.5px}
+.ayah{font-size:12px;line-height:1.6;background:#FBF8F1;border-radius:6px;padding:4px 8px}
+.ayah .q{font-size:15px;line-height:2}
+.ayah u{text-decoration-color:#8A6416;text-decoration-thickness:1.5px;text-underline-offset:5px}
+img.shot{width:205px;height:auto;border:1px solid #ccc;border-radius:6px;flex:none}
+.noshot{width:205px;flex:none;border:1px dashed #C9A24A;border-radius:6px;padding:14px 8px;text-align:center;font-size:12px;color:#7A5410}
+.chip{flex:none;font-size:10.5px;border-radius:9px;padding:0 8px;line-height:18px;display:inline-block}
 .chip.live{background:#E4EFE0;color:#2F5A2A}
 .chip.prop{background:#F6E7C8;color:#7A5410}
-.steps span.l{flex:none;color:#8A6416;min-width:84px;font-weight:600}
-.warn{background:#FFF8E6;border:1.5px solid #C9A24A;border-radius:6px;padding:8px 12px;font-size:13.5px;line-height:1.8;margin-top:10px}
-.toc{font-size:13.5px;line-height:1.9;columns:2;column-gap:24px}
-.toc div{break-inside:avoid}
-.dense .rule{font-size:12.5px;line-height:1.75;padding:6px 10px}
-.dense .cards{font-size:12px}
-.dense .sec{margin-top:8px}
-.dense .mine{font-size:12.5px;line-height:1.65}
-.dense .opt{margin:3px 0;font-size:13px}
-.denser .rule{font-size:11.5px;line-height:1.6}
-.denser .cards{font-size:11px;columns:3}
-.denser .q{line-height:1.6}
-.denser .steps div{font-size:11.5px;line-height:1.5}
+.stephd{font-size:13px;line-height:1.7}
+.stephd .l{color:#8A6416;font-weight:600}
+.warn{background:#FFF8E6;border:1.5px solid #C9A24A;border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.8}
+.toc{font-size:13px;line-height:1.85}
+.cover p{font-size:14.5px;line-height:2}
+.dense .card .w{font-size:20px}.dense .ayah .q{font-size:13px;line-height:1.75}.dense .rule{font-size:12px;line-height:1.65}
 """
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">'
 LIVE = '<span class="chip live">على الموقع اليوم</span>'
 PROP = '<span class="chip prop">مقترح</span>'
 
 
-def cover(chs, n_lessons):
-    parts = ''.join('<div>%d. %s (%d)</div>' % (k, t, n) for k, (t, n) in enumerate(chs, 1))
-    return f"""<div class="page"><div class="n">السنية في التلاوة العملية · خريطة الدروس</div>
-<h1>خريطة الدروس للمراجعة: الأبواب كلها</h1>
-<p style="font-size:15px;line-height:2">في هذا الملف: صفحة «كلمات مفتاحيّة»، ثم الأبواب التسعة بترتيب الكتاب، لكل باب جزء: صفحة للباب، ثم صفحة لكل درس. فتراجعينه مرة واحدة.</p>
-<p style="font-size:15px;line-height:2">نقترح أن يُقسم كل باب على الموقع دروسًا قصيرة، لكل درس قسم واحد من أقسام الكتاب (قاعدة واحدة من قواعدك)، فيتوقف المتعلّم بعد درس ويعود إلى ما يليه.
-لا يُقسم شيء قبل موافقتك على هذه الخريطة.</p>
-<p style="font-size:15px;line-height:2">في صفحة كل درس: عنوانه، وقاعدته بنصّها من الكتاب، والأمثلة التي يستعملها (برموز قائمة القارئة)، وخطواته: ما هو <b>على الموقع اليوم</b>، وما هو <b>مقترح</b>.
-وتحتها رأينا واقتراحنا، وخيارات تضعين عليها علامة، ومكان لعنوان آخر ولتعديلك.</p>
-<p style="font-size:15px;line-height:2">الحقول قابلة للكتابة في برامج قراءة PDF (مثل Adobe Acrobat Reader، أو «المعاينة» على Mac). ويمكن أيضًا طباعتها والكتابة عليها.</p>
-<div class="sec"><b class="h">الأبواب (وعدد الدروس المقترحة: {n_lessons})</b><div class="toc">{parts}</div></div>
-<div class="sec"><b class="h">ملاحظات عامة على الخريطة</b><div class="field" data-f="general" data-fill="1" style="height:120px"></div></div>
-</div>"""
+def underline(words, span):
+    if not span:
+        return ' '.join(words)
+    i, j = span
+    return ' '.join(words[:i] + ['<u>' + ' '.join(words[i:j]) + '</u>'] + words[j:])
 
 
-def part_page(k, cid, title, lessons, live_steps):
-    rows = ''.join('<div>الدرس %d: %s <code style="font-size:11px;color:#666;direction:ltr;display:inline-block">%s</code></div>' % (j, L['title'], L['sid']) for j, L in enumerate(lessons, 1))
-    live = ''.join('<div>%s<span>%s</span></div>' % (LIVE, x) for x in live_steps)
-    return f"""<div class="page"><div class="n">الجزء {k} من {len(ORDER)} · الباب</div>
+class Ayat:
+    def __init__(self, book):
+        import ayat
+        self.ayat = ayat
+        self.text, self.n, self.clip = ayat.load(book)
+        Q = json.load(open(os.path.join(book, 'quran.json'), encoding='utf-8'))
+        self.sura = {s['id']: s['name'] for s in Q}
+
+    def of(self, codes, ay=None):
+        """(html, located) for a card: its ayah from quran.json with the card's words underlined."""
+        keys = span = None
+        if ay:
+            keys = [(ay['s'], ay['a'] + k) for k in range(ay.get('n', 1))]
+            span = ay.get('w')
+        else:
+            for c in codes:
+                base = re.sub(r'^MN-', '', c)
+                for cc in (c, base):
+                    k = self.ayat.locate(cc, self.text, self.n, self.clip)
+                    if k:
+                        keys, span = k, self.ayat.word_span(cc, k, self.text, self.clip)
+                        break
+                if keys:
+                    break
+        if not keys:
+            return None
+        words = ' '.join(self.text[k] for k in keys).split(' ')
+        where = 'سورة %s، الآية %d' % (self.sura[keys[0][0]], keys[0][1]) + ('–%d' % keys[-1][1] if len(keys) > 1 else '')
+        return '<div class="ayah"><b>%s</b>%s<br><span class="q">%s</span></div>' % (
+            where, '' if span else ' <span class="small">(لم تُحدَّد كلمات البطاقة في الآية)</span>', underline(words, span))
+
+
+def shot_html(shots, key, alt='لا لقطة'):
+    f = shots.get(key)
+    if not f:
+        return '<div class="noshot">%s</div>' % alt
+    return '<img class="shot" src="data:image/jpeg;base64,%s">' % f
+
+
+def load_shots(d):
+    """(page, ch, i, li) -> base64 JPEG, resized to 410 px wide (twice its printed width), quality 68."""
+    import base64, io
+    from PIL import Image
+    out = {}
+    for r in json.load(open(os.path.join(d, 'shots.json'))):
+        im = Image.open(os.path.join(d, r['file'])).convert('RGB')
+        im = im.resize((410, round(im.height * 410 / im.width)), Image.LANCZOS)
+        b = io.BytesIO(); im.save(b, 'JPEG', quality=68, optimize=True, progressive=True)
+        out[(r['page'], r['ch'], r['i'], r['li'])] = base64.b64encode(b.getvalue()).decode()
+    return out
+
+
+class Book:
+    """The blocks of one file; the page script lays them out on A4 pages and finds each field's box."""
+    def __init__(self, num):
+        self.num, self.blocks, self.names, self.pending = num, [], [], ''
+
+    def heading(self, html):
+        """A section heading travels with the block after it, so it never ends a page alone."""
+        self.pending += html
+
+    def add(self, html, head, newpage=False):
+        html, self.pending = self.pending + html, ''
+        self.blocks.append('<div class="blk"%s data-head="%s">%s</div>' % (' data-newpage="1"' if newpage else '', head.replace('"', '&quot;'), html))
+
+    def field(self, name, kind=''):
+        name = '%s-%s' % (self.num, name)
+        assert name not in self.names, name
+        self.names.append(name)
+        return '<div class="lab">ملاحظتك</div><div class="field %s" data-f="%s"></div>' % (kind, name)
+
+    def box(self, name):
+        name = '%s-%s' % (self.num, name)
+        assert name not in self.names, name
+        self.names.append(name)
+        return '<span class="box" data-c="%s"></span>' % name
+
+    def point(self, head, body, view, name, newpage=False):
+        self.add('%s<div class="view"><b>رأينا وتوصيتنا:</b> %s</div>%s' % (body, q(view) if view else 'لا ملاحظة.', self.field(name)), head, newpage)
+
+
+def reader(code, cap, readers):
+    if code.startswith('MN-') or 'بصوت المنشاوي' in (cap or '') or readers.get(code) == 'minshawi':
+        return 'بصوت المنشاوي'
+    return 'بصوت المؤلّفة'
+
+
+MODE = {'W': 'صِل', 'Q': 'قِف', 'B': 'ابدأ'}
+
+
+def card_view(sid, codes, roles, left_out, ayah_ok, has_clip):
+    v = []
+    for role, name in (('guess', '«خمّن أولًا» و«المثال المحلول»'), ('look', '«انظر هنا»'), ('alone', '«وحدك»')):
+        if set(codes) & set(roles.get(role, [])):
+            v.append('نقترحه مثال %s.' % name)
+    if not has_clip:
+        v.append('بلا تسجيل: نوصي بتسجيله إن أردتِه في الدرس، أو يبقى في الكتاب وحده.')
+    if any(c.startswith('MN-') for c in codes):
+        v.append('بصوت المنشاوي مكان تسجيلك المؤقت (المراجعة الثالثة).')
+    pre = {re.sub(r'^MN-', '', c)[:-2] for c in codes}
+    gone = [c for c in left_out if c[:-2] in pre and c not in codes and 'MN-' + c not in codes]
+    if gone:
+        v.append('تسجيل %s لهذا المثال لم يجتز فحص الكلام، فليس على البطاقة.' % '، '.join('«%s» (%s)' % (MODE.get(c[-1], c[-1]), c) for c in gone))
+    if has_clip and not ayah_ok:
+        v.append('لم نحدّد آيته: كلماته في أكثر من موضع.')
+    return ' '.join(v) or 'لا ملاحظة.'
+
+
+def rule_view(sid, hand):
+    if hand:
+        return 'اخترنا هذه الفقرات من الكتاب بأيدينا، لأن هذا الباب على الموقع لا يقتبس القاعدة كاملة. أرجو التأكد أنها القاعدة كاملة.'
+    from book_chapters import RULES
+    other = {s for s, _ in RULES.get(sid, []) if s != sid}
+    if other:
+        return 'جزء من هذا النص تحت القسم المجاور في الكتاب (%s)؛ أخذناه لأنه قاعدة هذا القسم. أرجو التأكد.' % '، '.join(sorted(other))
+    if sid in ('TR-D', 'TR-G'):
+        return 'النص هنا عنوان القاعدة وحده كما على الموقع. هل نضيف الفقرة التي تليه؟'
+    return 'لا ملاحظة.'
+
+
+def lesson_points(B, ch_title, k, n, L, opinion, opts, ctx):
+    """One lesson: every point with our view and her field."""
+    sid = L['sid']
+    head = 'باب «%s» · الدرس %d من %d · %s' % (ch_title, k, n, sid)
+    hand = not L['rows']
+    tv = ('العنوان من عنوان القسم في الكتاب%s. نوصي بإبقائه.' % ('، ويجمع جدولي القسم' if sid in ('L3-A', 'L3-B') else '')) if hand else 'هو عنوان القسم كما على الموقع اليوم. نوصي بإبقائه.'
+    B.point(head, '<b class="h">الدرس %d · عنوانه</b><h2>%s</h2>' % (k, L['title']), tv, '%s-title' % sid, newpage=True)
+    B.point(head, '<b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">%s</div>' % '<br>'.join(L['quote']), rule_view(sid, hand), '%s-rule' % sid)
+    if sid in NONE:
+        B.add('<div class="warn">%s</div>' % NONE[sid], head)
+    # the cards
+    cards = ctx['cards'](L)
+    B.heading('<b class="h">الأمثلة (%d)</b>' % len(cards))
+    for j, c in enumerate(cards, 1):
+        clips = ''.join('<div>%s · %s · %s</div>' % ('<code>%s</code>' % code, plain(lab), reader(code, cap, ctx['readers'])) for code, lab, cap in c['clips']) or '<div>بلا تسجيل</div>'
+        ay = ctx['ayat'].of([x for x, _, _ in c['clips']], c.get('ay')) if c['clips'] else None
+        body = '<div class="card"><div class="row"><div class="info"><b class="h">مثال %d</b><div class="w">%s</div><div class="clips">%s</div>%s</div>%s</div></div>' % (
+            j, c['word'], clips, ay or ('<div class="ayah small">لم تُحدَّد الآية</div>' if c['clips'] else ''), shot_html(ctx['shots'], c.get('shot'), 'لا تسجيل ولا لقطة' if not c['clips'] else 'لا لقطة'))
+        B.point(head, body, card_view(sid, [x for x, _, _ in c['clips']], ctx['roles'](L), ctx['left_out'], bool(ay), bool(c['clips'])), '%s-card%02d' % (sid, j))
+    lo = [c for c in ctx['left_out'] if sid_of(c) == sid and not any(c[:-2] == re.sub(r'^MN-', '', x)[:-2] for cc in cards for x, _, _ in cc['clips'])]
+    if lo:
+        B.point(head, '<b class="h">أمثلة تُركت لأن تسجيلها لم يجتز فحص الكلام</b><div class="clips">%s</div>' % '، '.join('<code>%s</code>' % c for c in lo),
+                'ليست على الموقع. هل تُسجَّل من جديد، أم تبقى في الكتاب وحده؟', '%s-leftout' % sid)
+    # the steps
+    B.heading('<b class="h">خطوات الدرس</b>')
+    j = 0
+    for t, txt, key in ctx['live'](L):
+        j += 1
+        B.point(head, '<div class="card"><div class="row"><div class="info stephd">%s<br>%s</div>%s</div></div>' % (LIVE, txt, shot_html(ctx['shots'], key, 'لقطات البطاقات أعلاه' if t == 'rows' else 'لا لقطة')),
+                LIVE_VIEW.get(t, 'لا ملاحظة.'), '%s-step%02d' % (sid, j))
+    for lab, txt, key in ctx['prop'](L):
+        j += 1
+        B.point(head, '<div class="card"><div class="row"><div class="info stephd">%s <span class="l">%s</span><br>%s</div>%s</div></div>' % (PROP, lab, txt, shot_html(ctx['shots'], key, 'مقترح، لا لقطة')),
+                PROP_VIEW.get(lab, 'لا ملاحظة.'), '%s-step%02d' % (sid, j))
+    if not ctx['prop'](L) and sid not in NONE:
+        B.add('<div class="small">%s لا خطوة جديدة مقترحة لهذا الدرس.</div>' % PROP, head)
+    # our summary, the options, another title, her notes
+    B.add('<b class="h">رأينا ومقترحنا (خلاصة الدرس)</b><div class="mine">%s</div>%s' % (q(opinion), B.field('%s-summary' % sid)), head)
+    rec = REC.get(sid, 0)
+    opt = ''.join('<div class="opt">%s%s</div>' % (B.box('%s-o%d' % (sid, j)), q(o)) for j, o in enumerate(opts + ['غير ذلك (اكتبيه في الملاحظة)']))
+    B.point(head, '<b class="h">خياركِ</b>%s' % opt, 'نوصي بـ«%s».' % opts[rec], '%s-options' % sid)
+    B.add('<b class="h">عنوان آخر للدرس (إن أردتِ)</b><div class="field one" data-f="%s-%s-newtitle"></div>' % (B.num, sid), head)
+    B.names.append('%s-%s-newtitle' % (B.num, sid))
+    B.add('<b class="h">تعديلكِ أو ملاحظتكِ على الدرس كله</b><div class="field big" data-f="%s-%s-note"></div>' % (B.num, sid), head)
+    B.names.append('%s-%s-note' % (B.num, sid))
+
+
+def cover_html(num, title, what, n_lessons):
+    items = ''.join('<li>%s</li>' % w for w in what)
+    return f"""<div class="cover"><div class="n" style="color:#8A6416;font-weight:600">السنية في التلاوة العملية · خريطة الدروس للمراجعة · الملف {num} من 10</div>
 <h1>{title}</h1>
-<div class="sec"><b class="h">الباب على الموقع اليوم: صفحة واحدة بهذه الخطوات بالترتيب</b><div class="steps">{live}</div></div>
-<div class="sec"><b class="h">الدروس المقترحة ({len(lessons)}): درس لكل قسم من أقسام الباب في الكتاب</b><div class="toc" style="columns:1">{rows}</div></div>
-<div class="sec"><b class="h">تعديلكِ أو ملاحظتكِ على الباب كله</b><div class="field" data-f="part-{cid}-note" data-fill="1" style="height:60px"></div></div>
-</div>"""
+<p>هذا الملف واحد من عشرة: «كلمات مفتاحيّة»، ثم ملف لكل باب بترتيب الكتاب. {'وفي هذا الباب %d دروس مقترحة، درس لكل قسم من أقسامه في الكتاب.' % n_lessons if n_lessons else ''}</p>
+<b class="h">ما الذي نرجو مراجعته</b><ul style="font-size:14px;line-height:1.9;margin:0 0 10px">{items}</ul>
+<b class="h">كيف تملئين الحقول</b>
+<p>تحت كل نقطة: «رأينا وتوصيتنا» (كلامنا نحن، لا من الكتاب)، ثم حقل «ملاحظتك» تكتبين فيه رأيك في تلك النقطة. وفي آخر كل درس خيارات تضعين على أحدها علامة، وحقل لعنوان آخر، وحقل لملاحظتك على الدرس كله.</p>
+<p>الحقول قابلة للكتابة في برامج قراءة PDF (مثل Adobe Acrobat Reader، أو «المعاينة» على Mac)، ثم يُحفظ الملف. ويمكن أيضًا طباعته والكتابة عليه.</p>
+<p>اللقطات من الموقع كما يراه المتعلّم على الهاتف اليوم. ما كُتب عليه «مقترح» ليس على الموقع بعد.</p></div>"""
 
 
-def live_lines(s):
-    agg = {}   # one line per kind of step: join and stop alternate on the page, shake repeats
-    for t, n, ws in s['live']:
+PAGE_JS = r"""
+const { chromium } = require('playwright');
+(async () => {
+  const [src, pdf] = process.argv.slice(1);
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 } });
+  await pg.goto('file://' + src);
+  await pg.evaluate(() => Promise.all(['16px "Readex Pro"', '600 16px "Readex Pro"', '16px "Amiri Quran"'].map((f) => document.fonts.load(f, 'اب'))).then(() => document.fonts.ready));
+  await pg.evaluate(() => Promise.all([...document.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+  await pg.waitForTimeout(800);
+  const fonts = await pg.evaluate(() => [document.fonts.check('16px "Readex Pro"'), document.fonts.check('16px "Amiri Quran"', 'اب')]);
+  const res = await pg.evaluate(() => {
+    const bad = [], dense = []; let page = null, body = null, head = null;
+    const fits = () => body.lastElementChild.getBoundingClientRect().bottom <= page.getBoundingClientRect().bottom - 44;
+    const newPage = (h) => { page = document.createElement('div'); page.className = 'page';
+      page.innerHTML = '<div class="n"><span></span><span class="pn"></span></div><div class="foot"></div>'; page.querySelector('.n span').textContent = h;
+      body = document.createElement('div'); page.insertBefore(body, page.querySelector('.foot')); document.body.appendChild(page); head = h; };
+    for (const blk of [...document.getElementById('src').children]) {
+      const h = blk.dataset.head;
+      if (!page || blk.dataset.newpage || (h !== head && blk.dataset.head && !body.children.length)) newPage(h);
+      body.appendChild(blk);
+      if (fits()) continue;
+      if (body.children.length > 1) { body.removeChild(blk); newPage(h); body.appendChild(blk); }
+      if (!fits()) { blk.classList.add('dense'); dense.push(document.querySelectorAll('.page').length); }
+      if (!fits()) bad.push(document.querySelectorAll('.page').length);
+    }
+    document.getElementById('src').remove();
+    const pages = [...document.querySelectorAll('.page')];
+    pages.forEach((p, k) => { p.querySelector('.foot').textContent = (k + 1) + ' / ' + pages.length; });
+    const boxes = [...document.querySelectorAll('[data-f],[data-c]')].map((e) => { const r = e.getBoundingClientRect(); const P = e.closest('.page'); const pr = P.getBoundingClientRect();
+      return { name: e.dataset.f || e.dataset.c, check: !!e.dataset.c, page: pages.indexOf(P), x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; });
+    return { bad, dense, boxes, n: pages.length };
+  });
+  await pg.pdf({ path: pdf, width: '794px', height: '1123px', printBackground: true, margin: { top: '0', bottom: '0', left: '0', right: '0' } });
+  console.log(JSON.stringify(Object.assign(res, { fonts }))); await b.close();
+})();"""
+
+
+def render(B, path):
+    body = ''.join(B.blocks).replace('ٞ', 'ࣱ')
+    # a mark alone (after a bracket, a space or a tag) is drawn on a tatweel, as on marks.html; ۥ ۦ are letters and need none
+    body = re.sub('(?<=[(\\s>])([ً-ٰٟۖ-ۤۧ-ࣰۭ-ࣲ]+)', 'ـ\\1', body)
+    src = path[:-4] + '.html'
+    open(src, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">{FONTS}<style>{CSS}</style></head><body><div id="src">{body}</div></body></html>')
+    env = dict(os.environ, NODE_PATH=subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
+    r = subprocess.run(['node', '-e', PAGE_JS, os.path.abspath(src), os.path.abspath(path)], capture_output=True, text=True, env=env)
+    if r.returncode:
+        raise SystemExit(r.stderr[-2000:])
+    res = json.loads(r.stdout)
+    if not all(res['fonts']):
+        raise SystemExit('lesson map: a font did not load: %s' % res['fonts'])
+    if res['bad']:
+        raise SystemExit('lesson map: %s: blocks taller than a page on pages %s' % (path, res['bad']))
+    boxes = res['boxes']
+    assert sorted(b['name'] for b in boxes) == sorted(B.names), set(B.names) ^ {b['name'] for b in boxes}
+    doc = pymupdf.open(path)
+    assert doc.page_count == res['n']
+    f = 72 / 96
+    for bx in boxes:
+        page = doc[bx['page']]
+        w = pymupdf.Widget()
+        w.field_name = bx['name']
+        w.rect = pymupdf.Rect(bx['x'] * f, bx['y'] * f, (bx['x'] + bx['w']) * f, (bx['y'] + bx['h']) * f)
+        assert page.rect.contains(w.rect), bx
+        if bx['check']:
+            w.field_type = pymupdf.PDF_WIDGET_TYPE_CHECKBOX
+        else:
+            w.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+            w.field_flags = pymupdf.PDF_TX_FIELD_IS_MULTILINE if bx['h'] > 32 else 0
+            w.text_fontsize = 10
+            w.field_label = 'ملاحظتك'
+        page.add_widget(w)
+    doc.save(path + '.tmp', garbage=3, deflate=True); doc.close(); os.replace(path + '.tmp', path)
+    check_fields(path, len(boxes))
+    os.remove(src)
+    return {'pages': res['n'], 'boxes': sum(b['check'] for b in boxes), 'text': sum(not b['check'] for b in boxes),
+            'dense': res['dense'], 'bytes': os.path.getsize(path)}
+
+
+def check_fields(pdf, n):
+    """Fill every field in a copy, save, reopen and read each value back."""
+    doc = pymupdf.open(pdf)
+    seen = 0
+    for page in doc:
+        for w in page.widgets():
+            w.field_value = w.on_state() if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else 'تجربة ' + w.field_name
+            w.update()
+            seen += 1
+    assert seen == n, (seen, n)
+    tmp = pdf + '.filltest.pdf'
+    doc.save(tmp); doc.close()
+    doc = pymupdf.open(tmp)
+    for page in doc:
+        for w in page.widgets():
+            ok = (w.field_value not in (False, 'Off', '', None)) if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else (w.field_value == 'تجربة ' + w.field_name)
+            assert ok, ('field not filled', w.field_name, w.field_value)
+    doc.close(); os.remove(tmp)
+
+
+def live_items(L, cid):
+    """The live steps of a lesson, one per kind: (kind, line, screenshot key)."""
+    agg = {}
+    for t, n, ws in L['live']:
         a = agg.setdefault(t, [t, 0, []])
         a[1] += n
         a[2] += ws
@@ -467,90 +779,18 @@ def live_lines(s):
     for t, n, ws in agg.values():
         txt = STEP[t]
         if t in ('hear', 'listen', 'pick', 'verdict', 'mq', 'shake', 'say') and n:
-            ex = '، '.join('<span class="q">%s</span>' % w for w in dict.fromkeys(ws) if w)[:2000]
-            txt += ': %d %s' % (n, 'سؤال' if t != 'say' and t != 'shake' else 'مثال') + (' (%s)' % ex if ex else '')
+            ex = '، '.join('<span class="q">%s</span>' % w for w in dict.fromkeys(ws) if w)
+            txt += ': %d %s' % (n, 'سؤال' if t not in ('say', 'shake') else 'مثال') + (' (%s)' % ex if ex else '')
         elif t in ('join', 'stop', 'mark', 'sakt'):
             txt += ' (%d)' % n
-        out.append(txt)
-    if s.get('times'):
-        out.append('«كم زمن لفظ الأحمر؟» بالخرز، في «مراجعة اليوم» بعد إنهاء الباب: %d من تسجيلات الدرس' % len(s['times']))
+        key = None if t == 'rows' or t not in L['shot'] else ('lesson.html', cid, L['shot'][t], 0)
+        out.append((t, txt, key))
+    if L.get('times'):
+        out.append(('time', '«كم زمن لفظ الأحمر؟» بالخرز، في «مراجعة اليوم» بعد إنهاء الباب: %d من تسجيلات الدرس' % len(L['times']), None))
     return out
 
 
-def lesson_page(ch_title, k, n, L, opinion, opts):
-    sid = L['sid']
-    cards = ''.join(f'<div><span class="q">{w}</span><code>{c}</code></div>' for c, w in dict.fromkeys(L['cards']))
-    nocl = (f'<div class="small">وأمثلة من الكتاب بلا تسجيل: <span class="q">{"، ".join(L["nocl"])}</span></div>' if L['nocl'] else '')
-    steps = ''.join('<div>%s<span>%s</span></div>' % (LIVE, x) for x in live_lines(L))
-    steps += ''.join('<div>%s<span class="l">%s</span><span>%s</span></div>' % (PROP, a, b) for a, b in L['prop'])
-    if not L['prop'] and sid not in NONE:
-        steps += '<div>%s<span>لا خطوة جديدة مقترحة: خطوات الباب كلها في هذا الدرس</span></div>' % PROP
-    warn = f'<div class="warn">{NONE[sid]}</div>' if sid in NONE else ''
-    opt = ''.join(f'<div class="opt"><span class="box" data-c="{sid}-o{j}"></span>{q(o)}</div>' for j, o in enumerate(opts + ['غير ذلك (اكتبيه في التعديل)']))
-    return f"""<div class="page"><div class="n">باب «{ch_title}» · الدرس {k} من {n} · <span style="direction:ltr;display:inline-block">{sid}</span></div>
-<h2>{L['title']}</h2>
-<div class="sec"><b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">{'<br>'.join(L['quote'])}</div></div>
-<div class="sec"><b class="h">الأمثلة المسجّلة (الأمثلة: {len(dict.fromkeys(w for _, w in L['cards']))} · التسجيلات: {len(dict.fromkeys(c for c, _ in L['cards']))})</b><div class="cards">{cards}</div>{nocl}</div>
-<div class="sec steps"><b class="h">خطوات الدرس</b>{steps}</div>{warn}
-<div class="sec"><b class="h">رأينا ومقترحنا</b><div class="mine">{q(opinion)}</div></div>
-<div class="sec"><b class="h">خياركِ</b>{opt}</div>
-<div class="sec"><b class="h">عنوان آخر للدرس (إن أردتِ)</b><div class="field" data-f="{sid}-title" style="height:34px"></div></div>
-<div class="sec"><b class="h">تعديلكِ أو ملاحظتكِ</b><div class="field" data-f="{sid}-note" data-fill="1" style="height:60px"></div></div>
-</div>"""
-
-
-def tafkhim_pages(ch, secs, today):
-    """The التفخيم lessons as on 5 Dec, with one block added: what is on the site today."""
-    pages = []
-    for k, (sid, opinion, opts) in enumerate(TAFKHIM, 1):
-        s = secs[sid]
-        cards = ''.join(f'<div><span class="q">{w}</span><code>{c}</code></div>' for c, w in s['cards'])
-        nocl = (f'<div class="small">وأمثلة من الكتاب بلا تسجيل: <span class="q">{"، ".join(s["nocl"])}</span></div>' if s['nocl'] else '')
-        r = s['roles']
-        roles = ''
-        if 'guess' in r:
-            roles += f'<div><span class="l">{ROLE["guess"] if "look" in r else "المثال المحلول"}</span><span class="q">{r["guess"][1]}</span></div>'
-        if 'look' in r:
-            roles += f'<div><span class="l">{ROLE["look"]}</span><span class="q">{"، ".join(w for _, w in r["look"])}</span></div>'
-        if 'alone' in r:
-            roles += f'<div><span class="l">{ROLE["alone"]}</span><span class="q">{r["alone"][0][1]}</span><span class="small">ثم «مثال آخر» من بقية الأمثلة</span></div>'
-        roles = roles or '<div class="small">لا أسئلة في هذا الدرس.</div>'
-        now = ''.join('<div>%s<span>%s</span></div>' % (LIVE, x) for x in live_lines(today[sid]))
-        now += '<div>%s<span>أدوار الأمثلة أدناه: في صفحة معاينة غير مربوطة (lesson-p3.html)، لا في الباب الذي يراه المتعلّم</span></div>' % PROP
-        opt = ''.join(f'<div class="opt"><span class="box" data-c="{sid}-o{j}"></span>{q(o)}</div>' for j, o in enumerate(opts + ['غير ذلك (اكتبيه في التعديل)']))
-        pages.append(f"""<div class="page"><div class="n">باب «{ch['title']}» · الدرس {k} من {len(TAFKHIM)} · <span style="direction:ltr;display:inline-block">{sid}</span></div>
-<h2>{s['tag']}</h2>
-<div class="sec"><b class="h">القاعدة بنصّها من الكتاب</b><div class="rule">{'<br>'.join(s['quote'])}</div></div>
-<div class="sec"><b class="h">الأمثلة المسجّلة ({len(s['cards'])})</b><div class="cards">{cards}</div>{nocl}</div>
-<div class="sec steps"><b class="h">على الموقع اليوم</b>{now}</div>
-<div class="sec roles"><b class="h">أدوار الأمثلة في الدرس</b>{roles}</div>
-<div class="sec"><b class="h">رأينا ومقترحنا</b><div class="mine">{q(opinion)}</div></div>
-<div class="sec"><b class="h">خياركِ</b>{opt}</div>
-<div class="sec"><b class="h">عنوان آخر للدرس (إن أردتِ)</b><div class="field" data-f="{sid}-title" style="height:34px"></div></div>
-<div class="sec" style="flex:1"><b class="h">تعديلكِ أو ملاحظتكِ</b><div class="field" data-f="{sid}-note" data-fill="1" style="height:60px"></div></div>
-</div>""")
-    return pages
-
-
-def terms_page(t):
-    """The key-terms page as on the site (terms.html), and the question Dr. Ayman left to her: «المد لغة...» (5 Dec)."""
-    cards, mad = t
-    rows = ''.join(f'<div style="margin-bottom:6px"><b>{c["name"]}</b>: {" ".join(c["paras"])}</div>' for c in cards)
-    opts = ['تُضاف إلى بطاقة «حرف المدّ»', 'تبقى خارج الموقع', 'غير ذلك (اكتبيه في التعديل)']
-    opt = ''.join(f'<div class="opt"><span class="box" data-c="terms-o{j}"></span>{o}</div>' for j, o in enumerate(opts))
-    return f"""<div class="page"><div class="n">قبل أن تبدأ · رابط في الفهرس</div>
-<h2>كلمات مفتاحيّة</h2>
-<div class="sec"><b class="h">كما هي على الموقع الآن (بنصّك من المقدّمة، والأقواس الفارغة محذوفة)</b><div class="rule" style="font-size:12.5px;line-height:1.85">{rows}</div>
-<div class="small">وبعدها سؤال «ما المصطلح؟»: يظهر التعريف، ويختار المتعلّم المصطلح من ثلاثة (الحرف، حرف المدّ، همزة الوصل، الحركة).</div></div>
-<div class="sec"><b class="h">سؤال لكِ: هذه الفقرة من المقدّمة ليست على الموقع بعد</b><div class="rule">{mad}</div></div>
-<div class="sec"><b class="h">رأينا ومقترحنا</b><div class="mine">الفقرة منقولة (بين علامتي تنصيص) وطويلة. لم نضعها حتى تختاري. إن أُضيفت فمكانها بطاقة «حرف المدّ».</div></div>
-<div class="sec"><b class="h">خياركِ</b>{opt}</div>
-<div class="sec"><b class="h">تعديلكِ أو ملاحظتكِ على الصفحة</b><div class="field" data-f="terms-note" data-fill="1" style="height:60px"></div></div>
-</div>"""
-
-
 def chapter_live(ch):
-    """The live chapter's steps in order, one line per kind (consecutive steps of one kind counted together)."""
     out, last = [], None
     for st in ch['steps']:
         t = st['t']
@@ -573,134 +813,129 @@ def chapter_live(ch):
     return lines
 
 
-def main(out, pdf, book):
+def p3_roles(p3):
+    """التفخيم in the P3 preview: sid -> {role: (step index, codes, words)}."""
+    out, pending, cur = {}, {}, None
+    for k, st in enumerate(p3['steps']):
+        if st['t'] in ('guess', 'worked'):
+            pending[st['t']] = (k, [st['code']], [plain(st['word'])])
+        elif st['t'] == 'rows':
+            cur = re.sub(r'^MN-', '', next(a['code'] for it in st['items'] for a in it['acts'] if a.get('code')))[:4]
+            out[cur] = dict(pending); pending = {}
+        elif st['t'] == 'judge':
+            out[cur][st['kind']] = (k, [c['code'] for c in st['items']], [plain(c['word']) for c in st['items']])
+    return out
+
+
+def main(site, outdir, book, shotdir):
     import pages, review
+    os.makedirs(outdir, exist_ok=True)
     course = json.load(open(os.path.join(book, 'course.json'), encoding='utf-8'))
     mad = course['intro'][5]
     assert mad.startswith('والمد لغة'), mad[:20]
-    terms = (pages.terms(course)[0], re.sub(r'\s*\(\s*\)', '', mad).strip())
-    live = load(out, 'lesson.html')
+    terms = pages.terms(course)[0]
+    live = load(site, 'lesson.html')
     pool = review.build(live, ORDER)[0]
-    p3 = load(out)['tafkhim']
-    tsecs = sections(p3)
-    html, ref, chs, total, n_none = [], [], [], 0, []
-    parts = []
-    for cid in ORDER:
-        ch = live[cid]
-        today = {L['sid']: L for L in chapter_lessons(cid, ch, course, pool)}
-        if cid == 'tafkhim':
-            assert [s for s, _, _ in TAFKHIM] == list(today), list(today)
-            lessons = [dict(today[sid], title=tsecs[sid]['tag']) for sid, _, _ in TAFKHIM]
-            body = tafkhim_pages(ch, tsecs, today)
-            for k, (sid, _, _) in enumerate(TAFKHIM, 1):
-                s = tsecs[sid]
-                ref.append({'chapter': cid, 'lesson': k, 'sections': [sid], 'rule': 'book_chapters.RULES[%r]' % sid,
-                            'codes': [c for c, _ in s['cards']], 'steps_live': [t for t, _, _ in today[sid]['live']] + (['review:time'] if today[sid]['times'] else []),
-                            'steps_proposed': {k2: ([c for c, _ in v] if isinstance(v, list) else v[0]) for k2, v in s['roles'].items()}})
+    p3 = load(site)['tafkhim']
+    tsecs, troles = sections(p3), p3_roles(p3)
+    readers = {r['code']: r['reader'] for c in course['chapters'] for s in c['sections'] for r in s['recs']}
+    left_out = [l.split('\t')[0] for l in open(os.path.join(book, 'clip-check.txt'), encoding='utf-8') if '\t' in l]
+    shots = load_shots(shotdir)
+    A = Ayat(book)
+    report, ref = [], []
+    for num, cid, ttl in FILES:
+        B = Book(num)
+        if cid == 'terms':
+            head = 'كلمات مفتاحيّة · قبل أن تبدأ'
+            B.add(cover_html(num, 'خريطة الدروس %s — كلمات مفتاحيّة' % num, ['كل مصطلح كما هو على الموقع الآن، بنصّك من المقدّمة (والأقواس الفارغة محذوفة).',
+                  'سؤال لكِ: فقرة «والمد لغة...» ليست على الموقع بعد. هل تُضاف؟'], 0), head, True)
+            B.add('<b class="h">كلمات مفتاحيّة: كما هي على الموقع الآن</b>', head, True)
+            for j, c in enumerate(terms, 1):
+                B.point(head, '<div class="rule"><b>%s</b>: %s</div>' % (c['name'], ' '.join(c['paras'])), 'لا ملاحظة.', 'terms-term%d' % j)
+            B.point(head, '<div class="card stephd">%s وبعد التعريفات سؤال «ما المصطلح؟»: يظهر التعريف، ويختار المتعلّم المصطلح من ثلاثة (الحرف، حرف المدّ، همزة الوصل، الحركة). «زمن اللفظ» بلا سؤال، لأن تعريفه يذكر المصطلح نفسه.</div>' % LIVE,
+                    'لا ملاحظة.', 'terms-question')
+            B.point(head, '<b class="h">سؤال لكِ: هذه الفقرة من المقدّمة ليست على الموقع بعد</b><div class="rule">%s</div>' % re.sub(r'\s*\(\s*\)', '', mad).strip(),
+                    'الفقرة منقولة (بين علامتي تنصيص) وطويلة. لم نضعها حتى تختاري. إن أُضيفت فمكانها بطاقة «حرف المدّ».', 'terms-mad')
+            opts = ['تُضاف إلى بطاقة «حرف المدّ»', 'تبقى خارج الموقع', 'غير ذلك (اكتبيه في الملاحظة)']
+            B.point(head, '<b class="h">خياركِ</b>' + ''.join('<div class="opt">%s%s</div>' % (B.box('terms-o%d' % j), o) for j, o in enumerate(opts)),
+                    'لا توصية: القرار لكِ.', 'terms-options')
+            B.add('<b class="h">تعديلكِ أو ملاحظتكِ على الصفحة كلها</b><div class="field big" data-f="%s-terms-note"></div>' % num, head)
+            B.names.append('%s-terms-note' % num)
+            name = 'كلمات مفتاحيّة'
+            n_less = 0
         else:
-            lessons = list(today.values())
-            missing = [L['sid'] for L in lessons if L['sid'] not in OTHER]
-            assert not missing, missing
-            body = []
-            for k, L in enumerate(lessons, 1):
-                op, opts = OTHER[L['sid']]
-                body.append(lesson_page(ch['title'], k, len(lessons), L, op, opts))
-                if L['sid'] in NONE:
-                    n_none.append(L['sid'])
-                ref.append({'chapter': cid, 'lesson': k, 'sections': [x for x, v in MERGE.items() if v == L['sid']] or [L['sid']],
-                            'rule': ('book_chapters.RULES[%r]' % L['sid']) if L['rows'] else ['course.json %s rule[%d]' % (a, b) for a, b, _ in HAND[L['sid']]],
-                            'codes': list(dict.fromkeys(c for c, _ in L['cards'])),
-                            'steps_live': [t for t, _, _ in L['live']] + (['review:time'] if L['times'] else []),
-                            'steps_proposed': [a for a, _ in L['prop']] + (['none: ' + L['sid']] if L['sid'] in NONE else []),
-                            'verdict': L['sid'] in VERDICT})
-        chs.append((ch['title'], len(lessons)))
-        total += len(lessons)
-        parts.append([part_page(len(chs), cid, ch['title'], lessons, chapter_live(ch))] + body)
-    html = [cover(chs, total), terms_page(terms)] + [p for part in parts for p in part]
-    json.dump({'status': 'proposal, for the author (6 Dec 2026): all nine chapters', 'order': ORDER, 'lessons': ref,
-               'no_usable_example': n_none},
-              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lesson_map.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    src = os.path.join(os.path.dirname(os.path.abspath(pdf)), 'lesson-map.html')
-    # the open double damma: the built pages carry U+065E for the site's KFGQPC font; Amiri Quran draws it only as U+08F1,
-    # the same mark (HANDOFF, lesson 6; type_preview.retype does the reverse)
-    body = ''.join(html).replace('\u065e', '\u08f1')
-    # a mark alone (after a bracket, a space or a tag) is drawn on a tatweel, as on marks.html; ۥ ۦ are letters and need none
-    body = re.sub('(?<=[(\\s>])([\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED\u08F0-\u08F2]+)', '\u0640\\1', body)
-    open(src, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">{FONTS}<style>{CSS}</style></head><body>{body}</body></html>')
-    # Chromium draws the Arabic and the Quranic text; the node Playwright that comes with it prints the PDF and the field boxes.
-    # A page that overflows is set smaller (dense, then denser); if it still overflows the build stops.
-    js = r"""
-const { chromium } = require('playwright');
-(async () => {
-  const [src, pdf] = process.argv.slice(1);
-  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 } });
-  await pg.goto('file://' + src); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(1500);
-  const fonts = await pg.evaluate(() => [document.fonts.check('16px "Readex Pro"'), document.fonts.check('16px "Amiri Quran"')]);
-  const over = await pg.evaluate(() => { const bad = [];
-    document.querySelectorAll('.page').forEach((p, i) => {
-      const fits = () => { const last = [...p.children].pop(); return last.getBoundingClientRect().bottom <= p.getBoundingClientRect().bottom - 40; };
-      if (!fits()) p.classList.add('dense'); if (!fits()) p.classList.add('denser'); if (!fits()) bad.push(i + 1); });
-    document.querySelectorAll('[data-fill]').forEach((f) => { const p = f.closest('.page').getBoundingClientRect(); const r = f.getBoundingClientRect(); f.style.height = Math.max(60, p.bottom - r.top - 48) + 'px'; });
-    return { bad, dense: [...document.querySelectorAll('.page.dense')].map((p) => [...document.querySelectorAll('.page')].indexOf(p) + 1) }; });
-  const boxes = await pg.evaluate(() => [...document.querySelectorAll('[data-f],[data-c]')].map((e) => { const r = e.getBoundingClientRect(); const P = e.closest('.page'); const pr = P.getBoundingClientRect();
-    return { name: e.dataset.f || e.dataset.c, check: !!e.dataset.c, page: [...document.querySelectorAll('.page')].indexOf(P), x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; }));
-  await pg.pdf({ path: pdf, width: '794px', height: '1123px', printBackground: true, margin: { top: '0', bottom: '0', left: '0', right: '0' } });
-  console.log(JSON.stringify({ fonts, over, boxes })); await b.close();
-})();"""
-    env = dict(os.environ, NODE_PATH=subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
-    res = json.loads(subprocess.run(['node', '-e', js, os.path.abspath(src), os.path.abspath(pdf)], capture_output=True, text=True, env=env, check=True).stdout)
-    if not all(res['fonts']):
-        raise SystemExit('lesson map: a font did not load (Readex Pro, Amiri Quran): %s' % res['fonts'])
-    if res['over']['bad']:
-        raise SystemExit('lesson map: pages overflow even when set smaller: %s' % res['over']['bad'])
-    boxes = res['boxes']
-    names = [b['name'] for b in boxes]
-    assert len(names) == len(set(names)), 'duplicate field names'
-    doc = pymupdf.open(pdf)
-    assert doc.page_count == len(html), (doc.page_count, len(html))
-    f = 72 / 96
-    for bx in boxes:
-        page = doc[bx['page']]
-        w = pymupdf.Widget()
-        w.field_name = bx['name']
-        w.rect = pymupdf.Rect(bx['x'] * f, bx['y'] * f, (bx['x'] + bx['w']) * f, (bx['y'] + bx['h']) * f)
-        assert page.rect.contains(w.rect), bx
-        if bx['check']:
-            w.field_type = pymupdf.PDF_WIDGET_TYPE_CHECKBOX
-        else:
-            w.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
-            w.field_flags = pymupdf.PDF_TX_FIELD_IS_MULTILINE if bx['h'] > 40 else 0
-            w.text_fontsize = 11
-        page.add_widget(w)
-    doc.save(pdf + '.tmp', garbage=3, deflate=True); doc.close(); os.replace(pdf + '.tmp', pdf)
-    check_fields(pdf, len(boxes))
-    print('lesson map: %d pages (cover, key terms, %d parts), %d lessons (%s without a usable example), %d tick boxes, %d text fields, set smaller: pages %s -> %s'
-          % (len(html), len(ORDER), total, '، '.join(n_none), sum(1 for b in boxes if b['check']), sum(1 for b in boxes if not b['check']), res['over']['dense'], pdf))
-
-
-def check_fields(pdf, n):
-    """Fill every field in a copy, save, reopen and read each value back."""
-    doc = pymupdf.open(pdf)
-    seen = 0
-    for page in doc:
-        for w in page.widgets():
-            if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX:
-                w.field_value = w.on_state()
+            ch = live[cid]
+            name = ch['title']
+            lessons = chapter_lessons(cid, ch, course, pool)
+            if cid == 'tafkhim':
+                order = [s for s, _, _ in TAFKHIM]
+                assert order == [L['sid'] for L in lessons]
+                ops = {s: (o, opts) for s, o, opts in TAFKHIM}
             else:
-                w.field_value = 'تجربة ' + w.field_name
-            w.update()
-            seen += 1
-    assert seen == n, (seen, n)
-    tmp = pdf + '.filltest.pdf'
-    doc.save(tmp); doc.close()
-    doc = pymupdf.open(tmp)
-    for page in doc:
-        for w in page.widgets():
-            ok = (w.field_value not in (False, 'Off', '', None)) if w.field_type == pymupdf.PDF_WIDGET_TYPE_CHECKBOX else (w.field_value == 'تجربة ' + w.field_name)
-            assert ok, ('field not filled', w.field_name, w.field_value)
-    doc.close(); os.remove(tmp)
+                ops = OTHER
+            n_less = len(lessons)
+            head = 'باب «%s»' % name
+            what = ['تقسيم الباب دروسًا قصيرة، درسًا لكل قسم من أقسام الكتاب (%d).' % n_less, 'عنوان كل درس، وقاعدته بنصّها من الكتاب.',
+                    'كل مثال: آيته، ومن يقرؤه، ولقطته على الموقع.', 'خطوات كل درس: ما على الموقع اليوم، وما نقترحه.', 'رأينا وتوصيتنا في كل نقطة، وخياراتك.']
+            B.add(cover_html(num, 'خريطة الدروس %s — %s' % (num, name), what, n_less), head, True)
+            toc = ''.join('<div>الدرس %d: %s <code style="font-size:11px;color:#666;direction:ltr;display:inline-block">%s</code></div>' % (j, L['title'], L['sid']) for j, L in enumerate(lessons, 1))
+            lv = ''.join('<div>%s %s</div>' % (LIVE, x) for x in chapter_live(ch))
+            B.add('<b class="h">الباب على الموقع اليوم: صفحة واحدة بهذه الخطوات بالترتيب</b><div class="stephd">%s</div><b class="h" style="margin-top:10px">الدروس المقترحة (%d)</b><div class="toc">%s</div>' % (lv, n_less, toc), head, True)
+            B.add('<b class="h">تعديلكِ أو ملاحظتكِ على الباب كله</b><div class="field big" data-f="%s-chapter-note"></div>' % num, head)
+            B.names.append('%s-chapter-note' % num)
+
+            def cards(L, cid=cid):
+                if L['rows']:
+                    return [{'word': plain(it['word']), 'ay': it.get('ay'), 'shot': ('lesson.html', cid, k, li),
+                             'clips': [(a['code'], a['label'], a.get('cap', '')) for a in it['acts'] if a.get('code')]} for k, li, it in L['items']]
+                by = {}
+                for c, w in L['cards']:
+                    by.setdefault(w, []).append(c)
+                return [{'word': w, 'shot': ('lesson.html', cid) + L['at'][cs[0]], 'clips': [(c, MODE.get(c[-1], ''), '') for c in dict.fromkeys(cs)]} for w, cs in by.items()]
+
+            def roles(L, cid=cid):
+                if cid == 'tafkhim':
+                    r = troles.get(L['sid'], {})
+                    return {'guess': r.get('guess', r.get('worked', (0, [], [])))[1], 'look': r.get('look', (0, [], []))[1], 'alone': r.get('alone', (0, [], []))[1]}
+                return L.get('roles', {})
+
+            def prop(L, cid=cid):
+                if cid != 'tafkhim':
+                    return [(a, b, None) for a, b in L['prop']]
+                r, out = troles.get(L['sid'], {}), []
+                ws = lambda x: '، '.join('<span class="q">%s</span>' % w for w in x[2])
+                if 'guess' in r:
+                    out.append(('خمّن أولًا', '«تُفخّم أم تُرقّق؟» على %s، بلا أحمر ولا نتيجة؛ الجواب بعد القاعدة' % ws(r['guess']), ('lesson-p3.html', 'tafkhim', r['guess'][0], 0)))
+                if 'worked' in r:
+                    out.append(('مثال محلول', 'المثال نفسه %s: الضغطة الأولى تُظهر الحرف بالأحمر، والثانية قاعدتك بنصّها والجواب' % ws(r['worked']), ('lesson-p3.html', 'tafkhim', r['worked'][0], 0)))
+                if 'look' in r:
+                    out.append(('انظر هنا', 'السؤال نفسه على %s، والحرف أحمر' % ws(r['look']), ('lesson-p3.html', 'tafkhim', r['look'][0], 0)))
+                if 'alone' in r:
+                    out.append(('وحدك', 'السؤال نفسه على %s كما في المصحف (بلا أحمر)، ثم «مثال آخر» من بقية الأمثلة' % ws(r['alone']), ('lesson-p3.html', 'tafkhim', r['alone'][0], 0)))
+                return out
+
+            ctx = {'cards': cards, 'roles': roles, 'prop': prop, 'live': lambda L, cid=cid: live_items(L, cid), 'left_out': left_out,
+                   'shots': shots, 'ayat': A, 'readers': readers}
+            for k, L in enumerate(lessons, 1):
+                if cid == 'tafkhim':
+                    L = dict(L, title=tsecs[L['sid']]['tag'])
+                o, opts = ops[L['sid']]
+                lesson_points(B, name, k, n_less, L, o, opts, ctx)
+                ref.append({'file': num, 'chapter': cid, 'lesson': k, 'sections': [x for x, v in MERGE.items() if v == L['sid']] or [L['sid']],
+                            'rule': ('book_chapters.RULES[%r]' % L['sid']) if L['rows'] else ['course.json %s rule[%d]' % (a, b) for a, b, _ in HAND[L['sid']]],
+                            'codes': list(dict.fromkeys(c for c, _ in L['cards'])), 'steps_live': [t for t, _, _ in L['live']],
+                            'steps_proposed': [a for a, _, _ in prop(L)], 'verdict': L['sid'] in VERDICT, 'no_usable_example': L['sid'] in NONE})
+        path = os.path.join(outdir, 'map-%s-%s.pdf' % (num, cid))
+        r = render(B, path)
+        r.update(num=num, cid=cid, title='خريطة الدروس %s — %s' % (num, name), path=path, lessons=n_less, fields=B.names)
+        report.append(r)
+        print('%s %-8s %3d pages %3d tick boxes %4d text fields %6.1f MB  set smaller: %s' % (num, cid, r['pages'], r['boxes'], r['text'], r['bytes'] / 1e6, r['dense']))
+    json.dump({'status': 'proposal, for the author (6 Dec 2026): ten files, every point with our view and her field', 'order': ORDER,
+               'files': [{k: r[k] for k in ('num', 'cid', 'title', 'pages', 'boxes', 'text', 'lessons', 'fields')} for r in report], 'lessons': ref},
+              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lesson_map.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump([{k: r[k] for k in ('num', 'cid', 'title', 'path', 'pages', 'boxes', 'text', 'bytes')} for r in report], open(os.path.join(outdir, 'report.json'), 'w'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

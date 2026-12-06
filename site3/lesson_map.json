@@ -1,5 +1,5 @@
 {
- "status": "proposal, for the author (6 Dec 2026): all nine chapters",
+ "status": "proposal, for the author (6 Dec 2026): ten files, every point with our view and her field",
  "order": [
   "haraka",
   "sakin",
@@ -11,8 +11,1193 @@
   "waqf",
   "ibtida"
  ],
+ "files": [
+  {
+   "num": "01",
+   "cid": "terms",
+   "title": "خريطة الدروس 01 — كلمات مفتاحيّة",
+   "pages": 3,
+   "boxes": 3,
+   "text": 10,
+   "lessons": 0,
+   "fields": [
+    "01-terms-term1",
+    "01-terms-term2",
+    "01-terms-term3",
+    "01-terms-term4",
+    "01-terms-term5",
+    "01-terms-term6",
+    "01-terms-question",
+    "01-terms-mad",
+    "01-terms-o0",
+    "01-terms-o1",
+    "01-terms-o2",
+    "01-terms-options",
+    "01-terms-note"
+   ]
+  },
+  {
+   "num": "02",
+   "cid": "haraka",
+   "title": "خريطة الدروس 02 — الحروف المتحرّكة",
+   "pages": 9,
+   "boxes": 3,
+   "text": 18,
+   "lessons": 1,
+   "fields": [
+    "02-chapter-note",
+    "02-L2-A-title",
+    "02-L2-A-rule",
+    "02-L2-A-card01",
+    "02-L2-A-card02",
+    "02-L2-A-card03",
+    "02-L2-A-card04",
+    "02-L2-A-card05",
+    "02-L2-A-card06",
+    "02-L2-A-step01",
+    "02-L2-A-step02",
+    "02-L2-A-step03",
+    "02-L2-A-step04",
+    "02-L2-A-step05",
+    "02-L2-A-summary",
+    "02-L2-A-o0",
+    "02-L2-A-o1",
+    "02-L2-A-o2",
+    "02-L2-A-options",
+    "02-L2-A-newtitle",
+    "02-L2-A-note"
+   ]
+  },
+  {
+   "num": "03",
+   "cid": "sakin",
+   "title": "خريطة الدروس 03 — الحروف السّاكنة",
+   "pages": 17,
+   "boxes": 6,
+   "text": 43,
+   "lessons": 2,
+   "fields": [
+    "03-chapter-note",
+    "03-L3-A-title",
+    "03-L3-A-rule",
+    "03-L3-A-card01",
+    "03-L3-A-card02",
+    "03-L3-A-card03",
+    "03-L3-A-card04",
+    "03-L3-A-card05",
+    "03-L3-A-card06",
+    "03-L3-A-card07",
+    "03-L3-A-leftout",
+    "03-L3-A-step01",
+    "03-L3-A-step02",
+    "03-L3-A-step03",
+    "03-L3-A-step04",
+    "03-L3-A-step05",
+    "03-L3-A-step06",
+    "03-L3-A-step07",
+    "03-L3-A-step08",
+    "03-L3-A-summary",
+    "03-L3-A-o0",
+    "03-L3-A-o1",
+    "03-L3-A-o2",
+    "03-L3-A-options",
+    "03-L3-A-newtitle",
+    "03-L3-A-note",
+    "03-L3-B-title",
+    "03-L3-B-rule",
+    "03-L3-B-card01",
+    "03-L3-B-card02",
+    "03-L3-B-card03",
+    "03-L3-B-card04",
+    "03-L3-B-card05",
+    "03-L3-B-leftout",
+    "03-L3-B-step01",
+    "03-L3-B-step02",
+    "03-L3-B-step03",
+    "03-L3-B-step04",
+    "03-L3-B-step05",
+    "03-L3-B-step06",
+    "03-L3-B-step07",
+    "03-L3-B-step08",
+    "03-L3-B-summary",
+    "03-L3-B-o0",
+    "03-L3-B-o1",
+    "03-L3-B-o2",
+    "03-L3-B-options",
+    "03-L3-B-newtitle",
+    "03-L3-B-note"
+   ]
+  },
+  {
+   "num": "04",
+   "cid": "tafkhim",
+   "title": "خريطة الدروس 04 — التفخيم أو الترقيق",
+   "pages": 97,
+   "boxes": 36,
+   "text": 227,
+   "lessons": 12,
+   "fields": [
+    "04-chapter-note",
+    "04-TR-A-title",
+    "04-TR-A-rule",
+    "04-TR-A-card01",
+    "04-TR-A-card02",
+    "04-TR-A-card03",
+    "04-TR-A-card04",
+    "04-TR-A-card05",
+    "04-TR-A-card06",
+    "04-TR-A-card07",
+    "04-TR-A-card08",
+    "04-TR-A-card09",
+    "04-TR-A-card10",
+    "04-TR-A-card11",
+    "04-TR-A-card12",
+    "04-TR-A-card13",
+    "04-TR-A-card14",
+    "04-TR-A-card15",
+    "04-TR-A-card16",
+    "04-TR-A-card17",
+    "04-TR-A-card18",
+    "04-TR-A-card19",
+    "04-TR-A-leftout",
+    "04-TR-A-step01",
+    "04-TR-A-step02",
+    "04-TR-A-step03",
+    "04-TR-A-step04",
+    "04-TR-A-step05",
+    "04-TR-A-step06",
+    "04-TR-A-step07",
+    "04-TR-A-summary",
+    "04-TR-A-o0",
+    "04-TR-A-o1",
+    "04-TR-A-o2",
+    "04-TR-A-options",
+    "04-TR-A-newtitle",
+    "04-TR-A-note",
+    "04-TR-B-title",
+    "04-TR-B-rule",
+    "04-TR-B-card01",
+    "04-TR-B-card02",
+    "04-TR-B-card03",
+    "04-TR-B-card04",
+    "04-TR-B-card05",
+    "04-TR-B-card06",
+    "04-TR-B-card07",
+    "04-TR-B-card08",
+    "04-TR-B-card09",
+    "04-TR-B-card10",
+    "04-TR-B-card11",
+    "04-TR-B-card12",
+    "04-TR-B-card13",
+    "04-TR-B-leftout",
+    "04-TR-B-step01",
+    "04-TR-B-step02",
+    "04-TR-B-step03",
+    "04-TR-B-step04",
+    "04-TR-B-step05",
+    "04-TR-B-step06",
+    "04-TR-B-summary",
+    "04-TR-B-o0",
+    "04-TR-B-o1",
+    "04-TR-B-o2",
+    "04-TR-B-options",
+    "04-TR-B-newtitle",
+    "04-TR-B-note",
+    "04-TR-C-title",
+    "04-TR-C-rule",
+    "04-TR-C-card01",
+    "04-TR-C-card02",
+    "04-TR-C-card03",
+    "04-TR-C-card04",
+    "04-TR-C-card05",
+    "04-TR-C-card06",
+    "04-TR-C-card07",
+    "04-TR-C-card08",
+    "04-TR-C-leftout",
+    "04-TR-C-step01",
+    "04-TR-C-summary",
+    "04-TR-C-o0",
+    "04-TR-C-o1",
+    "04-TR-C-o2",
+    "04-TR-C-options",
+    "04-TR-C-newtitle",
+    "04-TR-C-note",
+    "04-TR-D-title",
+    "04-TR-D-rule",
+    "04-TR-D-card01",
+    "04-TR-D-card02",
+    "04-TR-D-card03",
+    "04-TR-D-card04",
+    "04-TR-D-card05",
+    "04-TR-D-step01",
+    "04-TR-D-step02",
+    "04-TR-D-step03",
+    "04-TR-D-step04",
+    "04-TR-D-step05",
+    "04-TR-D-step06",
+    "04-TR-D-summary",
+    "04-TR-D-o0",
+    "04-TR-D-o1",
+    "04-TR-D-o2",
+    "04-TR-D-options",
+    "04-TR-D-newtitle",
+    "04-TR-D-note",
+    "04-TR-E-title",
+    "04-TR-E-rule",
+    "04-TR-E-card01",
+    "04-TR-E-card02",
+    "04-TR-E-card03",
+    "04-TR-E-card04",
+    "04-TR-E-step01",
+    "04-TR-E-step02",
+    "04-TR-E-step03",
+    "04-TR-E-step04",
+    "04-TR-E-step05",
+    "04-TR-E-step06",
+    "04-TR-E-summary",
+    "04-TR-E-o0",
+    "04-TR-E-o1",
+    "04-TR-E-o2",
+    "04-TR-E-options",
+    "04-TR-E-newtitle",
+    "04-TR-E-note",
+    "04-TR-F-title",
+    "04-TR-F-rule",
+    "04-TR-F-card01",
+    "04-TR-F-card02",
+    "04-TR-F-card03",
+    "04-TR-F-card04",
+    "04-TR-F-step01",
+    "04-TR-F-step02",
+    "04-TR-F-step03",
+    "04-TR-F-step04",
+    "04-TR-F-step05",
+    "04-TR-F-step06",
+    "04-TR-F-summary",
+    "04-TR-F-o0",
+    "04-TR-F-o1",
+    "04-TR-F-o2",
+    "04-TR-F-options",
+    "04-TR-F-newtitle",
+    "04-TR-F-note",
+    "04-TR-G-title",
+    "04-TR-G-rule",
+    "04-TR-G-card01",
+    "04-TR-G-card02",
+    "04-TR-G-card03",
+    "04-TR-G-card04",
+    "04-TR-G-leftout",
+    "04-TR-G-step01",
+    "04-TR-G-step02",
+    "04-TR-G-step03",
+    "04-TR-G-step04",
+    "04-TR-G-step05",
+    "04-TR-G-step06",
+    "04-TR-G-summary",
+    "04-TR-G-o0",
+    "04-TR-G-o1",
+    "04-TR-G-o2",
+    "04-TR-G-options",
+    "04-TR-G-newtitle",
+    "04-TR-G-note",
+    "04-TR-H-title",
+    "04-TR-H-rule",
+    "04-TR-H-card01",
+    "04-TR-H-card02",
+    "04-TR-H-card03",
+    "04-TR-H-step01",
+    "04-TR-H-step02",
+    "04-TR-H-step03",
+    "04-TR-H-step04",
+    "04-TR-H-step05",
+    "04-TR-H-summary",
+    "04-TR-H-o0",
+    "04-TR-H-o1",
+    "04-TR-H-o2",
+    "04-TR-H-options",
+    "04-TR-H-newtitle",
+    "04-TR-H-note",
+    "04-TR-I-title",
+    "04-TR-I-rule",
+    "04-TR-I-card01",
+    "04-TR-I-card02",
+    "04-TR-I-card03",
+    "04-TR-I-card04",
+    "04-TR-I-card05",
+    "04-TR-I-card06",
+    "04-TR-I-card07",
+    "04-TR-I-card08",
+    "04-TR-I-leftout",
+    "04-TR-I-step01",
+    "04-TR-I-step02",
+    "04-TR-I-step03",
+    "04-TR-I-step04",
+    "04-TR-I-step05",
+    "04-TR-I-summary",
+    "04-TR-I-o0",
+    "04-TR-I-o1",
+    "04-TR-I-o2",
+    "04-TR-I-options",
+    "04-TR-I-newtitle",
+    "04-TR-I-note",
+    "04-TR-J-title",
+    "04-TR-J-rule",
+    "04-TR-J-card01",
+    "04-TR-J-card02",
+    "04-TR-J-card03",
+    "04-TR-J-card04",
+    "04-TR-J-card05",
+    "04-TR-J-card06",
+    "04-TR-J-card07",
+    "04-TR-J-leftout",
+    "04-TR-J-step01",
+    "04-TR-J-step02",
+    "04-TR-J-step03",
+    "04-TR-J-step04",
+    "04-TR-J-step05",
+    "04-TR-J-summary",
+    "04-TR-J-o0",
+    "04-TR-J-o1",
+    "04-TR-J-o2",
+    "04-TR-J-options",
+    "04-TR-J-newtitle",
+    "04-TR-J-note",
+    "04-TR-K-title",
+    "04-TR-K-rule",
+    "04-TR-K-card01",
+    "04-TR-K-card02",
+    "04-TR-K-card03",
+    "04-TR-K-card04",
+    "04-TR-K-card05",
+    "04-TR-K-step01",
+    "04-TR-K-step02",
+    "04-TR-K-step03",
+    "04-TR-K-step04",
+    "04-TR-K-step05",
+    "04-TR-K-summary",
+    "04-TR-K-o0",
+    "04-TR-K-o1",
+    "04-TR-K-o2",
+    "04-TR-K-options",
+    "04-TR-K-newtitle",
+    "04-TR-K-note",
+    "04-TR-L-title",
+    "04-TR-L-rule",
+    "04-TR-L-card01",
+    "04-TR-L-card02",
+    "04-TR-L-card03",
+    "04-TR-L-card04",
+    "04-TR-L-card05",
+    "04-TR-L-card06",
+    "04-TR-L-card07",
+    "04-TR-L-card08",
+    "04-TR-L-leftout",
+    "04-TR-L-step01",
+    "04-TR-L-summary",
+    "04-TR-L-o0",
+    "04-TR-L-o1",
+    "04-TR-L-o2",
+    "04-TR-L-options",
+    "04-TR-L-newtitle",
+    "04-TR-L-note"
+   ]
+  },
+  {
+   "num": "05",
+   "cid": "shadda",
+   "title": "خريطة الدروس 05 — الحروف المشدّدة",
+   "pages": 16,
+   "boxes": 6,
+   "text": 38,
+   "lessons": 2,
+   "fields": [
+    "05-chapter-note",
+    "05-L3-C-title",
+    "05-L3-C-rule",
+    "05-L3-C-card01",
+    "05-L3-C-card02",
+    "05-L3-C-card03",
+    "05-L3-C-card04",
+    "05-L3-C-card05",
+    "05-L3-C-card06",
+    "05-L3-C-step01",
+    "05-L3-C-step02",
+    "05-L3-C-step03",
+    "05-L3-C-step04",
+    "05-L3-C-summary",
+    "05-L3-C-o0",
+    "05-L3-C-o1",
+    "05-L3-C-o2",
+    "05-L3-C-options",
+    "05-L3-C-newtitle",
+    "05-L3-C-note",
+    "05-L3-D-title",
+    "05-L3-D-rule",
+    "05-L3-D-card01",
+    "05-L3-D-card02",
+    "05-L3-D-card03",
+    "05-L3-D-card04",
+    "05-L3-D-card05",
+    "05-L3-D-card06",
+    "05-L3-D-card07",
+    "05-L3-D-card08",
+    "05-L3-D-card09",
+    "05-L3-D-card10",
+    "05-L3-D-card11",
+    "05-L3-D-step01",
+    "05-L3-D-step02",
+    "05-L3-D-step03",
+    "05-L3-D-step04",
+    "05-L3-D-summary",
+    "05-L3-D-o0",
+    "05-L3-D-o1",
+    "05-L3-D-o2",
+    "05-L3-D-options",
+    "05-L3-D-newtitle",
+    "05-L3-D-note"
+   ]
+  },
+  {
+   "num": "06",
+   "cid": "muarra",
+   "title": "خريطة الدروس 06 — الحروف المعرّاة",
+   "pages": 38,
+   "boxes": 15,
+   "text": 106,
+   "lessons": 5,
+   "fields": [
+    "06-chapter-note",
+    "06-L4-A-title",
+    "06-L4-A-rule",
+    "06-L4-A-card01",
+    "06-L4-A-card02",
+    "06-L4-A-card03",
+    "06-L4-A-card04",
+    "06-L4-A-card05",
+    "06-L4-A-card06",
+    "06-L4-A-card07",
+    "06-L4-A-card08",
+    "06-L4-A-card09",
+    "06-L4-A-card10",
+    "06-L4-A-card11",
+    "06-L4-A-card12",
+    "06-L4-A-card13",
+    "06-L4-A-card14",
+    "06-L4-A-card15",
+    "06-L4-A-card16",
+    "06-L4-A-leftout",
+    "06-L4-A-step01",
+    "06-L4-A-step02",
+    "06-L4-A-step03",
+    "06-L4-A-step04",
+    "06-L4-A-step05",
+    "06-L4-A-step06",
+    "06-L4-A-step07",
+    "06-L4-A-summary",
+    "06-L4-A-o0",
+    "06-L4-A-o1",
+    "06-L4-A-o2",
+    "06-L4-A-options",
+    "06-L4-A-newtitle",
+    "06-L4-A-note",
+    "06-L4-B-title",
+    "06-L4-B-rule",
+    "06-L4-B-card01",
+    "06-L4-B-card02",
+    "06-L4-B-card03",
+    "06-L4-B-card04",
+    "06-L4-B-card05",
+    "06-L4-B-step01",
+    "06-L4-B-step02",
+    "06-L4-B-step03",
+    "06-L4-B-step04",
+    "06-L4-B-step05",
+    "06-L4-B-step06",
+    "06-L4-B-step07",
+    "06-L4-B-summary",
+    "06-L4-B-o0",
+    "06-L4-B-o1",
+    "06-L4-B-o2",
+    "06-L4-B-options",
+    "06-L4-B-newtitle",
+    "06-L4-B-note",
+    "06-L4-C-title",
+    "06-L4-C-rule",
+    "06-L4-C-card01",
+    "06-L4-C-card02",
+    "06-L4-C-card03",
+    "06-L4-C-card04",
+    "06-L4-C-card05",
+    "06-L4-C-card06",
+    "06-L4-C-card07",
+    "06-L4-C-card08",
+    "06-L4-C-card09",
+    "06-L4-C-step01",
+    "06-L4-C-step02",
+    "06-L4-C-step03",
+    "06-L4-C-step04",
+    "06-L4-C-step05",
+    "06-L4-C-step06",
+    "06-L4-C-step07",
+    "06-L4-C-step08",
+    "06-L4-C-summary",
+    "06-L4-C-o0",
+    "06-L4-C-o1",
+    "06-L4-C-o2",
+    "06-L4-C-options",
+    "06-L4-C-newtitle",
+    "06-L4-C-note",
+    "06-L4-D-title",
+    "06-L4-D-rule",
+    "06-L4-D-card01",
+    "06-L4-D-card02",
+    "06-L4-D-card03",
+    "06-L4-D-step01",
+    "06-L4-D-step02",
+    "06-L4-D-step03",
+    "06-L4-D-step04",
+    "06-L4-D-step05",
+    "06-L4-D-step06",
+    "06-L4-D-step07",
+    "06-L4-D-step08",
+    "06-L4-D-summary",
+    "06-L4-D-o0",
+    "06-L4-D-o1",
+    "06-L4-D-o2",
+    "06-L4-D-options",
+    "06-L4-D-newtitle",
+    "06-L4-D-note",
+    "06-L4-E-title",
+    "06-L4-E-rule",
+    "06-L4-E-card01",
+    "06-L4-E-card02",
+    "06-L4-E-card03",
+    "06-L4-E-card04",
+    "06-L4-E-leftout",
+    "06-L4-E-step01",
+    "06-L4-E-step02",
+    "06-L4-E-step03",
+    "06-L4-E-step04",
+    "06-L4-E-step05",
+    "06-L4-E-step06",
+    "06-L4-E-summary",
+    "06-L4-E-o0",
+    "06-L4-E-o1",
+    "06-L4-E-o2",
+    "06-L4-E-options",
+    "06-L4-E-newtitle",
+    "06-L4-E-note"
+   ]
+  },
+  {
+   "num": "07",
+   "cid": "tanwin",
+   "title": "خريطة الدروس 07 — الحروف المنوّنة",
+   "pages": 43,
+   "boxes": 18,
+   "text": 111,
+   "lessons": 6,
+   "fields": [
+    "07-chapter-note",
+    "07-L5-A-title",
+    "07-L5-A-rule",
+    "07-L5-A-card01",
+    "07-L5-A-card02",
+    "07-L5-A-card03",
+    "07-L5-A-card04",
+    "07-L5-A-card05",
+    "07-L5-A-card06",
+    "07-L5-A-card07",
+    "07-L5-A-card08",
+    "07-L5-A-card09",
+    "07-L5-A-step01",
+    "07-L5-A-step02",
+    "07-L5-A-step03",
+    "07-L5-A-step04",
+    "07-L5-A-step05",
+    "07-L5-A-step06",
+    "07-L5-A-summary",
+    "07-L5-A-o0",
+    "07-L5-A-o1",
+    "07-L5-A-o2",
+    "07-L5-A-options",
+    "07-L5-A-newtitle",
+    "07-L5-A-note",
+    "07-L5-B-title",
+    "07-L5-B-rule",
+    "07-L5-B-card01",
+    "07-L5-B-card02",
+    "07-L5-B-card03",
+    "07-L5-B-card04",
+    "07-L5-B-card05",
+    "07-L5-B-card06",
+    "07-L5-B-card07",
+    "07-L5-B-card08",
+    "07-L5-B-step01",
+    "07-L5-B-step02",
+    "07-L5-B-step03",
+    "07-L5-B-step04",
+    "07-L5-B-summary",
+    "07-L5-B-o0",
+    "07-L5-B-o1",
+    "07-L5-B-o2",
+    "07-L5-B-options",
+    "07-L5-B-newtitle",
+    "07-L5-B-note",
+    "07-L5-C-title",
+    "07-L5-C-rule",
+    "07-L5-C-card01",
+    "07-L5-C-card02",
+    "07-L5-C-card03",
+    "07-L5-C-card04",
+    "07-L5-C-card05",
+    "07-L5-C-card06",
+    "07-L5-C-card07",
+    "07-L5-C-card08",
+    "07-L5-C-card09",
+    "07-L5-C-step01",
+    "07-L5-C-step02",
+    "07-L5-C-step03",
+    "07-L5-C-step04",
+    "07-L5-C-step05",
+    "07-L5-C-step06",
+    "07-L5-C-summary",
+    "07-L5-C-o0",
+    "07-L5-C-o1",
+    "07-L5-C-o2",
+    "07-L5-C-options",
+    "07-L5-C-newtitle",
+    "07-L5-C-note",
+    "07-L5-D-title",
+    "07-L5-D-rule",
+    "07-L5-D-card01",
+    "07-L5-D-card02",
+    "07-L5-D-card03",
+    "07-L5-D-card04",
+    "07-L5-D-card05",
+    "07-L5-D-step01",
+    "07-L5-D-step02",
+    "07-L5-D-step03",
+    "07-L5-D-step04",
+    "07-L5-D-step05",
+    "07-L5-D-step06",
+    "07-L5-D-summary",
+    "07-L5-D-o0",
+    "07-L5-D-o1",
+    "07-L5-D-o2",
+    "07-L5-D-options",
+    "07-L5-D-newtitle",
+    "07-L5-D-note",
+    "07-L5-E-title",
+    "07-L5-E-rule",
+    "07-L5-E-card01",
+    "07-L5-E-card02",
+    "07-L5-E-card03",
+    "07-L5-E-card04",
+    "07-L5-E-card05",
+    "07-L5-E-card06",
+    "07-L5-E-step01",
+    "07-L5-E-step02",
+    "07-L5-E-step03",
+    "07-L5-E-step04",
+    "07-L5-E-summary",
+    "07-L5-E-o0",
+    "07-L5-E-o1",
+    "07-L5-E-o2",
+    "07-L5-E-options",
+    "07-L5-E-newtitle",
+    "07-L5-E-note",
+    "07-L5-F-title",
+    "07-L5-F-rule",
+    "07-L5-F-card01",
+    "07-L5-F-card02",
+    "07-L5-F-card03",
+    "07-L5-F-card04",
+    "07-L5-F-card05",
+    "07-L5-F-step01",
+    "07-L5-F-step02",
+    "07-L5-F-step03",
+    "07-L5-F-step04",
+    "07-L5-F-step05",
+    "07-L5-F-step06",
+    "07-L5-F-summary",
+    "07-L5-F-o0",
+    "07-L5-F-o1",
+    "07-L5-F-o2",
+    "07-L5-F-options",
+    "07-L5-F-newtitle",
+    "07-L5-F-note"
+   ]
+  },
+  {
+   "num": "08",
+   "cid": "madd",
+   "title": "خريطة الدروس 08 — الأصوات المدّيّة",
+   "pages": 62,
+   "boxes": 36,
+   "text": 192,
+   "lessons": 12,
+   "fields": [
+    "08-chapter-note",
+    "08-MD-A-title",
+    "08-MD-A-rule",
+    "08-MD-A-card01",
+    "08-MD-A-card02",
+    "08-MD-A-card03",
+    "08-MD-A-card04",
+    "08-MD-A-card05",
+    "08-MD-A-card06",
+    "08-MD-A-card07",
+    "08-MD-A-leftout",
+    "08-MD-A-step01",
+    "08-MD-A-step02",
+    "08-MD-A-step03",
+    "08-MD-A-step04",
+    "08-MD-A-summary",
+    "08-MD-A-o0",
+    "08-MD-A-o1",
+    "08-MD-A-o2",
+    "08-MD-A-options",
+    "08-MD-A-newtitle",
+    "08-MD-A-note",
+    "08-MD-B-title",
+    "08-MD-B-rule",
+    "08-MD-B-card01",
+    "08-MD-B-card02",
+    "08-MD-B-step01",
+    "08-MD-B-step02",
+    "08-MD-B-step03",
+    "08-MD-B-step04",
+    "08-MD-B-step05",
+    "08-MD-B-step06",
+    "08-MD-B-summary",
+    "08-MD-B-o0",
+    "08-MD-B-o1",
+    "08-MD-B-o2",
+    "08-MD-B-options",
+    "08-MD-B-newtitle",
+    "08-MD-B-note",
+    "08-MD-J-title",
+    "08-MD-J-rule",
+    "08-MD-J-card01",
+    "08-MD-J-card02",
+    "08-MD-J-step01",
+    "08-MD-J-step02",
+    "08-MD-J-step03",
+    "08-MD-J-step04",
+    "08-MD-J-step05",
+    "08-MD-J-step06",
+    "08-MD-J-summary",
+    "08-MD-J-o0",
+    "08-MD-J-o1",
+    "08-MD-J-o2",
+    "08-MD-J-options",
+    "08-MD-J-newtitle",
+    "08-MD-J-note",
+    "08-MD-C-title",
+    "08-MD-C-rule",
+    "08-MD-C-card01",
+    "08-MD-C-card02",
+    "08-MD-C-card03",
+    "08-MD-C-card04",
+    "08-MD-C-card05",
+    "08-MD-C-card06",
+    "08-MD-C-step01",
+    "08-MD-C-step02",
+    "08-MD-C-step03",
+    "08-MD-C-step04",
+    "08-MD-C-step05",
+    "08-MD-C-step06",
+    "08-MD-C-summary",
+    "08-MD-C-o0",
+    "08-MD-C-o1",
+    "08-MD-C-o2",
+    "08-MD-C-options",
+    "08-MD-C-newtitle",
+    "08-MD-C-note",
+    "08-MD-D-title",
+    "08-MD-D-rule",
+    "08-MD-D-card01",
+    "08-MD-D-card02",
+    "08-MD-D-card03",
+    "08-MD-D-card04",
+    "08-MD-D-step01",
+    "08-MD-D-step02",
+    "08-MD-D-step03",
+    "08-MD-D-step04",
+    "08-MD-D-step05",
+    "08-MD-D-step06",
+    "08-MD-D-summary",
+    "08-MD-D-o0",
+    "08-MD-D-o1",
+    "08-MD-D-o2",
+    "08-MD-D-options",
+    "08-MD-D-newtitle",
+    "08-MD-D-note",
+    "08-MD-E-title",
+    "08-MD-E-rule",
+    "08-MD-E-card01",
+    "08-MD-E-card02",
+    "08-MD-E-card03",
+    "08-MD-E-card04",
+    "08-MD-E-card05",
+    "08-MD-E-step01",
+    "08-MD-E-step02",
+    "08-MD-E-step03",
+    "08-MD-E-step04",
+    "08-MD-E-step05",
+    "08-MD-E-step06",
+    "08-MD-E-step07",
+    "08-MD-E-step08",
+    "08-MD-E-summary",
+    "08-MD-E-o0",
+    "08-MD-E-o1",
+    "08-MD-E-o2",
+    "08-MD-E-options",
+    "08-MD-E-newtitle",
+    "08-MD-E-note",
+    "08-MD-F-title",
+    "08-MD-F-rule",
+    "08-MD-F-card01",
+    "08-MD-F-card02",
+    "08-MD-F-card03",
+    "08-MD-F-card04",
+    "08-MD-F-card05",
+    "08-MD-F-card06",
+    "08-MD-F-card07",
+    "08-MD-F-card08",
+    "08-MD-F-leftout",
+    "08-MD-F-step01",
+    "08-MD-F-step02",
+    "08-MD-F-step03",
+    "08-MD-F-step04",
+    "08-MD-F-step05",
+    "08-MD-F-step06",
+    "08-MD-F-summary",
+    "08-MD-F-o0",
+    "08-MD-F-o1",
+    "08-MD-F-o2",
+    "08-MD-F-options",
+    "08-MD-F-newtitle",
+    "08-MD-F-note",
+    "08-MD-G-title",
+    "08-MD-G-rule",
+    "08-MD-G-card01",
+    "08-MD-G-card02",
+    "08-MD-G-step01",
+    "08-MD-G-step02",
+    "08-MD-G-step03",
+    "08-MD-G-step04",
+    "08-MD-G-step05",
+    "08-MD-G-step06",
+    "08-MD-G-step07",
+    "08-MD-G-step08",
+    "08-MD-G-summary",
+    "08-MD-G-o0",
+    "08-MD-G-o1",
+    "08-MD-G-o2",
+    "08-MD-G-options",
+    "08-MD-G-newtitle",
+    "08-MD-G-note",
+    "08-MD-H-title",
+    "08-MD-H-rule",
+    "08-MD-H-card01",
+    "08-MD-H-step01",
+    "08-MD-H-summary",
+    "08-MD-H-o0",
+    "08-MD-H-o1",
+    "08-MD-H-o2",
+    "08-MD-H-options",
+    "08-MD-H-newtitle",
+    "08-MD-H-note",
+    "08-MD-I-title",
+    "08-MD-I-rule",
+    "08-MD-I-card01",
+    "08-MD-I-card02",
+    "08-MD-I-card03",
+    "08-MD-I-card04",
+    "08-MD-I-card05",
+    "08-MD-I-card06",
+    "08-MD-I-card07",
+    "08-MD-I-card08",
+    "08-MD-I-leftout",
+    "08-MD-I-step01",
+    "08-MD-I-step02",
+    "08-MD-I-step03",
+    "08-MD-I-step04",
+    "08-MD-I-step05",
+    "08-MD-I-summary",
+    "08-MD-I-o0",
+    "08-MD-I-o1",
+    "08-MD-I-o2",
+    "08-MD-I-options",
+    "08-MD-I-newtitle",
+    "08-MD-I-note",
+    "08-MD-K-title",
+    "08-MD-K-rule",
+    "08-MD-K-card01",
+    "08-MD-K-card02",
+    "08-MD-K-card03",
+    "08-MD-K-card04",
+    "08-MD-K-leftout",
+    "08-MD-K-step01",
+    "08-MD-K-step02",
+    "08-MD-K-step03",
+    "08-MD-K-summary",
+    "08-MD-K-o0",
+    "08-MD-K-o1",
+    "08-MD-K-o2",
+    "08-MD-K-options",
+    "08-MD-K-newtitle",
+    "08-MD-K-note",
+    "08-MD-L-title",
+    "08-MD-L-rule",
+    "08-MD-L-card01",
+    "08-MD-L-card02",
+    "08-MD-L-card03",
+    "08-MD-L-leftout",
+    "08-MD-L-step01",
+    "08-MD-L-step02",
+    "08-MD-L-step03",
+    "08-MD-L-summary",
+    "08-MD-L-o0",
+    "08-MD-L-o1",
+    "08-MD-L-o2",
+    "08-MD-L-options",
+    "08-MD-L-newtitle",
+    "08-MD-L-note"
+   ]
+  },
+  {
+   "num": "09",
+   "cid": "waqf",
+   "title": "خريطة الدروس 09 — الوقف والسّكت",
+   "pages": 12,
+   "boxes": 6,
+   "text": 29,
+   "lessons": 2,
+   "fields": [
+    "09-chapter-note",
+    "09-WS-A-title",
+    "09-WS-A-rule",
+    "09-WS-A-card01",
+    "09-WS-A-card02",
+    "09-WS-A-card03",
+    "09-WS-A-card04",
+    "09-WS-A-card05",
+    "09-WS-A-leftout",
+    "09-WS-A-step01",
+    "09-WS-A-step02",
+    "09-WS-A-step03",
+    "09-WS-A-step04",
+    "09-WS-A-step05",
+    "09-WS-A-summary",
+    "09-WS-A-o0",
+    "09-WS-A-o1",
+    "09-WS-A-o2",
+    "09-WS-A-options",
+    "09-WS-A-newtitle",
+    "09-WS-A-note",
+    "09-WS-B-title",
+    "09-WS-B-rule",
+    "09-WS-B-card01",
+    "09-WS-B-leftout",
+    "09-WS-B-step01",
+    "09-WS-B-step02",
+    "09-WS-B-step03",
+    "09-WS-B-summary",
+    "09-WS-B-o0",
+    "09-WS-B-o1",
+    "09-WS-B-o2",
+    "09-WS-B-options",
+    "09-WS-B-newtitle",
+    "09-WS-B-note"
+   ]
+  },
+  {
+   "num": "10",
+   "cid": "ibtida",
+   "title": "خريطة الدروس 10 — الابتداء",
+   "pages": 52,
+   "boxes": 27,
+   "text": 142,
+   "lessons": 9,
+   "fields": [
+    "10-chapter-note",
+    "10-L6-A-title",
+    "10-L6-A-rule",
+    "10-L6-A-card01",
+    "10-L6-A-card02",
+    "10-L6-A-card03",
+    "10-L6-A-step01",
+    "10-L6-A-step02",
+    "10-L6-A-summary",
+    "10-L6-A-o0",
+    "10-L6-A-o1",
+    "10-L6-A-o2",
+    "10-L6-A-options",
+    "10-L6-A-newtitle",
+    "10-L6-A-note",
+    "10-L6-B-title",
+    "10-L6-B-rule",
+    "10-L6-B-card01",
+    "10-L6-B-card02",
+    "10-L6-B-card03",
+    "10-L6-B-card04",
+    "10-L6-B-card05",
+    "10-L6-B-card06",
+    "10-L6-B-step01",
+    "10-L6-B-step02",
+    "10-L6-B-summary",
+    "10-L6-B-o0",
+    "10-L6-B-o1",
+    "10-L6-B-o2",
+    "10-L6-B-options",
+    "10-L6-B-newtitle",
+    "10-L6-B-note",
+    "10-L6-C-title",
+    "10-L6-C-rule",
+    "10-L6-C-card01",
+    "10-L6-C-card02",
+    "10-L6-C-card03",
+    "10-L6-C-step01",
+    "10-L6-C-step02",
+    "10-L6-C-summary",
+    "10-L6-C-o0",
+    "10-L6-C-o1",
+    "10-L6-C-o2",
+    "10-L6-C-options",
+    "10-L6-C-newtitle",
+    "10-L6-C-note",
+    "10-L6-D-title",
+    "10-L6-D-rule",
+    "10-L6-D-card01",
+    "10-L6-D-card02",
+    "10-L6-D-card03",
+    "10-L6-D-card04",
+    "10-L6-D-card05",
+    "10-L6-D-step01",
+    "10-L6-D-step02",
+    "10-L6-D-summary",
+    "10-L6-D-o0",
+    "10-L6-D-o1",
+    "10-L6-D-o2",
+    "10-L6-D-options",
+    "10-L6-D-newtitle",
+    "10-L6-D-note",
+    "10-L6-E-title",
+    "10-L6-E-rule",
+    "10-L6-E-card01",
+    "10-L6-E-card02",
+    "10-L6-E-card03",
+    "10-L6-E-card04",
+    "10-L6-E-card05",
+    "10-L6-E-card06",
+    "10-L6-E-card07",
+    "10-L6-E-card08",
+    "10-L6-E-card09",
+    "10-L6-E-card10",
+    "10-L6-E-card11",
+    "10-L6-E-card12",
+    "10-L6-E-card13",
+    "10-L6-E-card14",
+    "10-L6-E-card15",
+    "10-L6-E-card16",
+    "10-L6-E-card17",
+    "10-L6-E-card18",
+    "10-L6-E-card19",
+    "10-L6-E-card20",
+    "10-L6-E-card21",
+    "10-L6-E-leftout",
+    "10-L6-E-step01",
+    "10-L6-E-step02",
+    "10-L6-E-summary",
+    "10-L6-E-o0",
+    "10-L6-E-o1",
+    "10-L6-E-o2",
+    "10-L6-E-options",
+    "10-L6-E-newtitle",
+    "10-L6-E-note",
+    "10-L6-F-title",
+    "10-L6-F-rule",
+    "10-L6-F-card01",
+    "10-L6-F-card02",
+    "10-L6-F-card03",
+    "10-L6-F-card04",
+    "10-L6-F-step01",
+    "10-L6-F-step02",
+    "10-L6-F-step03",
+    "10-L6-F-step04",
+    "10-L6-F-summary",
+    "10-L6-F-o0",
+    "10-L6-F-o1",
+    "10-L6-F-o2",
+    "10-L6-F-options",
+    "10-L6-F-newtitle",
+    "10-L6-F-note",
+    "10-L6-G-title",
+    "10-L6-G-rule",
+    "10-L6-G-card01",
+    "10-L6-G-card02",
+    "10-L6-G-card03",
+    "10-L6-G-card04",
+    "10-L6-G-card05",
+    "10-L6-G-step01",
+    "10-L6-G-step02",
+    "10-L6-G-step03",
+    "10-L6-G-step04",
+    "10-L6-G-step05",
+    "10-L6-G-step06",
+    "10-L6-G-step07",
+    "10-L6-G-summary",
+    "10-L6-G-o0",
+    "10-L6-G-o1",
+    "10-L6-G-o2",
+    "10-L6-G-options",
+    "10-L6-G-newtitle",
+    "10-L6-G-note",
+    "10-L6-H-title",
+    "10-L6-H-rule",
+    "10-L6-H-card01",
+    "10-L6-H-card02",
+    "10-L6-H-card03",
+    "10-L6-H-card04",
+    "10-L6-H-card05",
+    "10-L6-H-card06",
+    "10-L6-H-card07",
+    "10-L6-H-step01",
+    "10-L6-H-step02",
+    "10-L6-H-step03",
+    "10-L6-H-step04",
+    "10-L6-H-step05",
+    "10-L6-H-step06",
+    "10-L6-H-step07",
+    "10-L6-H-summary",
+    "10-L6-H-o0",
+    "10-L6-H-o1",
+    "10-L6-H-o2",
+    "10-L6-H-options",
+    "10-L6-H-newtitle",
+    "10-L6-H-note",
+    "10-L6-I-title",
+    "10-L6-I-rule",
+    "10-L6-I-card01",
+    "10-L6-I-card02",
+    "10-L6-I-leftout",
+    "10-L6-I-step01",
+    "10-L6-I-summary",
+    "10-L6-I-o0",
+    "10-L6-I-o1",
+    "10-L6-I-o2",
+    "10-L6-I-options",
+    "10-L6-I-newtitle",
+    "10-L6-I-note"
+   ]
+  }
+ ],
  "lessons": [
   {
+   "file": "02",
    "chapter": "haraka",
    "lesson": 1,
    "sections": [
@@ -42,9 +1227,11 @@
     "say"
    ],
    "steps_proposed": [],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "03",
    "chapter": "sakin",
    "lesson": 1,
    "sections": [
@@ -77,9 +1264,11 @@
     "انظر هنا",
     "وحدك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "03",
    "chapter": "sakin",
    "lesson": 2,
    "sections": [
@@ -108,9 +1297,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 1,
    "sections": [
@@ -143,36 +1334,17 @@
     "verdict",
     "say"
    ],
-   "steps_proposed": {
-    "guess": "TR-A-01-W",
-    "look": [
-     "TR-A-02-W",
-     "TR-A-03-W"
-    ],
-    "alone": [
-     "TR-A-04-W",
-     "TR-A-05-Q",
-     "TR-A-06-W",
-     "TR-A-21-W",
-     "MN-TR-A-22-W",
-     "TR-A-10-Q",
-     "MN-TR-A-11-W",
-     "MN-TR-A-12-W",
-     "MN-TR-A-13-W",
-     "MN-TR-A-14-W",
-     "TR-A-15-Q",
-     "TR-A-16-W",
-     "TR-A-17-W",
-     "TR-A-18-W",
-     "TR-A-19-W",
-     "TR-A-20-Q",
-     "TR-A-01-W",
-     "TR-A-02-W",
-     "TR-A-03-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 2,
    "sections": [
@@ -198,30 +1370,17 @@
     "rows",
     "verdict"
    ],
-   "steps_proposed": {
-    "guess": "TR-B-01-W",
-    "look": [
-     "TR-B-02-W",
-     "MN-TR-B-03-W"
-    ],
-    "alone": [
-     "TR-B-05-Q",
-     "MN-TR-B-06-Q",
-     "TR-B-07-Q",
-     "TR-B-08-W",
-     "MN-TR-B-09-W",
-     "TR-B-10-W",
-     "TR-B-12-Q",
-     "TR-B-14-W",
-     "MN-TR-B-16-W",
-     "MN-TR-B-17-W",
-     "TR-B-01-W",
-     "TR-B-02-W",
-     "MN-TR-B-03-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 3,
    "sections": [
@@ -241,9 +1400,12 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {}
+   "steps_proposed": [],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 4,
    "sections": [
@@ -261,22 +1423,17 @@
     "rows",
     "verdict"
    ],
-   "steps_proposed": {
-    "guess": "MN-TR-D-01-W",
-    "look": [
-     "MN-TR-D-02-W",
-     "MN-TR-D-03-W"
-    ],
-    "alone": [
-     "MN-TR-D-04-W",
-     "MN-TR-D-05-W",
-     "MN-TR-D-01-W",
-     "MN-TR-D-02-W",
-     "MN-TR-D-03-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 5,
    "sections": [
@@ -294,21 +1451,17 @@
     "rows",
     "verdict"
    ],
-   "steps_proposed": {
-    "guess": "TR-E-01-W",
-    "look": [
-     "TR-E-02-W",
-     "TR-E-03-W"
-    ],
-    "alone": [
-     "MN-TR-E-04a-W",
-     "TR-E-01-W",
-     "TR-E-02-W",
-     "TR-E-03-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 6,
    "sections": [
@@ -325,21 +1478,17 @@
     "rows",
     "verdict"
    ],
-   "steps_proposed": {
-    "guess": "MN-TR-F-01-Q",
-    "look": [
-     "TR-F-02-Q",
-     "TR-F-03-Q"
-    ],
-    "alone": [
-     "MN-TR-F-04-Q",
-     "MN-TR-F-01-Q",
-     "TR-F-02-Q",
-     "TR-F-03-Q"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 7,
    "sections": [
@@ -355,20 +1504,17 @@
     "rows",
     "verdict"
    ],
-   "steps_proposed": {
-    "guess": "MN-TR-G-01-W",
-    "look": [
-     "TR-G-03-Q",
-     "MN-TR-G-04-Q"
-    ],
-    "alone": [
-     "MN-TR-G-01-W",
-     "TR-G-03-Q",
-     "MN-TR-G-04-Q"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 8,
    "sections": [
@@ -383,20 +1529,17 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {
-    "guess": "TR-H-01-Q",
-    "look": [
-     "MN-TR-H-02-Q",
-     "TR-H-03-Q"
-    ],
-    "alone": [
-     "TR-H-01-Q",
-     "MN-TR-H-02-Q",
-     "TR-H-03-Q"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 9,
    "sections": [
@@ -416,24 +1559,17 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {
-    "guess": "TR-I-01-Q",
-    "look": [
-     "TR-I-02-Q",
-     "MN-TR-I-04-Q"
-    ],
-    "alone": [
-     "TR-I-05-Q",
-     "TR-I-06-Q",
-     "TR-I-08-Q",
-     "TR-I-09-W",
-     "TR-I-01-Q",
-     "TR-I-02-Q",
-     "MN-TR-I-04-Q"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 10,
    "sections": [
@@ -452,24 +1588,17 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {
-    "guess": "TR-J-01-B",
-    "look": [
-     "TR-J-02-B",
-     "TR-J-07-W"
-    ],
-    "alone": [
-     "MN-TR-J-03-W",
-     "MN-TR-J-04-W",
-     "TR-J-06-W",
-     "TR-J-08-W",
-     "TR-J-01-B",
-     "TR-J-02-B",
-     "TR-J-07-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 11,
    "sections": [
@@ -486,22 +1615,17 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {
-    "guess": "TR-K-54-Q",
-    "look": [
-     "TR-K-62-W",
-     "TR-K-70-W"
-    ],
-    "alone": [
-     "TR-K-83-W",
-     "TR-K-96-W",
-     "TR-K-54-Q",
-     "TR-K-62-W",
-     "TR-K-70-W"
-    ]
-   }
+   "steps_proposed": [
+    "خمّن أولًا",
+    "مثال محلول",
+    "انظر هنا",
+    "وحدك"
+   ],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "04",
    "chapter": "tafkhim",
    "lesson": 12,
    "sections": [
@@ -521,9 +1645,12 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": {}
+   "steps_proposed": [],
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "05",
    "chapter": "shadda",
    "lesson": 1,
    "sections": [
@@ -548,9 +1675,11 @@
    "steps_proposed": [
     "بعد الأمثلة"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "05",
    "chapter": "shadda",
    "lesson": 2,
    "sections": [
@@ -578,9 +1707,11 @@
     "بعد الأمثلة",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "06",
    "chapter": "muarra",
    "lesson": 1,
    "sections": [
@@ -619,9 +1750,11 @@
     "انظر هنا",
     "وحدك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "06",
    "chapter": "muarra",
    "lesson": 2,
    "sections": [
@@ -651,9 +1784,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "06",
    "chapter": "muarra",
    "lesson": 3,
    "sections": [
@@ -677,8 +1812,7 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "خمّن أولًا",
@@ -687,9 +1821,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "06",
    "chapter": "muarra",
    "lesson": 4,
    "sections": [
@@ -705,8 +1841,7 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "خمّن أولًا",
@@ -715,9 +1850,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "06",
    "chapter": "muarra",
    "lesson": 5,
    "sections": [
@@ -738,9 +1875,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 1,
    "sections": [
@@ -769,16 +1908,17 @@
    "steps_live": [
     "rows",
     "hear",
-    "say",
-    "review:time"
+    "say"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 2,
    "sections": [
@@ -811,9 +1951,11 @@
     "بعد الأمثلة",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 3,
    "sections": [
@@ -842,17 +1984,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 4,
    "sections": [
@@ -873,17 +2016,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 5,
    "sections": [
@@ -911,9 +2055,11 @@
     "بعد الأمثلة",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "07",
    "chapter": "tanwin",
    "lesson": 6,
    "sections": [
@@ -933,17 +2079,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 1,
    "sections": [
@@ -967,9 +2114,11 @@
     "سؤال جديد",
     "الزمن بالخرز"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 2,
    "sections": [
@@ -984,17 +2133,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 3,
    "sections": [
@@ -1009,17 +2159,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 4,
    "sections": [
@@ -1038,17 +2189,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 5,
    "sections": [
@@ -1063,17 +2215,18 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "بعد الأمثلة",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 6,
    "sections": [
@@ -1093,8 +2246,7 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "خمّن أولًا",
@@ -1103,9 +2255,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 7,
    "sections": [
@@ -1130,9 +2284,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 8,
    "sections": [
@@ -1147,8 +2303,7 @@
    ],
    "steps_live": [
     "rows",
-    "hear",
-    "review:time"
+    "hear"
    ],
    "steps_proposed": [
     "خمّن أولًا",
@@ -1157,9 +2312,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 9,
    "sections": [
@@ -1172,12 +2329,12 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": [
-    "none: MD-H"
-   ],
-   "verdict": false
+   "steps_proposed": [],
+   "verdict": false,
+   "no_usable_example": true
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 10,
    "sections": [
@@ -1195,17 +2352,18 @@
     "MD-I-06-Q"
    ],
    "steps_live": [
-    "rows",
-    "review:time"
+    "rows"
    ],
    "steps_proposed": [
     "سؤال جديد",
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 11,
    "sections": [
@@ -1223,9 +2381,11 @@
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "08",
    "chapter": "madd",
    "lesson": 12,
    "sections": [
@@ -1243,9 +2403,11 @@
     "الزمن بالخرز",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "09",
    "chapter": "waqf",
    "lesson": 1,
    "sections": [
@@ -1279,9 +2441,11 @@
    "steps_proposed": [
     "سؤال جديد"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "09",
    "chapter": "waqf",
    "lesson": 2,
    "sections": [
@@ -1304,9 +2468,11 @@
     "سؤال جديد",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 1,
    "sections": [
@@ -1323,9 +2489,11 @@
     "say"
    ],
    "steps_proposed": [],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 2,
    "sections": [
@@ -1346,9 +2514,11 @@
    "steps_proposed": [
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 3,
    "sections": [
@@ -1366,9 +2536,11 @@
    "steps_proposed": [
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 4,
    "sections": [
@@ -1388,9 +2560,11 @@
    "steps_proposed": [
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 5,
    "sections": [
@@ -1426,9 +2600,11 @@
    "steps_proposed": [
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 6,
    "sections": [
@@ -1450,9 +2626,11 @@
     "بعد الأمثلة",
     "دورك"
    ],
-   "verdict": false
+   "verdict": false,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 7,
    "sections": [
@@ -1482,9 +2660,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 8,
    "sections": [
@@ -1512,9 +2692,11 @@
     "وحدك",
     "دورك"
    ],
-   "verdict": true
+   "verdict": true,
+   "no_usable_example": false
   },
   {
+   "file": "10",
    "chapter": "ibtida",
    "lesson": 9,
    "sections": [
@@ -1528,14 +2710,9 @@
    "steps_live": [
     "rows"
    ],
-   "steps_proposed": [
-    "none: L6-I"
-   ],
-   "verdict": false
+   "steps_proposed": [],
+   "verdict": false,
+   "no_usable_example": true
   }
- ],
- "no_usable_example": [
-  "MD-H",
-  "L6-I"
  ]
 }
