@@ -97,7 +97,7 @@ TIME_RULE = {'MD-A': 'حركتان', 'MD-I': '4 حركات', 'MD-K': '6 حركا
 # sections whose quoted rule is only a heading: her conditions are a column of her table (course.json tables), quoted too
 COND = {'TR-D', 'TR-G'}
 # a card our view must flag by hand (Dr. Ayman, 6 Dec: the book row's number does not match the clip's ayah)
-CARD_NOTE = {'MD-C-02': 'رقم الآية «١٥» في صفّ الكتاب لا يوافق آية التسجيل (سورة الأنعام، الآية 25). سيُحذف الرقم من الموقع (قرار د. أيمن). نرجو أن تخبرينا: أيّ الموضعين أردتِ؟'}
+CARD_NOTE = {'MD-C-02': 'رقم الآية «١٥» في صفّ الكتاب لا يوافق آية التسجيل (سورة الأنعام، الآية 25). حُذف الرقم من البطاقة على الموقع (قرار د. أيمن، 6 ديسمبر). نرجو أن تخبرينا: أيّ الموضعين أردتِ؟'}
 # no usable example: no steps are proposed, and the page says why
 NONE = {
     'MD-H': 'لا مثال صالح للخطوات: الكلمة واحدة في رواية حفص كما تقول القاعدة، وعلى الموقع بطاقتها وحدها بصوت المنشاوي (MN-MD-H-01-W). فلا «خمّن» ولا «انظر هنا» ولا «وحدك».',
@@ -351,7 +351,8 @@ def chapter_lessons(cid, ch, course, pool):
             from book_chapters import RULES, has_quran
             # her own words, as edited at her review-3 request (fixes.py), differ from the book's paragraphs
             raw = ' '.join(paras[a][b] for a, b in RULES.get(sid, []))
-            flat = lambda t: re.sub(r'[\s\u0640*]+', '', re.sub(r'\(\s*\)', '', plain(t)))
+            # punctuation the site drops for display (dashes, braces, list numbers «1-», «ب-») is not an edit
+            flat = lambda t: re.sub(r'[\s\u0640*\-–{}]+', '', re.sub(r'(?:^|(?<=\s))(?:[0-9٠-٩]+|[أابجده])\s*[-–]', ' ', re.sub(r'\(\s*\)', '', plain(t))))
             r3 = flat(' '.join(quote)) != flat(raw)
             if sid in COND:   # the rule is only a heading; her conditions are a column of her table
                 tab = next(t for c in course['chapters'] for x in c['sections'] if x['id'] == sid for t in x['tables'])
