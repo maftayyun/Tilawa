@@ -79,7 +79,7 @@ Dr. Ayman writes in Arabic or English; answer in the language he used, briefly.
 | `lesson.js`, `lesson_tpl.html` | The lesson engine and its look. Step types: chapter, cover, learn, letters, join, stop, shake, listen, pick, marks, mark, sakt, mq, rows, hear, verdict, say, end. |
 | `index_tpl.html` | The path of chapters. |
 | `p3.py` | Batch 2, P3: the preview's steps for التفخيم (guess, worked, look here, alone, summary), from the built cards. |
-| `lesson_map.py` | P4: the lesson-map PDF of the whole book with form fields (Chromium prints it, PyMuPDF adds the fields; `pip install pymupdf`). Reads the built lesson.html and lesson-p3.html. Writes `lesson_map.json` (references only). |
+| `lesson_map.py`, `lesson_map_shots.js` | P4: the ten lesson-map PDFs with form fields (Chromium prints them, PyMuPDF adds the fields), and their screenshots of the live site. Writes `lesson_map.json` (references only). |
 | `walk_chapters.js` | The walk before publishing (step 4 of How to rebuild). |
 | `fixes.py` | The author's review notes applied after the chapters are built (review-2 and review-3 fixes). Each fix asserts it found what it changes; her sentences come from her_notes.json, every other word from course.json. |
 | `minshawi_new.py` | Cuts al-Minshawi's recitation for codes that use her temporary recordings, and lists the positions that need a reciter (see «Review-3»). |
@@ -170,20 +170,23 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 - Where the timing study results are. They are not in any branch.
 - The Ministry of Awqaf has not been asked.
 
-**The lesson map (P4): one PDF for the whole book, for the author's review (all nine chapters since 6 Dec):**
-- Dr. Ayman, 6 Dec: «Lesson plan - all lessons», «For review»: his permission to extend and rebuild it.
-- On Drive, in the Tilawa folder: «خريطة الدروس — للمراجعة (الأبواب كلها: كلمات مفتاحيّة + الأبواب التسعة)», https://drive.google.com/file/d/1LO38MIVWXHazzmxJ-sxM4MB7-69Pgu_e/view (62 pages, 269 fields: 156 tick boxes, 113 text fields). The 5 Dec file (التفخيم only, `12xCYNuRP1Hd-9LPvCvun7Wh9qNykJWNc`) is in the Drive trash. The Drive connector cannot replace a file's content, so a new version is uploaded as a new file and the old one moved to the trash.
-- Layout: one cover (with a field for general notes); «كلمات مفتاحيّة» as on the site, with the question Dr. Ayman left to the author (whether her paragraph «والمد لغة...» goes on the site; 5 Dec: «لا أعلم، أضفها على ملف مراجعة خطة الدروس»); then one part per chapter in the book's order. Each part opens with a chapter page (the live chapter's steps, the proposed lessons, a field for notes on the whole chapter), then one page per lesson.
-- One lesson per section of the book: 51 lessons (haraka 1, sakin 2, tafkhim 12, shadda 2, muarra 5, tanwin 6, madd 12, waqf 2, ibtida 9). L3-A1/A2 and L3-B1/B2 are one section each (the book splits them only into two tables). Madd follows the site's order (الصلة الكبرى right after الصغرى, her review-3 request).
-- Each lesson page: her title (the site's tag); her rule word for word (`book_chapters.RULES` for the six chapters built from the book; for haraka, sakin and waqf, paragraphs of course.json chosen by hand in `lesson_map.HAND`, each checked against its first words); the cards with codes (counts of examples and of recordings); the steps, each marked «على الموقع اليوم» or «مقترح»; «رأينا ومقترحنا»; options to tick; a field for another title; a field for her notes.
-  - Proposed steps follow P3 («خمّن أولًا»، «مثال محلول»، «انظر هنا»، «وحدك») where the section has a clear verdict (`VERDICT`: sakin يهتزّ/يثبت, muarra تُلفظ/لا تُلفظ, MD-E/F/G, L6-G/H همزة + كسرة/ضمة; `MIX` puts one example of the other verdict in «انظر هنا» for L3-B, L4-C, L6-H). Elsewhere: the live chapter's own questions moved into the lesson («وصلت أم وقفت؟»، «أيّها قرأت؟»), «كم زمن لفظ الأحمر؟» in beads (from the review pool, or from her rule's time where captions state none: `TIME_RULE`, MD-A/I/K/L), and a «دورك» per lesson.
-  - MD-H and L6-I: no usable example; their pages say why (MD-H: one word in Hafs, one card in al-Minshawi's voice; L6-I: her two «ابدأ» clips failed the speech check) and propose no steps.
-  - التفخيم keeps its twelve lessons as written on 5 Dec (opinions, options, roles from the P3 preview), with one block added: what is on the site today.
-- Display fixes for the PDF only (text unchanged): U+065E drawn as U+08F1 for Amiri Quran (HANDOFF lesson 6); a mark alone in brackets drawn on a tatweel (as marks.html); words with Quranic marks in opinions and options in the Quranic font (the 5 Dec map drew «رۡ» in TR-D's option as boxes).
-- Built by `python3 -I site3/lesson_map.py <dir with lesson.html and lesson-p3.html> <pdf> <book dir>` (the gh-pages copies of lesson.html and lesson-p3.html work; the book dir needs course.json). `pip install pymupdf`. The build stops if a page still overflows when set smaller, a font does not load, or any field cannot be filled and read back. It writes `site3/lesson_map.json` (references only: codes, section ids, the rule's source, the steps by kind).
-- It is not sent. Dr. Ayman sends it to the author himself.
-- Any further edit or rebuild asks Dr. Ayman's permission first.
-- Noticed, not changed: TR-D's rule quote on the site is only «تفخيم (ر)» (`RULES['TR-D'] = [('TR-D', 1)]`), and TR-G's is «ترقق (ر)».
+**The lesson map (P4): ten PDFs for the author's review (6 Dec), not sent:**
+- Dr. Ayman, 6 Dec: «Lesson plan - all lessons», «For review»; then «Add ayahs and who read it and all a screen shot of each», «Spilt it», «Leave a place for comment for every point», «Add your opinion and recommendation» (relayed by the monitoring session).
+- Drive folder «Tilawa/خريطة الدروس — للمراجعة (كل الأبواب)», https://drive.google.com/drive/folders/1mTwgM9l-UeonNAn3z_8X7Epe5gbIJz3m: «خريطة الدروس 01 — كلمات مفتاحيّة», then 02 الحروف المتحرّكة … 10 الابتداء, in the book's order. 349 pages, 1,008 fields (152 tick boxes, 856 text), 17.7 MB in all; the largest is 04 التفخيم (97 pages, 4.8 MB). The earlier single files (5 Dec `12xCYNuRP1Hd-9LPvCvun7Wh9qNykJWNc`, 6 Dec `1LO38MIVWXHazzmxJ-sxM4MB7-69Pgu_e`) are in the Drive trash. The Drive connector cannot replace a file's content: a new version is a new file, and the old one goes to the trash.
+- Each file: its own cover (what to review, how to fill the fields); for a chapter, a page with the live chapter's steps and the proposed lessons (field `NN-chapter-note`); then each lesson. 01 holds the key terms as on the site and the question Dr. Ayman left to the author: whether her paragraph «والمد لغة...» goes on the site.
+- One lesson per section of the book: 51 lessons (haraka 1, sakin 2, tafkhim 12, shadda 2, muarra 5, tanwin 6, madd 12, waqf 2, ibtida 9). L3-A1/A2 and L3-B1/B2 are one section each. Madd follows the site's order (الصلة الكبرى right after الصغرى).
+- Every point has «رأينا وتوصيتنا» (ours, generated by rule in `lesson_map.py`: `LIVE_VIEW`, `PROP_VIEW`, `card_view`, `rule_view`, `REC`; «لا ملاحظة» where we have none) and a «ملاحظتك» field named `<file>-<section>-<point>`: `-title`, `-rule`, `-cardNN`, `-leftout`, `-stepNN`, `-summary`, `-options` (tick boxes `-oN`), `-newtitle`, `-note`.
+  - Title: her section heading as on the site (for the hand-built chapters, course.json's section title).
+  - Rule: word for word, `book_chapters.RULES`; for haraka, sakin and waqf, paragraphs of course.json chosen by hand in `lesson_map.HAND` (checked against their first words; to be confirmed by her).
+  - Card: the word, each clip's code and who reads it (MN- codes, al-Minshawi's approved cuts and «بصوت المنشاوي» captions are his; no clip: «بلا تسجيل»), its ayah from quran.json (sura name and ayah, the card's words underlined, two ayat when the words cross; `ayat.py`), and a screenshot of the live site.
+  - Steps: each live step with its screenshot; proposed steps: P3's shape where the section has a clear verdict (`VERDICT`, `MIX`), else the live chapter's questions in the lesson, time in beads (`TIME_RULE`), and a «دورك» per lesson. التفخيم's proposed steps show the P3 preview's screenshots; the others say «مقترح، لا لقطة».
+  - MD-H and L6-I: no usable example; their pages say why and propose no steps.
+- Screenshots: `NODE_PATH=$(npm root -g) node site3/lesson_map_shots.js https://maftayyun.github.io/Tilawa/ <shots dir>` (360×640, deviceScaleFactor 2; one per card, one per other step, P3 preview steps; `CH=haraka,sakin` re-shoots some chapters only; about 10 minutes). 376 shots on 6 Dec; the build resizes them to 410 px, JPEG 68.
+- Build: `python3 -I site3/lesson_map.py <dir with lesson.html and lesson-p3.html> <out dir> <book dir> <shots dir>` (gh-pages copies of the two pages work; the book dir needs course.json, clip-check.txt, sunniya_reader_list.csv and quran.json; `pip install pymupdf pillow`). The page script lays the blocks out on A4 pages itself, so each field's box is known. The build stops on a block taller than a page, a font that does not load, or a field that cannot be filled, saved and read back (PyMuPDF). It writes `site3/lesson_map.json` (references and field names only, no book text).
+- Display fixes for the PDF only (text unchanged): U+065E drawn as U+08F1 for Amiri Quran; a mark alone drawn on a tatweel; words with Quranic marks in our text in the Quranic font.
+- Not checked: pdf.js reading the fields (running a downloaded pdf.js package was refused in this session). Acrobat and Preview were not tried either.
+- Noticed, not changed: TR-D's rule quote on the site is only «تفخيم (ر)» and TR-G's only «ترقق (ر)».
+- It is not sent. Dr. Ayman sends it to the author himself. Any further edit asks his permission first.
 
 **Not built:**
 - The chapter checkpoint (a recitation sent to the author).
@@ -226,7 +229,7 @@ Benchmark name for this round: **review-3**. Every file and list from it carries
 |---|---|
 | Site | https://maftayyun.github.io/Tilawa/ (`gh-pages`) |
 | Code | `site3/` on `claude/brave-hamilton-yp6q1h` |
-| Lesson map (PDF, not sent) | Drive «Tilawa/خريطة الدروس — للمراجعة (الأبواب كلها …)», see «Waiting» |
+| Lesson map (ten PDFs, not sent) | Drive «Tilawa/خريطة الدروس — للمراجعة (كل الأبواب)», see «Waiting» |
 | Course map builder | `prototype/course_map.py` |
 | Project doc | https://claude.ai/artifact/STyEPaJAhWHr2oojkj78tr |
 | Images | Drive «Tilawa/site-v4 (2 Dec 2026)/images»; originals in Higgsfield (`site3/make_images.py`) |
