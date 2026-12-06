@@ -108,7 +108,7 @@ All are built by `site3/build.py`. Phone width 360–460 px; the button bar is s
   - save the final files on Drive with the build.
 - **Quranic text is never typed by hand,** and never drawn into an image as text.
 - **Before publishing:**
-  - a new backup branch of gh-pages, with a new name (nine exist: `gh-pages-backup-2026-12-05`, `-b2`, `-b2-terms`, `-b3`, `-b3-type`, `-b3-ms`, `-b3-checker`, `-b3-live`, plus any made since);
+  - a new backup branch of gh-pages, with a new name (ten exist: `gh-pages-backup-2026-12-05`, `-b2`, `-b2-terms`, `-b3`, `-b3-type`, `-b3-ms`, `-b3-checker`, `-b3-live`, and `gh-pages-backup-2026-12-06-b3-fonts`, plus any made since);
   - the walk of all nine chapters at 360×640 with «التالي» on screen (HANDOFF.md, «How to rebuild», step 4).
 - **Book text, built pages and audio go on gh-pages only,** never on the code branch.
 - **Never put the name «زن الحرف» on Tilawa's pages.**
