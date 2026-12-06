@@ -20,7 +20,7 @@ The new fonts went live on 6 Dec (Dr. Ayman: «الخطوط تمام»; gh-pages
 
 Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of التفخيم (`lesson-p3.html`).
 
-## Icons session (6 Dec 2026): waiting for Dr. Ayman's choice
+## Icons session (6 Dec 2026): style C chosen, built, walked; waiting for his yes to publish
 
 - **Target agreed:** all the icons (app icon; play, stop, microphone; the index medals' ✓, lock and numbers; the chapter-end arrows) in one new style. He asked to see three styles with screenshots of the site before any change; done = a preview, then his approval.
 - **His rule for this session:** «لا تغير على الموقع وقم بعمل backup في الدرايف قبل اي شيء». The live site is unchanged. The whole site (gh-pages `9b1ba63`, 1288 files in 17 zips, sha256 manifest, README; without the checker model and its wasm, which are too large and are remade from their sources) is on Drive in «Tilawa/site-backups (5 Dec 2026, read-only copies)/tilawa-site-2026-12-06-9b1ba63 (before graphics session)».
@@ -32,7 +32,8 @@ Waiting on the author: the lesson-map PDF on Drive, and the P3 preview of الت
 - **Code:** `site3/icons.py` (the three sets as SVG, no gradients or ids; `SIZE` per style; `app_svg`). Not yet used by build.py. `site3/tools_icons/`: `variant.py` (a local copy of the built site with one style, for screenshots only), `shot.js` (the four screens, light and dark), `app.js` (renders the app icons), `find.js` (finds steps with a play button or a mic).
 - No new images were generated (all icons are drawn in code), so no Higgsfield job ids.
 - **Live today:** the lock never shows (all nine chapters are open), and the arrows show only on the P3 preview end screen. The progress page's «✓ أتممته» (review.py) is a text ✓ too.
-- **When he chooses:** wire the chosen set into lesson.js (`PLAY`, `STOP`, `MIC`), index_tpl.html (✓ and lock; change `.path svg` to `.path>svg` so the icons are not stretched), review.py, the chapter bar arrows, and build.py's app icons (`icon-192/512`, rendered from `app_svg` in Chromium or kept as today). Then a new backup branch, the nine-chapter walk at 360×640, and publish only with his yes.
+- **His choice (6 Dec): «ج», style C (line).** Wired into the code (commit `b675f56`): lesson.js `PLAY`/`STOP`/`MIC` and new `PREV`/`NEXT` for the chapter bar; index_tpl.html ✓ and lock as SVG, `.path>svg` so they are not stretched, `.node b` a grid; review.py's «أتممته» ✓; build.py draws the app icons with `icons.app_png` (PIL, 4x then scaled down). Built and laid over a copy of gh-pages: only index, lesson, lesson-p3, review, progress, sw.js and the two icons change; all nine chapters walked at 360×640, all OK (offline version 25407a017673). **Not published.** To publish after his yes: a new backup branch (e.g. `gh-pages-backup-2026-12-06-icons`), copy those files to gh-pages, then check the live site.
+- **(Before his choice) When he chooses:** wire the chosen set into lesson.js (`PLAY`, `STOP`, `MIC`), index_tpl.html (✓ and lock; change `.path svg` to `.path>svg` so the icons are not stretched), review.py, the chapter bar arrows, and build.py's app icons (`icon-192/512`, rendered from `app_svg` in Chromium or kept as today). Then a new backup branch, the nine-chapter walk at 360×640, and publish only with his yes.
 
 ## The look today
 
