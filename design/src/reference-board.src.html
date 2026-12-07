@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilawa — reference board</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d1d1f;background:#efede8}
+a{color:#2E5A4F}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 80px}
+header h1{font-size:30px;line-height:1.2;letter-spacing:-.01em}
+header p{color:#55524c;max-width:820px;margin-top:8px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.how div{background:#fff;border:1px solid #dcd8cf;border-radius:12px;padding:14px 16px;font-size:13.5px;color:#3c3a35}
+.how b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#2E5A4F;margin-bottom:4px}
+nav{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{background:#fff;border:1px solid #dcd8cf;border-radius:20px;padding:5px 12px;font-size:13px;text-decoration:none;color:#3c3a35}
+section{margin-top:46px}
+section>h2{font-size:22px;display:flex;align-items:baseline;gap:12px}
+section>h2 span{font-size:13px;color:#8a857b;font-weight:400}
+section>p.lead{color:#55524c;margin-top:4px;max-width:820px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.card{background:#fff;border:1px solid #dcd8cf;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:240px 1fr}
+.shot{background:#f6f4ef;display:flex;align-items:flex-start;justify-content:center;padding:14px;border-right:1px solid #ece8df}
+.shot img{width:100%;max-height:460px;object-fit:contain;object-position:top;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.body{padding:16px 18px}
+.body h3{font-size:17px;line-height:1.3}
+.body .src{font-size:12.5px;color:#8a857b;margin-top:2px;word-break:break-all}
+.body h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:#8a857b;margin-top:12px}
+.body p,.body li{font-size:13.8px}
+.body ul{padding-left:18px;margin-top:2px}
+.take{background:#EEF3EF;border-radius:10px;padding:10px 12px;margin-top:12px}
+.take h4{color:#2E5A4F;margin-top:0}
+.leave{color:#6b5b4b}
+.num{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:#22201C;color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:8px;vertical-align:2px}
+.rej{background:#fff;border:1px solid #dcd8cf;border-radius:16px;padding:6px 18px;margin-top:16px}
+.rej div{display:grid;grid-template-columns:220px 1fr;gap:14px;padding:10px 0;border-top:1px solid #ece8df;font-size:13.8px}
+.rej div:first-child{border-top:0}
+.rej b{font-weight:600}
+bdi[lang=ar]{font-family:"Geeza Pro","Noto Sans Arabic","Segoe UI",system-ui,sans-serif}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.how{grid-template-columns:1fr}}
+@media (max-width:560px){.card{grid-template-columns:1fr}.shot{border-right:0;border-bottom:1px solid #ece8df}.rej div{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tilawa — reference board</h1>
+  <p>12 references for a mobile, right-to-left Quran recitation course for adult Arabic speakers. Each one was chosen by opening the page or app screenshot and looking at it. Teaching screens were preferred over marketing pages. Each card says what Tilawa should take and what it should leave.</p>
+  <div class="how">
+    <div><b>Sources (all free)</b>Live pages captured at phone size (390 px, Arabic locale) with a headless browser: Quran.com, Edraak, Rwaq, Khan Academy, Coursera. App Store screenshots from the public iTunes lookup, Saudi store. Inspo MCP queried for education and calm reading screens.</div>
+    <div><b>Filter</b>Kept screens that teach: lesson lists, lesson pages, practice and progress. Dropped cartoon or kid-style gamification, AI scoring, loud marketing, and anything that colours Quranic letters.</div>
+    <div><b>Not used</b>Mobbin, which is connected in this session but needs a paid plan, so I left it out. The Inspo archive returned only marketing homepages (Coursera, Babbel, Masterclass…), and none of them teach, so none made the board.</div>
+  </div>
+  <nav><a href="#course">Course page</a><a href="#session">Session page</a><a href="#verse">Verse display</a><a href="#drill">Record-and-compare drill</a><a href="#progress">Progress</a><a href="#rejected">Looked at and rejected</a></nav>
+</header>
+
+<section id="course">
+  <h2>Course page <span>what the six sessions look like at a glance</span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="shot"><img src="{{IMG:01-quran-plan.jpg}}" alt="Quran.com learning plan page in Arabic"></div>
+      <div class="body">
+        <h3><span class="num">1</span>Quran.com — Learning Plan</h3>
+        <div class="src"><a href="https://quran.com/ar/learning-plans/istighfar-in-the-quran-ar">quran.com/ar/learning-plans/istighfar-in-the-quran-ar</a></div>
+        <h4>What it shows</h4>
+        <p>An Arabic course page: title, enrolment count, one dark primary button (ابدأ التعلم), and a «<bdi dir="rtl" lang="ar">مخطط تفصيلي</bdi>» tab that lists every lesson as «<bdi dir="rtl" lang="ar">اليوم ١: …</bdi>» in plain text.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>The course page as a numbered table of contents: «<bdi dir="rtl" lang="ar">الجلسة ١…٦</bdi>», each with its title, and one primary action that resumes where the learner stopped. Plain, readable Arabic headings with no imagery.</p></div>
+        <h4>Leave</h4><p class="leave">The stock night-sky banner, and the blue link list, which looks like a web page rather than a course.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:02-edraak-course.jpg}}" alt="Edraak course page"></div>
+      <div class="body">
+        <h3><span class="num">2</span>Edraak — course page</h3>
+        <div class="src"><a href="https://www.edraak.org/programs/course/is01-v1/">edraak.org/programs/course/is01-v1</a></div>
+        <h4>What it shows</h4>
+        <p>Arabic course header with three meta chips (type · level · weeks), a two-line description, a «<bdi dir="rtl" lang="ar">ماذا ستتعلم</bdi>» list with arrow bullets, then a collapsible study plan.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>A row of three facts under the title: «<bdi dir="rtl" lang="ar">٦ جلسات · ساعة لكل جلسة · تقارن صوتك بنفسك</bdi>», which tells adults the commitment up front. Also a short list of 3–4 outcomes in plain words, with no rule names.</p></div>
+        <h4>Leave</h4><p class="leave">The flat-vector illustration, the enrolment counter and the bright teal block. They read as marketing.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="session">
+  <h2>Session page <span>one hour, split into a few exercises</span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="shot"><img src="{{IMG:03-quran-lesson.jpg}}" alt="Quran.com lesson page with mark-as-done button"></div>
+      <div class="body">
+        <h3><span class="num">3</span>Quran.com — lesson page</h3>
+        <div class="src"><a href="https://quran.com/ar/learning-plans/istighfar-in-the-quran-ar/lessons/meaning-of-istighfar-ar">quran.com/ar/learning-plans/…/lessons/meaning-of-istighfar-ar</a></div>
+        <h4>What it shows</h4>
+        <p>A back link to the plan, a collapsible «<bdi dir="rtl" lang="ar">محتوى خطة التعلم</bdi>», the title «<bdi dir="rtl" lang="ar">اليوم ١: …</bdi>», one reading column, and at the end «<bdi dir="rtl" lang="ar">وضع علامة تم</bdi>» next to a «next» arrow. Top and bottom are shown here; the dashed line marks the cut.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>The learner marks each exercise done at its end, with “next” beside it. That suits a course with no teacher, where completion is the learner’s own act. Also a session outline that folds away at the top.</p></div>
+        <h4>Leave</h4><p class="leave">The small, centred navy buttons. The finish action should be full width and easy to reach with a thumb.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:04-babbel-plan.jpg}}" alt="Babbel learning plan with lesson cards"></div>
+      <div class="body">
+        <h3><span class="num">4</span>Babbel — Learning Plan</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id829587759">App Store · Babbel (id829587759), screenshot 3</a></div>
+        <h4>What it shows</h4>
+        <p>A unit’s lessons as stacked cards. Each card has a one-line goal (“Learn how to greet…”) and a state: a check and “Repeat” when done, “Start now” on the current card, “Start” on the next.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>On the session page, each exercise gets a one-line purpose and one of three clear states: done (with “redo”), current (with “start”), and upcoming. The current exercise gets the only filled button.</p></div>
+        <h4>Leave</h4><p class="leave">The orange and green fills and the decorative photos. Too bright next to Quranic text.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="verse">
+  <h2>Verse display <span>Uthmani text, word tap, slower playback</span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="shot"><img src="{{IMG:05-quran-muzzammil.jpg}}" alt="Quran.com reading view of al-Muzzammil"></div>
+      <div class="body">
+        <h3><span class="num">5</span>Quran.com — reading view, al-Muzzammil</h3>
+        <div class="src"><a href="https://quran.com/ar/73">quran.com/ar/73</a></div>
+        <h4>What it shows</h4>
+        <p>The surah the course uses in session 3, set in a Madinah-mushaf Uthmani font: one ink colour, large size, round ayah-end markers drawn by the font, and loose line spacing for the marks above and below.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>The verse standard: KFGQPC Hafs at 25–34 px, line height about 2, one ink colour, and ayah markers that come from the font. Nothing else on a line of Quranic text.</p></div>
+        <h4>Leave</h4><p class="leave">The newsletter pop-up that appeared over the text when the page loaded. Never interrupt a verse.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:06-qurancom-wbw.jpg}}" alt="Quran.com app with a tapped word tooltip"></div>
+      <div class="body">
+        <h3><span class="num">6</span>Quran.com app — tap a word</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id1118663303">App Store · Quran by Quran.com (id1118663303), screenshot 4</a></div>
+        <h4>What it shows</h4>
+        <p>Tapping a word puts a soft tint behind it and a small dark tooltip above it. The ayah being recited has a pale band behind it. The letters keep their colour.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>“Tap a word to hear it”: a background tint behind the word and a small bubble «<bdi dir="rtl" lang="ar">▶ استمع إلى الكلمة</bdi>». The highlight sits behind the word. It never changes the colour of the letters, which keeps Tilawa clear of anything that looks like tajweed colour-coding.</p></div>
+        <h4>Leave</h4><p class="leave">The meaning tooltip. Tilawa’s tap plays audio and does not translate.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:07-elmohafez.jpg}}" alt="Elmohafez app with recitation speed control"></div>
+      <div class="body">
+        <h3><span class="num">7</span>Elmohafez — محفظ الوحيين</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id560715467">App Store · Elmohafez Quran (id560715467), screenshot 5</a></div>
+        <h4>What it shows</h4>
+        <p>An Arabic-first app on a cream mushaf page. The player bar holds a segmented speed control «<bdi dir="rtl" lang="ar">أسرع · سريع · معتدل · بطيء</bdi>». The caption reads «<bdi dir="rtl" lang="ar">اضغط ضغطة طويلة على أي كلمة واستمع لتلاوتها</bdi>».</p>
+        <div class="take"><h4>Tilawa takes</h4><p>Speed as a three-segment control in the player bar: «<bdi dir="rtl" lang="ar">١× · ٠٫٧٥× · ٠٫٥×</bdi>». It is always visible and one tap away. Arabic labels throughout, with a warm paper tone behind the text.</p></div>
+        <h4>Leave</h4><p class="leave">The gold ornamental frames, the busy icon row and the long-press gesture, which is hard to discover. Tilawa uses a single tap.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Record-and-compare drill <span>listen → repeat → record → compare, judged by the learner</span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="shot"><img src="{{IMG:08-sayit.jpg}}" alt="Say It app: model waveform above learner waveform"></div>
+      <div class="body">
+        <h3><span class="num">8</span>Say It: English Pronunciation</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id919978521">App Store · Say It (id919978521), screenshot 9</a></div>
+        <h4>What it shows</h4>
+        <p>The model’s waveform above the learner’s, on one time axis, with a highlight showing the stressed part. One mic button below. The caption reads “Re-record until your soundwave matches the model.”</p>
+        <div class="take"><h4>Tilawa takes</h4><p>Reference above, you below, on the same time scale, so a held sound that is too short is visible as a gap. The time axis runs right to left so it lines up with the Arabic words. One large record control.</p></div>
+        <h4>Leave</h4><p class="leave">The star rating. Tilawa does no automatic grading.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:09-speechling.jpg}}" alt="Speechling side-by-side comparison with self rating"></div>
+      <div class="body">
+        <h3><span class="num">9</span>Speechling</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id1239983313">App Store · Speechling (id1239983313), screenshot 3</a></div>
+        <h4>What it shows</h4>
+        <p>“Side-by-side comparisons of your voice and native voice”: play the model, play yourself, “Record again”, then rate yourself Hard / Okay / Easy.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>The pilot’s core loop with no AI. After comparing, the learner picks one of three plain choices: «<bdi dir="rtl" lang="ar">أُعيدها · قريبة · مطابقة</bdi>». The choice can set which exercises the session review brings back.</p></div>
+        <h4>Leave</h4><p class="leave">The cartoon avatars and the dated iOS style.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:10-greentech-range.jpg}}" alt="Al Quran by Greentech: audio range and repeat sheet"></div>
+      <div class="body">
+        <h3><span class="num">10</span>Al Quran (Tafsir &amp; by Word) — audio sheet</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id1437038111">App Store · Greentech Al Quran (id1437038111), screenshot 3</a></div>
+        <h4>What it shows</h4>
+        <p>A bottom sheet over the reading view: start ayah, end ayah, reciter, “Repeat selection ×1”, “Repeat ayah ×3”, then Cancel / Play.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>The listen step’s settings (repeat ×1/×2/×3, which phrase) live in a sheet, so the drill screen holds only text, audio and the record button. Repeating is how learners memorise the timing before they record.</p></div>
+        <h4>Leave</h4><p class="leave">The choice of reciter. Tilawa’s reference voice is fixed: the author’s recordings, timed against al-Minshawi.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="progress">
+  <h2>Progress <span>quiet and countable, never points</span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="shot"><img src="{{IMG:11-khan-mastery.jpg}}" alt="Khan Academy course with a row of squares per unit"></div>
+      <div class="body">
+        <h3><span class="num">11</span>Khan Academy — course mastery</h3>
+        <div class="src"><a href="https://www.khanacademy.org/math/arithmetic">khanacademy.org/math/arithmetic</a></div>
+        <h4>What it shows</h4>
+        <p>Every unit is a title over a row of small squares, one per exercise, which fill as the learner masters them. A whole course is readable in one scroll. (Captured logged out, so every square is empty here.)</p>
+        <div class="take"><h4>Tilawa takes</h4><p>One small dot or square per exercise under each session title on the course page. It shows how far you are and what is left without percentages, streaks or points.</p></div>
+        <h4>Leave</h4><p class="leave">The lightning-bolt and star markers between squares, and the levels of mastery. Tilawa has only done and not done.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="shot"><img src="{{IMG:12-busuu-chapter.jpg}}" alt="Busuu chapter progress with lesson path"></div>
+      <div class="body">
+        <h3><span class="num">12</span>Busuu — chapter progress</h3>
+        <div class="src"><a href="https://apps.apple.com/sa/app/id379968583">App Store · Busuu (id379968583), screenshot 5</a></div>
+        <h4>What it shows</h4>
+        <p>A thin progress bar, then “Chapter 1 · 2/4 lessons completed” in plain words, then a vertical path of lessons with the next checkpoint tinted.</p>
+        <div class="take"><h4>Tilawa takes</h4><p>Progress said in words, «<bdi dir="rtl" lang="ar">الجلسة ٣ · ٢ من ٥ تمارين</bdi>», with one thin bar, plus a vertical path of steps on the session page where only the current step is emphasised.</p></div>
+        <h4>Leave</h4><p class="leave">The blue gradients, the cartoon icons and the celebration screens.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="rejected">
+  <h2>Looked at and rejected <span>checked visually, then left out</span></h2>
+  <div class="rej">
+    <div><b>Tarteel (app + tarteel.ai)</b><span>“Live mistake detection” marks recited words in red against the expected text. That is AI grading plus letter colouring, the two things the pilot avoids. Its leaderboards add competition that doesn’t suit recitation. The Arabic web page also failed to render (“Application error”).</span></div>
+    <div><b>ELSA Speak, BoldVoice</b><span>Percentage scores, streak calendars, confetti and AI tutor avatars. Their compare screens are built around a machine score, and the look is loud purple and neon.</span></div>
+    <div><b>Pimsleur, Busuu store frames</b><span>Saturated blue marketing frames. Only Busuu’s in-app chapter screen was kept.</span></div>
+    <div><b>Coursera course page (Arabic)</b><span>An enrolment page with a Google sign-in pop-up, ratings, partner logos and stats. Its module list sits behind login.</span></div>
+    <div><b>Rwaq course page</b><span>Video-first, with a generic WordPress course template and a long description wall. Edraak shows the same information more clearly.</span></div>
+    <div><b>Inspo archive (inspomcp.dev)</b><span>The “education” and “calm reading” queries returned homepages only (Coursera, Babbel, Codecademy, Masterclass, Apple…). Nothing on teaching screens.</span></div>
+    <div><b>Quran.com learning-plan index</b><span>A grid of image tiles with mixed-language cover art. A catalogue, not a course.</span></div>
+  </div>
+</section>
+</div>
+</body>
+</html>
