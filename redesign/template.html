@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلاوة · خمسة اتجاهات لإعادة التصميم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Hafs';src:url(https://maftayyun.github.io/Tilawa/assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:swap}
+:root{--paper:#EFEBE3;--ink:#1C1915;--mute:#6F675B;--line:rgba(28,25,21,.14);--q:'Hafs','Amiri Quran','Amiri',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.7}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.q{font-family:var(--q);font-weight:400}
+b.hit{font-weight:400;color:inherit}
+
+/* ===== the outer document ===== */
+.top{position:sticky;top:0;z-index:50;background:rgba(239,235,227,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top nav{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.top nav::-webkit-scrollbar{display:none}
+.top a{flex:none;text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;padding:5px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.top a b{font-weight:700;margin-left:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hero{padding:56px 0 30px;border-bottom:1px solid var(--line)}
+.hero small{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.hero h1{font-family:'Amiri',serif;font-weight:400;font-size:clamp(38px,7vw,76px);line-height:1.15;margin:10px 0 16px}
+.hero p{max-width:720px;font-size:17px;color:#3c362e}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px}
+.facts div{background:var(--paper);padding:14px 16px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.facts span{font-size:15px}
+
+h2.sec{font-family:'Amiri',serif;font-weight:400;font-size:clamp(28px,4.5vw,44px);line-height:1.2}
+.read{padding:44px 0;border-bottom:1px solid var(--line)}
+.read>p{max-width:720px;color:#3c362e;margin:10px 0 22px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.src{border:1px solid var(--line);border-radius:14px;padding:14px;background:#F6F3EC}
+.src h4{font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.src h4 em{font-style:normal;font-size:11px;color:var(--mute);font-weight:500;border:1px solid var(--line);border-radius:99px;padding:0 8px}
+.src p{font-size:13px;color:#4a4339;margin-top:6px;line-height:1.6}
+.sw{display:flex;margin-top:10px;border-radius:6px;overflow:hidden;height:18px}
+.sw i{flex:1}
+.src .ty{font-size:12px;color:var(--mute);margin-top:6px;direction:ltr;text-align:right}
+
+.concept{padding:54px 0 40px;border-bottom:1px solid var(--line);scroll-margin-top:52px}
+.chead{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start}
+.cnum{font-family:'Amiri',serif;font-size:72px;line-height:.9;color:#B9AE9C}
+.chead h2{font-family:'Amiri',serif;font-weight:400;font-size:clamp(30px,5vw,50px);line-height:1.1}
+.chead .from{font-size:13px;color:var(--mute);margin-top:4px}
+.chead .from b{color:var(--ink);font-weight:600}
+.idea{grid-column:1/-1;font-size:17px;max-width:760px;margin-top:10px;color:#2f2a23}
+.shift{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0 26px}
+.shift div{background:var(--paper);padding:12px 14px}
+.shift b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.shift s{color:#9b8f7d;font-size:13px;text-decoration:line-through;display:block}
+.shift span{font-size:15px}
+.phones{display:flex;justify-content:safe center;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin}
+.ph{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ph>label{font-size:13px;color:var(--mute);font-weight:500}
+.phone{width:350px;height:720px;border-radius:44px;background:#0d0d0d;padding:9px;box-shadow:0 30px 60px -30px rgba(40,30,10,.45),0 0 0 1px rgba(0,0,0,.2)}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;overflow-y:auto;scrollbar-width:none;isolation:isolate}
+.scr::-webkit-scrollbar{display:none}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.notes div{font-size:14px;color:#3c362e;border-right:2px solid #CDBFA8;padding-right:12px}
+.notes b{display:block;font-size:13px}
+
+.cmp{padding:50px 0;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#F4F0E8}
+td:first-child{font-weight:600;white-space:nowrap}
+.rec{padding:50px 0 80px}
+.rec ol{margin:16px 22px 0 0;max-width:780px}
+.rec li{margin-bottom:10px;font-size:16px}
+.foot{font-size:13px;color:var(--mute);margin-top:26px;max-width:780px}
+
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,120px);background:#1C1915;color:#F3EEE4;padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s;z-index:99}
+.toast.on{transform:translate(-50%,0)}
+
+@media (max-width:440px){
+  .phones{gap:14px;margin:0 -18px;padding:6px 18px 18px}
+  .phone{width:calc(100vw - 52px);height:min(720px,calc(100vh - 120px));min-height:600px;border-radius:38px;padding:7px}
+  .scr{border-radius:31px}
+  .cnum{font-size:54px}
+}
+
+/* ============ 1 · الدفتر (Superr) ============ */
+.c1{background:#F4EFE6;color:#2B2622;font-family:'IBM Plex Sans Arabic'}
+.c1.desk{background:
+  repeating-linear-gradient(90deg,transparent 0 22px,rgba(214,120,150,.16) 22px 24px,transparent 24px 34px,rgba(120,150,200,.12) 34px 35px),#F3EDE3}
+.c1 .card{position:relative;margin:58px 22px 0;background:#fff;border:1.5px solid #2B2622;border-radius:6px;padding:18px 18px 8px;box-shadow:6px 8px 0 rgba(43,38,34,.08);transform:rotate(-1.2deg)}
+.c1 .card small{font-size:11px;color:#8a8178}
+.c1 .card h3{font-family:'Amiri',serif;font-weight:400;font-size:27px;line-height:1.25;margin:4px 0 12px}
+.c1 .pink{color:#D63F86}
+.c1 .toc li{list-style:none;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E4DED5;padding:9px 0;font-size:14px;cursor:pointer}
+.c1 .toc li i{font-style:normal;font-family:'Amiri',serif;font-size:16px;color:#8a8178;width:22px;text-align:center}
+.c1 .toc li.now{color:#D63F86;font-weight:600}
+.c1 .toc li.now i{color:#D63F86}
+.c1 .toc li.done span::after{content:' ✓';color:#3B8A5B;font-size:12px}
+.c1 .tape{position:absolute;top:-12px;left:40%;width:70px;height:22px;background:rgba(240,225,170,.75);transform:rotate(3deg)}
+.c1 .sticky{position:absolute;top:22px;left:16px;background:#FFE48A;padding:8px 10px;font-family:'Aref Ruqaa',serif;font-size:15px;line-height:1.4;transform:rotate(5deg);box-shadow:2px 4px 8px rgba(0,0,0,.12);z-index:2;width:120px}
+.c1 .pencil{position:absolute;left:150px;bottom:24px;width:200px;height:16px;transform:rotate(-8deg);background:linear-gradient(#F4B63F,#E39B22);border-radius:2px}
+.c1 .pencil::before{content:'';position:absolute;left:-22px;top:0;border-right:22px solid #EBCB9E;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.c1 .pencil::after{content:'';position:absolute;right:-18px;top:0;width:18px;height:16px;background:#E79AA8;border-radius:0 3px 3px 0}
+.c1 .doodles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:30px 18px 26px;text-align:center}
+.c1 .doodles svg{width:44px;height:44px;stroke:#2B2622;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.c1 .doodles p{font-family:'Aref Ruqaa',serif;font-size:15px;line-height:1.3;margin-top:4px}
+.c1 .go1{display:block;margin:0 22px 80px;border:1.5px solid #2B2622;border-radius:99px;padding:11px;text-align:center;font-weight:600;background:#fff;box-shadow:3px 4px 0 #2B2622}
+/* the notebook page */
+.c1.page{background:
+  linear-gradient(90deg,transparent calc(100% - 46px),rgba(214,63,134,.45) calc(100% - 46px) calc(100% - 44px),transparent calc(100% - 44px)),
+  repeating-linear-gradient(transparent 0 31px,#C9D7EA 31px 32px),#FFFDF8;background-attachment:local}
+.c1 .pg{padding:40px 58px 40px 18px;line-height:32px}
+.c1 .hand{font-family:'Aref Ruqaa',serif;font-size:21px;color:#2E4E9A}
+.c1 .rule{font-family:'Noto Naskh Arabic',serif;font-size:14.5px;line-height:32px}
+.c1 .rule b{color:#B3261E;font-weight:600}
+.c1 .wordbox{position:relative;text-align:center;margin:28px 0 6px;height:96px}
+.c1 .wordbox .q{font-size:56px;line-height:96px}
+.c1 .wordbox svg{position:absolute;inset:-6px -10px;width:calc(100% + 20px);height:calc(100% + 12px);pointer-events:none}
+.c1 .marg{position:absolute;right:-56px;width:50px;font-family:'Aref Ruqaa',serif;font-size:13px;line-height:1.2;color:#D63F86;text-align:center}
+.c1 .tabs{position:absolute;left:0;top:200px;display:flex;flex-direction:column;gap:8px}
+.c1 .tabs button{padding:14px 8px 14px 10px;border-radius:0 10px 10px 0;font-weight:700;font-size:14px;box-shadow:2px 2px 0 rgba(0,0,0,.1)}
+.c1 .tabs .t1{background:#BFE3D0}.c1 .tabs .t2{background:#F9C9D9}
+.c1 .tally{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.c1 .tally div{display:flex;align-items:center;gap:10px;height:32px}
+.c1 .tally .q{font-size:24px;width:44px;text-align:center}
+.c1 .tally svg{height:26px;width:90px;stroke:#2B2622;stroke-width:2.4;stroke-linecap:round}
+.c1 .tally small{font-family:'Aref Ruqaa',serif;font-size:15px;color:#2E4E9A}
+.c1 .said{font-family:var(--q);font-size:21px;line-height:32px;color:#555}
+.c1 .said b.hit{color:#B3261E}
+.c1 .mic{display:flex;align-items:center;gap:12px;margin-top:20px}
+.c1 .mic>button{width:62px;height:62px;border-radius:50%;border:2px solid #2B2622;background:#fff;display:grid;place-items:center;box-shadow:3px 3px 0 #2B2622}
+.c1 .mic>button.on{background:#F9C9D9}
+.c1 .mic span{font-family:'Aref Ruqaa',serif;font-size:17px;color:#2E4E9A;line-height:1.3}
+.c1 .playing{outline:2px dashed #D63F86;outline-offset:3px}
+
+/* ============ 2 · القائمة (Amrit Palace / Limón) ============ */
+.c2{background:#D9CBB5;color:#2A2018;font-family:'IBM Plex Sans Arabic'}
+.c2 .band{height:190px;background:#2a2016 url(https://maftayyun.github.io/Tilawa/assets/cover.webp) center 60%/cover}
+.c2 .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:12px;letter-spacing:.02em;border-bottom:1px solid rgba(42,32,24,.3)}
+.c2 .bar b{font-family:'Amiri',serif;font-size:17px;font-weight:400}
+.c2 h3.big{font-family:'Amiri',serif;font-weight:400;font-size:38px;line-height:1.15;padding:22px 18px 6px}
+.c2 .lede{font-size:13px;padding:0 18px 16px;max-width:300px;color:#4d3f30}
+.c2 .sq{display:inline-block;margin:0 18px 22px;border:1px solid #2A2018;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 3px #D9CBB5,inset 0 0 0 4px #2A2018}
+.c2 .ledger li{list-style:none;display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:12px 18px;border-top:1px solid rgba(42,32,24,.35);cursor:pointer}
+.c2 .ledger li i{font-style:normal;font-family:'Amiri',serif;font-size:20px;color:#7b6650;grid-row:span 2}
+.c2 .ledger li b{font-weight:600;font-size:15px}
+.c2 .ledger li em{font-style:normal;font-size:12px;color:#5a4a39;grid-column:2/4}
+.c2 .ledger li span{font-size:12px;color:#5a4a39;align-self:center}
+.c2 .ledger li.now{background:#C8873A;color:#24170c}
+.c2 .ledger li.now em,.c2 .ledger li.now span,.c2 .ledger li.now i{color:#3b250f}
+.c2.menu{background:#C8873A}
+.c2 .mh{display:flex;justify-content:space-between;align-items:flex-start;padding:46px 18px 14px;border-bottom:1px solid rgba(36,23,12,.4)}
+.c2 .mh h3{font-family:'Amiri',serif;font-weight:400;font-size:36px;line-height:1.1}
+.c2 .mh small{display:block;font-size:12px;margin-top:6px;color:#3b250f}
+.c2 .mh button{font-size:22px;line-height:1}
+.c2 .grp{padding:14px 18px 4px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#3b250f;display:flex;justify-content:space-between}
+.c2 .row{display:block;width:100%;text-align:right;padding:10px 18px;border-bottom:1px solid rgba(36,23,12,.28);transition:background .2s}
+.c2 .row .l{display:flex;align-items:baseline;gap:8px}
+.c2 .row .q{font-size:25px;line-height:1.5}
+.c2 .row .dots{flex:1;border-bottom:1.5px dotted rgba(36,23,12,.55);transform:translateY(-6px)}
+.c2 .row .t{font-family:'Amiri',serif;font-size:17px;white-space:nowrap}
+.c2 .row small{display:block;font-size:11.5px;color:#3b250f;line-height:1.5}
+.c2 .row.playing{background:#E0A65E}
+.c2 .row.playing .t::before{content:'◀ ';font-size:11px}
+.c2 .cmpbtn{display:block;margin:20px 18px 34px;width:calc(100% - 36px);padding:12px;border:1px solid #24170c;font-weight:600;font-size:14px;box-shadow:inset 0 0 0 3px #C8873A,inset 0 0 0 4px #24170c}
+
+/* ============ 3 · الاستوديو (ElevenLabs) ============ */
+.c3{background:#F7F6F3;color:#151515;font-family:'IBM Plex Sans Arabic'}
+.c3 .nav{display:flex;justify-content:space-between;align-items:center;padding:46px 18px 10px;font-size:13px}
+.c3 .nav b{font-weight:700;letter-spacing:-.01em;font-size:15px}
+.c3 .nav span{background:#111;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px}
+.c3 h3{font-weight:300;font-size:31px;line-height:1.2;padding:12px 18px 4px;letter-spacing:-.01em}
+.c3 .sub{font-size:13px;color:#666;padding:0 18px 16px}
+.c3 .seg{display:flex;margin:0 18px;background:#ECEAE5;border-radius:12px;padding:4px}
+.c3 .seg button{flex:1;padding:7px 0;border-radius:9px;font-size:12.5px;color:#555}
+.c3 .seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.c3 .orbs{position:relative;height:190px;margin-top:18px;overflow:hidden}
+.c3 .orb{position:absolute;top:30px;width:110px;height:110px;border-radius:50%;transition:all .45s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center}
+.c3 .orb.o0{background:radial-gradient(circle at 30% 30%,#FFD9C2,#F26B54 55%,#B83A5C)}
+.c3 .orb.o1{background:radial-gradient(circle at 30% 30%,#E7E2FF,#8F86E8 55%,#47478F)}
+.c3 .orb.o2{background:radial-gradient(circle at 30% 30%,#E9F6D9,#9CC46A 50%,#3F7B5A)}
+.c3 .orb.mid{left:calc(50% - 70px);width:140px;height:140px;top:12px}
+.c3 .orb.side-a{left:-46px;opacity:.55;transform:scale(.8)}
+.c3 .orb.side-b{left:calc(100% - 64px);opacity:.55;transform:scale(.8)}
+.c3 .orb .pl{width:42px;height:42px;border-radius:50%;background:#fff;display:none;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.c3 .orb.mid .pl{display:grid}
+.c3 .orb.playing{animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.c3 .cap{text-align:center;font-size:13px;color:#333;padding:0 30px;margin-top:-10px}
+.c3 .cap .q{display:block;font-size:22px;line-height:1.7;color:#111}
+.c3 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:20px 18px 10px}
+.c3 .tool{background:#fff;border:1px solid #ECEAE5;border-radius:14px;padding:12px;font-size:12px;color:#666;text-align:right}
+.c3 .tool b{display:block;color:#111;font-size:13.5px;font-weight:600;margin-top:16px}
+.c3 .tool svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:1.5}
+.c3 .play-card{margin:4px 14px;background:#fff;border:1px solid #ECEAE5;border-radius:18px;padding:14px}
+.c3 .said{font-family:var(--q);font-size:22px;line-height:1.9;color:#888}
+.c3 .said b.hit{color:#111;background:linear-gradient(transparent 62%,#FFD6C9 62%)}
+.c3 .chips{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:#555;flex-wrap:wrap}
+.c3 .chips i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px;background:#8F86E8}
+.c3 .chips .pp{margin-right:auto;background:#111;color:#fff;border-radius:99px;padding:5px 14px;font-weight:600}
+.c3 .prog{height:3px;background:#EEE;border-radius:3px;margin-top:12px;overflow:hidden}
+.c3 .prog i{display:block;height:100%;width:0;background:#111}
+.c3 .lab{font-size:11px;color:#888;padding:16px 18px 6px;display:flex;justify-content:space-between}
+.c3 .bigword{text-align:center;font-family:var(--q);font-size:58px;line-height:1.6}
+.c3 .timeline{margin:4px 14px;background:#fff;border:1px solid #ECEAE5;border-radius:18px;padding:14px}
+.c3 .segs{display:flex;gap:4px;height:64px;position:relative;direction:rtl}
+.c3 .sg{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#555;transition:flex-grow .45s,background .3s;position:relative;overflow:hidden}
+.c3 .sg .q{font-size:24px;line-height:1.2;color:#111}
+.c3 .sg.h{background:#F1EFEA}
+.c3 .sg.k{background:#FDE3D9}
+.c3 .sg.part{background:repeating-linear-gradient(-45deg,#FDE3D9 0 6px,#fff 6px 10px)}
+.c3 .sg.off{display:none}
+.c3 .sg.lit{outline:2px solid #111;outline-offset:-2px}
+.c3 .units{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:8px}
+.c3 .foot3{font-size:11.5px;color:#777;line-height:1.6;padding:10px 18px 0}
+.c3 .count{display:block;margin:12px auto 0;background:#111;color:#fff;border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600}
+.c3 .bottom{position:sticky;bottom:12px;margin:18px auto 14px;width:max-content;display:flex;gap:4px;background:#fff;border:1px solid #E6E3DD;border-radius:99px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.08);font-size:12.5px}
+.c3 .bottom span{padding:6px 12px;border-radius:99px;color:#666}
+.c3 .bottom span.on{background:#111;color:#fff}
+
+/* ============ 4 · الليل (Origin / GSAP) ============ */
+.c4{background:#0B0B0C;color:#ECE9E2;font-family:'IBM Plex Sans Arabic';scroll-snap-type:y mandatory}
+.c4 .room{height:100%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 26px}
+.c4 .room .n{position:absolute;top:50px;font-size:12px;color:#8c877e;letter-spacing:.1em}
+.c4 .glyph{font-family:var(--q);font-size:150px;line-height:1.25;color:#F3EFE6}
+.c4 .room h3{font-family:'Amiri',serif;font-weight:400;font-size:34px;line-height:1.2;margin-top:4px}
+.c4 .room p{font-size:13.5px;color:#a39d92;margin-top:10px;max-width:260px}
+.c4 .pill{margin-top:22px;border:1px solid rgba(236,233,226,.35);border-radius:99px;padding:8px 18px;font-size:13px;backdrop-filter:blur(6px)}
+.c4 .room.r0{background:radial-gradient(ellipse at 50% 110%,#1d3b52 0,#0B0B0C 62%)}
+.c4 .room.r1{background:radial-gradient(ellipse at 50% 110%,#3a2a1a 0,#0B0B0C 62%)}
+.c4 .room.r2{background:radial-gradient(ellipse at 50% 110%,#2a1e3a 0,#0B0B0C 62%)}
+.c4 .dots{position:sticky;top:50%;float:left;margin-left:12px;display:flex;flex-direction:column;gap:6px;z-index:3;transform:translateY(-50%);height:0;overflow:visible}
+.c4 .dots i{width:5px;height:5px;border-radius:50%;background:#555}
+.c4 .dots i.on{background:#ECE9E2;height:16px;border-radius:4px}
+.c4 .scroll-hint{position:absolute;bottom:26px;font-size:11px;color:#6d685f}
+.c4.lsn{display:flex;flex-direction:column;align-items:center;text-align:center;scroll-snap-type:none}
+.c4 .line{width:100%;height:2px;background:#222;margin-top:44px}
+.c4 .line i{display:block;height:100%;width:44%;background:#ECE9E2}
+.c4 .step{font-size:12px;color:#8c877e;margin-top:14px}
+.c4 .stage{position:relative;margin-top:26px;width:100%;display:flex;flex-direction:column;align-items:center}
+.c4 .stage .q{font-size:84px;line-height:1.5}
+.c4 .tags{display:flex;flex-direction:column;align-items:center;gap:4px}
+.c4 .tag{font-size:13px;font-weight:600;padding:3px 10px;color:#111;white-space:nowrap;transition:transform .5s,opacity .5s}
+.c4 .tag.a{background:#F7B6E6;transform:rotate(-4deg) translateX(30px)}
+.c4 .tag.b{background:#F7A94A;transform:rotate(2deg) translateX(-10px)}
+.c4 .tag.c{background:#B9F0C8;transform:rotate(-3deg) translateX(-24px)}
+.c4 .stage.hide .tag.c{opacity:0}
+.c4 .ring{margin-top:22px;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ECE9E2 calc(var(--p,0)*1%),#2a2a2a 0)}
+.c4 .ring button{width:84px;height:84px;border-radius:50%;background:#0B0B0C;display:grid;place-items:center}
+.c4 .modes{display:flex;gap:26px;margin-top:22px;font-family:'Amiri',serif;font-size:24px}
+.c4 .modes button{color:#6d685f;padding-bottom:4px;border-bottom:1px solid transparent}
+.c4 .modes button.on{color:#ECE9E2;border-color:#ECE9E2}
+.c4 .who{font-size:12px;color:#8c877e;margin-top:10px}
+.c4 .said4{font-family:var(--q);font-size:19px;color:#6d685f;margin:18px 24px 0;line-height:1.9}
+.c4 .said4 b.hit{color:#ECE9E2}
+.c4 .rulen{font-size:13px;color:#a39d92;margin:auto 28px 40px;line-height:1.8}
+
+/* ============ 5 · اللوحة (Brex / Seline / Function) ============ */
+.c5{background:#FBFAF8;color:#16130F;font-family:'IBM Plex Sans Arabic'}
+.c5 .tb{display:flex;justify-content:space-between;align-items:center;padding:46px 16px 10px;font-size:12px;border-bottom:1px solid #EDEAE4}
+.c5 .tb b{font-size:15px;font-weight:700}
+.c5 .tb .cta{background:#FC5C04;color:#fff;border-radius:6px;padding:4px 10px;font-weight:600}
+.c5 .hi{padding:16px 16px 4px;font-size:13px;color:#7c7c84}
+.c5 h3{font-size:22px;font-weight:600;padding:0 16px;letter-spacing:-.01em}
+.c5 .cont{margin:12px 16px;border:1px solid #EDEAE4;border-radius:10px;padding:14px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}
+.c5 .cont small{font-size:11px;color:#7c7c84}
+.c5 .cont b{font-size:16px}
+.c5 .cont .bar{grid-column:1/-1;height:6px;background:#F2EEE8;border-radius:3px;overflow:hidden;margin-top:8px}
+.c5 .cont .bar i{display:block;height:100%;width:62%;background:#FC5C04}
+.c5 .cont button{background:#16130F;color:#fff;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600}
+.c5 .kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #EDEAE4;border-bottom:1px solid #EDEAE4;margin-top:6px}
+.c5 .kpis div{padding:10px 12px;border-left:1px solid #EDEAE4}
+.c5 .kpis div:last-child{border-left:0}
+.c5 .kpis small{display:block;font-size:10.5px;color:#7c7c84}
+.c5 .kpis b{font-size:21px;color:#FC5C04;font-weight:600}
+.c5 .demo{font-size:10px;color:#a5a29b;padding:4px 16px 0}
+.c5 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 16px}
+.c5 .bento div{border:1px solid #EDEAE4;border-radius:8px;padding:8px;background:#fff;min-height:76px;display:flex;flex-direction:column;justify-content:space-between}
+.c5 .bento .q{font-size:24px;line-height:1.3}
+.c5 .bento small{font-size:10.5px;line-height:1.35;color:#4a4640}
+.c5 .bento i{display:block;height:3px;background:#F2EEE8;border-radius:2px;margin-top:5px;overflow:hidden}
+.c5 .bento i::after{content:'';display:block;height:100%;width:var(--w,0);background:#FC5C04}
+.c5 .bento .now{border-color:#FC5C04;box-shadow:0 0 0 1px #FC5C04}
+.c5 .sect{display:flex;justify-content:space-between;padding:12px 16px 4px;font-size:13px;font-weight:600}
+.c5 .sect a{font-weight:500;color:#FC5C04;font-size:12px;text-decoration:none}
+.c5 .rev button{display:flex;width:calc(100% - 32px);margin:0 16px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EDEAE4;text-align:right}
+.c5 .rev .q{font-size:21px;flex:1}
+.c5 .rev small{font-size:11px;color:#7c7c84}
+.c5 .pb{width:28px;height:28px;border-radius:50%;border:1px solid #DDD8CF;display:grid;place-items:center;flex:none}
+.c5 .playing .pb{background:#FC5C04;border-color:#FC5C04}
+.c5 .playing .pb svg{fill:#fff}
+.c5 .crumb{font-size:11.5px;color:#7c7c84;padding:12px 16px 0}
+.c5 .rulecard{margin:10px 16px;border:1px solid #EDEAE4;border-radius:10px;background:#fff;padding:12px 14px;font-family:'Noto Naskh Arabic',serif;font-size:13px;line-height:1.9}
+.c5 .rulecard small{display:block;font-family:'IBM Plex Sans Arabic';font-size:10.5px;color:#FC5C04;font-weight:600;margin-bottom:2px}
+.c5 .dt{margin:4px 16px;border:1px solid #EDEAE4;border-radius:10px;background:#fff;overflow:hidden}
+.c5 .dt .hd,.c5 .dt .tr{display:grid;grid-template-columns:1.25fr .8fr .8fr;align-items:center}
+.c5 .dt .hd{font-size:10.5px;color:#7c7c84;background:#F7F5F1;padding:6px 10px}
+.c5 .dt .tr{padding:6px 10px;border-top:1px solid #F0EDE7}
+.c5 .dt .tr .q{font-size:21px}
+.c5 .dt .cell{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#7c7c84}
+.c5 .dt .cell.na{color:#c9c4bb}
+.c5 .meter{margin:10px 16px;border:1px solid #EDEAE4;border-radius:10px;background:#fff;padding:12px 14px}
+.c5 .meter small{font-size:10.5px;color:#7c7c84}
+.c5 .meter .mrow{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;margin-top:8px;font-size:11.5px}
+.c5 .meter .mbar{height:14px;border-radius:3px;background:#F2EEE8;position:relative;overflow:hidden;display:flex;gap:2px}
+.c5 .meter .mbar i{background:#16130F;border-radius:2px}
+.c5 .meter .mbar i.part{background:repeating-linear-gradient(-45deg,#16130F 0 3px,#bbb 3px 5px)}
+.c5 .meter .mbar i.you{background:#FC5C04}
+.c5 .recbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #EDEAE4;padding:12px 16px 20px;display:flex;align-items:center;gap:10px;margin-top:14px}
+.c5 .recbar button{flex:1;background:#FC5C04;color:#fff;border-radius:8px;padding:11px;font-weight:600;font-size:14px}
+.c5 .recbar span{font-size:11px;color:#7c7c84;max-width:110px;line-height:1.4}
+</style>
+</head>
+<body>
+
+<header class="top"><nav>
+  <a href="#read">ما قرأته</a>
+  <a href="#c1"><b>١</b>الدفتر</a>
+  <a href="#c2"><b>٢</b>القائمة</a>
+  <a href="#c3"><b>٣</b>الاستوديو</a>
+  <a href="#c4"><b>٤</b>الليل</a>
+  <a href="#c5"><b>٥</b>اللوحة</a>
+  <a href="#cmp">المقارنة</a>
+  <a href="#rec">توصيتي</a>
+</nav></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <small>نموذج إعادة تصميم · لا يمسّ الموقع الحالي</small>
+  <h1>خمسة اتجاهات جذرية<br>لموقع «تلاوة»</h1>
+  <p>كل اتجاه هنا يغيّر <b>بنية</b> الموقع، لا ألوانه فقط: كيف يتنقّل المتعلّم بين الأبواب، وما وحدة الدرس، وكيف يُرى «الزمن» الذي هو فكرة الكتاب كلّها. كل شاشة تعمل: اضغط لتسمع تسجيلات المؤلّفة والمنشاوي الحقيقية من الموقع الحالي، والكلمات مأخوذة من بيانات الموقع نفسه (نص المصحف العثماني)، لا مكتوبة باليد.</p>
+  <div class="facts">
+    <div><b>التصميم الحالي</b><span>مسار عملات ذهبية متعرّج فوق صور مسجد سينمائية داكنة، ودرس من بطاقات متتابعة بزر «التالي».</span></div>
+    <div><b>المصدر</b><span>أرشيف inspo (Nutlope/inspo) ولقطاتك من refero Styles.</span></div>
+    <div><b>المحتوى</b><span>الأبواب التسعة، وأمثلة «الحروف المشدّدة» و«الأصوات المدّيّة» و«الحروف المتحرّكة» كما في الموقع.</span></div>
+    <div><b>على الهاتف</b><span>اسحب أفقيًا بين الشاشتين في كل اتجاه، ومرّر داخل الشاشة.</span></div>
+  </div>
+</section>
+
+<section class="read" id="read">
+  <h2 class="sec">ما قرأته من inspo</h2>
+  <p>في أرشيف inspo تحليل لكل موقع: ألوانه، وخطوطه وأحجامها، وبنية الصفحة (macrostructure)، ومزاجها. هذه المواقع التي أرسلتها، وما أخذته من كلٍّ منها. Superr وAmrit Palace وLimón وGSAP غير موجودة في الأرشيف، فاعتمدت فيها على لقطات refero التي أرسلتها.</p>
+  <div class="srcs">
+    <div class="src"><h4>Superr <em>refero</em></h4><p>دفتر مدرسي دافئ: بطاقة فهرس بأرقام رومانية، ورسوم يدوية بخط رفيع، وقلم وبسكويت على مفرش مخطّط. <b>أخذت:</b> الفهرس بدل المسار، وملاحظات الهامش.</p><div class="sw"><i style="background:#F3EDE3"></i><i style="background:#D63F86"></i><i style="background:#2B2622"></i><i style="background:#F4B63F"></i><i style="background:#C9D7EA"></i></div></div>
+    <div class="src"><h4>Amrit Palace · Limón <em>refero</em></h4><p>قائمة مطعم على رقّ متبّل: عناوين سيريف كبيرة، صفوف بخطوط رفيعة وعمود أسعار، وكتلة برتقالية للأطباق المميّزة. <b>أخذت:</b> عمود «الزمن» مكان عمود السعر.</p><div class="sw"><i style="background:#D9CBB5"></i><i style="background:#C8873A"></i><i style="background:#2A2018"></i><i style="background:#7b6650"></i><i style="background:#E0A65E"></i></div></div>
+    <div class="src"><h4>ElevenLabs <em>inspo</em></h4><p>«تخطيط شبكي هادئ لعرض الأصوات، ألوان باستيلية وتدرّجات خفيفة». بنية ecosystem-index، عناوين Waldenburg بوزن 300 بحجم 48. <b>أخذت:</b> الصوت هو الواجهة: كرات الأصوات، ولوحة تجربة.</p><div class="sw"><i style="background:#fc6b54"></i><i style="background:#821302"></i><i style="background:#fc7484"></i><i style="background:#b2935e"></i><i style="background:#d8abc4"></i></div><div class="ty">Waldenburg 48/300 · Inter 18</div></div>
+    <div class="src"><h4>Origin Financial <em>inspo</em></h4><p>«عنوان سيريف ضخم في الوسط، مساحة سلبية قصوى، أبيض على أسود». بنية marquee-hero. <b>أخذت:</b> كلمة واحدة في الشاشة، وغرف تُمرَّر عموديًا.</p><div class="sw"><i style="background:#0B0B0C"></i><i style="background:#7e8080"></i><i style="background:#bcbdbd"></i><i style="background:#1d3b52"></i><i style="background:#ECE9E2"></i></div><div class="ty">Lyon Display 96/300 · Suisse 16</div></div>
+    <div class="src"><h4>GSAP <em>refero</em></h4><p>سبّورة متحرّكة: وسوم ملوّنة مائلة فوق بعضها. <b>أخذت:</b> وسوم تشرح الإشارة فوق الكلمة نفسها.</p><div class="sw"><i style="background:#0e100f"></i><i style="background:#F7B6E6"></i><i style="background:#F7A94A"></i><i style="background:#0ae448"></i><i style="background:#B9F0C8"></i></div></div>
+    <div class="src"><h4>Brex · Seline <em>inspo</em></h4><p>«مساحات بيضاء واسعة، لوحة ألوان مقيّدة، جمرة برتقالية واحدة». بنية feature-stack، Inter 72/500. <b>أخذت:</b> لوحة متابعة، وجدول الكتاب كجدول بيانات.</p><div class="sw"><i style="background:#FBFAF8"></i><i style="background:#fc5c04"></i><i style="background:#663c2c"></i><i style="background:#7c7c84"></i><i style="background:#ccc4b4"></i></div><div class="ty">Inter 72/500 · 16/400</div></div>
+    <div class="src"><h4>Function · MindMarket · Duolingo <em>inspo</em></h4><p>Function: «دفتر صيدلية دافئ، صورة كاملة، هدوء وسلطة». MindMarket: قصة مصوّرة على ورق كريمي. Duolingo: هو أصل المسار الحالي، <b>فتركته عمدًا</b>.</p><div class="sw"><i style="background:#b45c34"></i><i style="background:#5c3c0c"></i><i style="background:#cc9a81"></i><i style="background:#f1e317"></i><i style="background:#5ccc04"></i></div></div>
+  </div>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="concept" id="c1">
+  <div class="chead">
+    <div class="cnum">١</div>
+    <div><h2>الدفتر</h2><div class="from">من <b>Superr</b> («دفتر مدرسي دافئ بألوان ناعمة») ومن <b>MindMarket</b></div></div>
+    <p class="idea">الموقع يصبح دفتر المتعلّم، لا لعبة. الأبواب فهرس على بطاقة، والدرس صفحة مسطّرة واحدة يكتب عليها المعلّم بالقلم الأحمر، كما تفعل المؤلّفة بحروفها الحمراء في الكتاب.</p>
+  </div>
+  <div class="shift">
+    <div><b>التنقّل</b><s>مسار عملات متعرّج</s><span>فهرس بأرقام أبجدية (أ، ب، ج…) على بطاقة</span></div>
+    <div><b>وحدة الدرس</b><s>بطاقة واحدة + «التالي»</s><span>صفحة مسطّرة واحدة تُقرأ بالتمرير، وفي هامشها ألسنة «صِل/قِف»</span></div>
+    <div><b>الزمن</b><s>نص «بزمن = حركة»</s><span>خطوط عدّ بخط اليد: خط كامل لكل حركة، وخط قصير لـ«بعض حركة»</span></div>
+  </div>
+  <div class="phones">
+    <div class="ph"><label>الفهرس</label><div class="phone"><div class="scr c1 desk">
+      <div class="sticky">اليوم:<br>الحروف المشدّدة</div>
+      <div class="card"><div class="tape"></div>
+        <small>سناء صبحي الحطاب</small>
+        <h3>السنية في <span class="pink">التلاوة</span><br>العملية</h3>
+        <ul class="toc">
+          <li class="done"><span>الحروف المتحرّكة</span><i>أ</i></li>
+          <li class="done"><span>الحروف السّاكنة</span><i>ب</i></li>
+          <li class="done"><span>التفخيم أو الترقيق</span><i>ج</i></li>
+          <li class="now"><span>الحروف المشدّدة</span><i>د</i></li>
+          <li><span>الحروف المعرّاة</span><i>هـ</i></li>
+          <li><span>الحروف المنوّنة</span><i>و</i></li>
+          <li><span>الأصوات المدّيّة</span><i>ز</i></li>
+          <li><span>الوقف والسّكت</span><i>ح</i></li>
+          <li><span>الابتداء</span><i>ط</i></li>
+        </ul>
+      </div>
+      <div class="doodles">
+        <div><svg viewBox="0 0 44 44"><path d="M22 6c-4 0-6 3-6 7v9c0 4 2 7 6 7s6-3 6-7v-9c0-4-2-7-6-7z"/><path d="M11 21c0 7 5 12 11 12s11-5 11-12M22 33v6M16 39h12"/></svg><p>صوت المؤلّفة<br>في كل مثال</p></div>
+        <div><svg viewBox="0 0 44 44"><path d="M8 9c5-1 10 0 14 3 4-3 9-4 14-3v26c-5-1-10 0-14 3-4-3-9-4-14-3z"/><path d="M22 12v26"/></svg><p>كأنه ورق<br>الكتاب</p></div>
+        <div><svg viewBox="0 0 44 44"><path d="M34 22a12 12 0 1 1-4-9"/><path d="M31 6v8h-8"/></svg><p>أعِد<br>بلا حدّ ♥</p></div>
+      </div>
+      <a class="go1" href="#c1" onclick="return false">افتح الباب د</a>
+      <div class="pencil"></div>
+    </div></div></div>
+
+    <div class="ph"><label>صفحة الدرس</label><div class="phone"><div class="scr c1 page">
+      <div class="tabs"><button class="t1" data-play="MN-L3-C-01-W">صِل</button><button class="t2" data-play="L3-C-01-Q">قِف</button></div>
+      <div class="pg">
+        <div class="hand">د · الحروف المشدّدة</div>
+        <p class="rule">الحرف المشدّد: عبارة عن <b>حرفين متماثلين</b>. وصلًا يُلفظ الأول ساكنًا بزمن = حركة + بعض حركة، والثاني متحرّكًا بزمن = حركة.</p>
+        <div class="wordbox">
+          <span class="q">{{word:L3-C-01-Q}}</span>
+          <svg viewBox="0 0 300 108" preserveAspectRatio="none"><path d="M60 58c0-30 70-46 140-40s88 28 80 48-80 36-150 32S40 84 64 40" fill="none" stroke="#D63F86" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <div class="marg" style="top:6px">حرفان<br>لا حرف</div>
+        </div>
+        <div class="hand" style="font-size:18px">عُدّ معي:</div>
+        <div class="tally">
+          <div><span class="q">{{form:MN-L3-C-01-W}}</span><svg viewBox="0 0 90 26"><line x1="80" y1="3" x2="78" y2="23"/><line x1="68" y1="11" x2="67" y2="23"/></svg><small>حركة + بعض حركة</small></div>
+          <div><span class="q">قُ</span><svg viewBox="0 0 90 26"><line x1="80" y1="3" x2="79" y2="23"/></svg><small>حركة (وصلًا)</small></div>
+          <div><span class="q">{{form:L3-C-01-Q}}</span><svg viewBox="0 0 90 26"><line x1="80" y1="3" x2="78" y2="23"/><line x1="68" y1="11" x2="67" y2="23"/></svg><small>وقفًا بالتّسكين</small></div>
+        </div>
+        <div class="hand" style="font-size:18px;margin-top:10px">اسمعها في الآية:</div>
+        <p class="said">{{said:L3-C-01-Q}}</p>
+        <p class="hand" style="font-size:14px;color:#8a8178">{{voice:L3-C-01-Q}} · اضغط لسان «قِف» على اليسار</p>
+        <div class="hand" style="font-size:18px;margin-top:12px">دورك: قِف على «{{word:L3-C-06-Q}}»</div>
+        <div class="mic"><button data-mic><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B2622" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span>اضغط وسجّل،<br>ثم قارن بصوتها <button data-play="L3-C-06-Q" style="text-decoration:underline">هنا</button></span></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="notes">
+    <div><b>لماذا يصلح للكتاب</b>الكتاب أصلًا جداول وحروف حمراء. الدفتر يبقي «صوت المعلّمة» ظاهرًا: دائرة القلم والهامش هما تصحيحها.</div>
+    <div><b>المخاطرة</b>الخط اليدوي يُتعب إن كثر. يُستعمل للملاحظات فقط، والقاعدة تبقى بخط نسخ واضح.</div>
+  </div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="concept" id="c2">
+  <div class="chead">
+    <div class="cnum">٢</div>
+    <div><h2>القائمة</h2><div class="from">من <b>Amrit Palace</b> («معرض رقّ متبّل») و<b>Limón</b> («مطعم تحت ضوء الشموع»)</div></div>
+    <p class="idea">في قائمة المطعم لكل طبق سعر، وفي الكتاب لكل صوت زمن. فيصير كل باب «قائمة»: صفوف من الكلمات، وفي عمود السعر زمنها كما كتبته المؤلّفة. المتعلّم يقرأ القائمة كلها بنظرة، ويضغط أي صف ليسمعه.</p>
+  </div>
+  <div class="shift">
+    <div><b>التنقّل</b><s>عُقَد في مسار</s><span>دفتر حسابات: صفوف مرقّمة، والباب الحالي كتلة برتقالية</span></div>
+    <div><b>وحدة الدرس</b><s>مثال في كل بطاقة</s><span>قائمة الباب كلّها في شاشة واحدة، مجمّعة حسب أقسام الكتاب</span></div>
+    <div><b>الزمن</b><s>داخل جملة الشرح</s><span>عمود مستقل بنقاط إرشادية، يُقارن بالعين: حركتان ← أربع ← ست</span></div>
+  </div>
+  <div class="phones">
+    <div class="ph"><label>الأبواب</label><div class="phone"><div class="scr c2">
+      <div class="band"></div>
+      <div class="bar"><b>تلاوة</b><span>سناء صبحي الحطاب</span></div>
+      <h3 class="big">تسعة أبواب.<br>لكل صوتٍ زمن.</h3>
+      <p class="lede">السنية في التلاوة العملية: القراءة من إشارات مصحف المدينة، برواية حفص.</p>
+      <span class="sq">تابِع: الأصوات المدّيّة</span>
+      <ul class="ledger">
+        <li><i>١</i><b>الحروف المتحرّكة</b><span>تمّ</span><em>فتحة أو ضمة أو كسرة: وصلًا ووقفًا</em></li>
+        <li><i>٢</i><b>الحروف السّاكنة</b><span>تمّ</span><em>حرف عليه سكون</em></li>
+        <li><i>٣</i><b>التفخيم أو الترقيق</b><span>تمّ</span><em>حروف تُفخّم دائمًا، وحروف تُرقّق دائمًا</em></li>
+        <li><i>٤</i><b>الحروف المشدّدة</b><span>تمّ</span><em>حرفان متماثلان: الأول ساكن، والثاني متحرك</em></li>
+        <li><i>٥</i><b>الحروف المعرّاة</b><span>تمّ</span><em>متى لا يُلفظ، ومتى يُلفظ، وبأيّ زمن</em></li>
+        <li><i>٦</i><b>الحروف المنوّنة</b><span>تمّ</span><em>التنوين المتتابع والمتراكب</em></li>
+        <li class="now"><i>٧</i><b>الأصوات المدّيّة</b><span>١٢ قسمًا</span><em>حركتان، أو أربع، أو ست، أو لا تُلفظ</em></li>
+        <li><i>٨</i><b>الوقف والسّكت</b><span></span><em>إشارات الوقف في المصحف</em></li>
+        <li><i>٩</i><b>الابتداء</b><span></span><em>بأيّ حرف نبدأ اللفظ</em></li>
+      </ul>
+      <div style="height:30px"></div>
+    </div></div></div>
+
+    <div class="ph"><label>قائمة الباب ٧</label><div class="phone"><div class="scr c2 menu">
+      <div class="mh"><div><h3>الأصوات<br>المدّيّة</h3><small>اضغط أي صف لتسمعه. الأزمنة من الكتاب.</small></div><button aria-label="إغلاق">✕</button></div>
+      <div class="grp"><span>الخالية من الإشارات</span><span>الزمن</span></div>
+      <button class="row" data-play="MD-A-02-Q"><span class="l"><span class="q">{{word:MD-A-02-Q}}</span><span class="dots"></span><span class="t">حركتان</span></span><small>وقفًا · {{voice:MD-A-02-Q}}</small></button>
+      <button class="row" data-play="MD-A-05-Q"><span class="l"><span class="q">{{word:MD-A-05-Q}}</span><span class="dots"></span><span class="t">حركتان</span></span><small>وقفًا · {{voice:MD-A-05-Q}}</small></button>
+      <div class="grp"><span>ۥ، ۦ بعد ـه · وقفًا بالتّسكين</span><span></span></div>
+      <button class="row" data-play="MD-B-01-Q"><span class="l"><span class="q">{{word:MD-B-01-Q}}</span><span class="dots"></span><span class="t">حركة + بعض</span></span><small>{{cap:MD-B-01-Q}}</small></button>
+      <div class="grp"><span>تُلفظ وقفًا، لا وصلًا بهمزة الوصل</span><span></span></div>
+      <button class="row" data-play="MD-E-01-Q"><span class="l"><span class="q">{{word:MD-E-01-Q}}</span><span class="dots"></span><span class="t">حركتان</span></span><small>{{cap:MD-E-01-Q}}</small></button>
+      <button class="row" data-play="MD-G-01-Q"><span class="l"><span class="q">{{word:MD-G-01-Q}}</span><span class="dots"></span><span class="t">حركتان</span></span><small>الصفر المستطيل · {{cap:MD-G-01-Q}}</small></button>
+      <div class="grp"><span>إشارة المدّ ( ٓ )</span><span></span></div>
+      <button class="row" data-play="MD-I-04-Q"><span class="l"><span class="q">{{word:MD-I-04-Q}}</span><span class="dots"></span><span class="t">أربع حركات</span></span><small>{{voice:MD-I-04-Q}}</small></button>
+      <button class="row" data-play="MD-I-06-Q"><span class="l"><span class="q">{{word:MD-I-06-Q}}</span><span class="dots"></span><span class="t">أربع حركات</span></span><small>{{voice:MD-I-06-Q}}</small></button>
+      <button class="row" data-play="MD-K-01-W"><span class="l"><span class="q">{{word:MD-K-01-W}}</span><span class="dots"></span><span class="t">ست حركات</span></span><small>وسط الكلمة · {{voice:MD-K-01-W}}</small></button>
+      <button class="cmpbtn" data-seq="MD-A-02-Q,MD-I-06-Q,MD-K-01-W">اسمع الفرق: حركتان ← أربع ← ست</button>
+    </div></div></div>
+  </div>
+  <div class="notes">
+    <div><b>لماذا يصلح للكتاب</b>«زمن لكل صوت» يصبح عمودًا يُرى، لا جملة تُقرأ. ومقارنة الأزمنة لا تحتاج شاشات متتالية.</div>
+    <div><b>المخاطرة</b>القائمة قد تُقرأ تصفّحًا بلا تدريب. يلزمها «دورك» في آخر كل قسم، كما في الموقع الآن.</div>
+  </div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="concept" id="c3">
+  <div class="chead">
+    <div class="cnum">٣</div>
+    <div><h2>الاستوديو</h2><div class="from">من <b>ElevenLabs</b> («تخطيط شبكي لعرض الأصوات، ألوان باستيلية، تدرّجات خفيفة»)</div></div>
+    <p class="idea">الموقع أداة صوت، لا كتاب. الواجهة تبدأ بالأصوات: المؤلّفة والمنشاوي وصوتك. والدرس «لوحة تجربة» تُفكّك الكلمة إلى أصوات، طول كل صوت بقدر زمنه في القاعدة، فتنقلب «صِل/قِف» إلى تغيّر مرئي في الطول.</p>
+  </div>
+  <div class="shift">
+    <div><b>التنقّل</b><s>أبواب بالترتيب فقط</s><span>أدوات: استمع، ميّز، سجّل، المصحف. والأبواب أداة منها</span></div>
+    <div><b>وحدة الدرس</b><s>شرح ثم مثال</s><span>لوحة تجربة واحدة: نص الآية، ومشغّل، ومخطّط الأزمنة</span></div>
+    <div><b>الزمن</b><s>كلمات</s><span>شرائح متناسبة الطول، و«بعض حركة» مظلّلة لأن مقدارها سؤال مفتوح</span></div>
+  </div>
+  <div class="phones">
+    <div class="ph"><label>البداية: الأصوات</label><div class="phone"><div class="scr c3">
+      <div class="nav"><b>تلاوة</b><span>دورك</span></div>
+      <h3>اسمع. ميّز.<br>رتّل بزمنها.</h3>
+      <p class="sub">كل مثال في الكتاب بصوتين، وصوتك ثالثهما.</p>
+      <div class="seg" id="c3seg"><button class="on" data-i="0">المؤلّفة</button><button data-i="1">المنشاوي</button><button data-i="2">صوتك</button></div>
+      <div class="orbs" id="c3orbs">
+        <div class="orb o0 mid" data-i="0"><span class="pl"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M12 8 5 3.5v9z" fill="#111"/></svg></span></div>
+        <div class="orb o1 side-a" data-i="1"><span class="pl"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M12 8 5 3.5v9z" fill="#111"/></svg></span></div>
+        <div class="orb o2 side-b" data-i="2"><span class="pl"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M12 8 5 3.5v9z" fill="#111"/></svg></span></div>
+      </div>
+      <p class="cap" id="c3cap"></p>
+      <div class="tools">
+        <button class="tool"><svg viewBox="0 0 20 20"><path d="M3 4h6a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h6z"/></svg><b>الأبواب</b>٩ أبواب، ٥٣ قسمًا</button>
+        <button class="tool"><svg viewBox="0 0 20 20"><path d="M4 10h2M8 6v8M12 3v14M16 7v6"/></svg><b>ميّز</b>صِل أم قِف؟</button>
+        <button class="tool"><svg viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 10a6 6 0 0 0 12 0M10 16v2"/></svg><b>سجّل</b>وقارن بصوتها</button>
+        <button class="tool"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg><b>مراجعة اليوم</b>كلمات أخطأت فيها</button>
+      </div>
+      <div class="bottom"><span class="on">استمع</span><span>ميّز</span><span>سجّل</span><span>المصحف</span></div>
+    </div></div></div>
+
+    <div class="ph"><label>لوحة التجربة: الحروف المشدّدة</label><div class="phone"><div class="scr c3">
+      <div class="nav"><b>الحروف المشدّدة</b><span>٤ / ٩</span></div>
+      <div class="lab"><span>النص</span><span id="c3voice"></span></div>
+      <div class="play-card">
+        <p class="said" id="c3said"></p>
+        <div class="chips"><span><i></i>حفص · مصحف المدينة</span><button class="pp" id="c3pp">▶ تشغيل</button></div>
+        <div class="prog"><i id="c3prog"></i></div>
+      </div>
+      <div class="seg" style="margin-top:14px" id="c3mode"><button class="on" data-m="W">صِل</button><button data-m="Q">قِف</button></div>
+      <div class="bigword">{{word:L3-C-01-Q}}</div>
+      <div class="lab"><span>أزمنة «قّ» كما في القاعدة</span><span>وحدة = حركة</span></div>
+      <div class="timeline">
+        <div class="segs" id="c3segs">
+          <div class="sg h" style="flex-grow:1"><span class="q">قۡ</span>حركة</div>
+          <div class="sg part" style="flex-grow:.5" title="بعض حركة"><span class="q">+</span>بعض</div>
+          <div class="sg k" style="flex-grow:1" id="c3two"><span class="q">قُ</span>حركة</div>
+          <div class="sg part off" style="flex-grow:0" id="c3twoB"><span class="q">+</span>بعض</div>
+        </div>
+        <div class="units"><span id="c3sum">المجموع: حركتان + بعض حركة</span><span>الأول ساكن ← الثاني</span></div>
+        <button class="count" id="c3count">عُدّ معها ●</button>
+      </div>
+      <p class="foot3">الأطوال من نصّ القاعدة، لا من قياس التسجيل. «بعض حركة» مظلّلة لأن الكتاب لا يحدّد مقدارها، وهو سؤال ما زال مفتوحًا للمؤلّفة.</p>
+      <div class="bottom"><span>استمع</span><span class="on">ميّز</span><span>سجّل</span><span>المصحف</span></div>
+    </div></div></div>
+  </div>
+  <div class="notes">
+    <div><b>لماذا يصلح للكتاب</b>الكتاب يعلّم «زمنًا لكل صوت»، وهذا الاتجاه وحده يجعل الزمن شيئًا تراه وتقارنه.</div>
+    <div><b>المخاطرة</b>شكل «الأداة» قد يبدو باردًا لكتاب تعليمي ديني، وقد يخفي ترتيب الكتاب. الحلّ: تبقى «الأبواب» أول أداة.</div>
+  </div>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="concept" id="c4">
+  <div class="chead">
+    <div class="cnum">٤</div>
+    <div><h2>الليل</h2><div class="from">من <b>Origin Financial</b> («معرض منتصف الليل… سيريف ضخم ومساحة سلبية قصوى») و<b>GSAP</b> (الوسوم المائلة)</div></div>
+    <p class="idea">لا قوائم ولا أزرار كثيرة. كل باب «غرفة» تملأ الشاشة، فيها حرف واحد كبير. وفي الدرس كلمة واحدة في وسط الظلام، والوسوم تشرح إشارتها فوقها مباشرة. الهدوء نفسه هو التصميم، وهو مناسب للتلاوة.</p>
+  </div>
+  <div class="shift">
+    <div><b>التنقّل</b><s>تمرير في مسار طويل</s><span>غرف كاملة تُقلب عموديًا، غرفة لكل باب</span></div>
+    <div><b>وحدة الدرس</b><s>بطاقة فيها نص وأزرار</s><span>كلمة واحدة، ووسوم الشرح عليها، وزر تشغيل واحد</span></div>
+    <div><b>الزمن</b><s>نص</s><span>حلقة حول زر التشغيل تمتلئ مع التسجيل نفسه</span></div>
+  </div>
+  <div class="phones">
+    <div class="ph"><label>الغرف (مرّر للأسفل)</label><div class="phone"><div class="scr c4" id="c4rooms">
+      <div class="dots" id="c4dots"><i class="on"></i><i></i><i></i></div>
+      <div class="room r0"><span class="n">٤ / ٩</span><div class="glyph">قُّ</div><h3>الحروف المشدّدة</h3><p>الحرف المشدّد حرفان متماثلان: الأول ساكن، والثاني متحرك.</p><button class="pill">ادخل ←</button><span class="scroll-hint">↓ الغرفة التالية</span></div>
+      <div class="room r1"><span class="n">٥ / ٩</span><div class="glyph">ن</div><h3>الحروف المعرّاة</h3><p>الحرف المعرّى: متى لا يُلفظ، ومتى يُلفظ، وبأيّ زمن.</p><button class="pill">ادخل ←</button></div>
+      <div class="room r2"><span class="n">٧ / ٩</span><div class="glyph">آ</div><h3>الأصوات المدّيّة</h3><p>حركتان، أو أربع، أو ست، أو لا تُلفظ، حسب إشارتها.</p><button class="pill">ادخل ←</button></div>
+    </div></div></div>
+
+    <div class="ph"><label>كلمة واحدة</label><div class="phone"><div class="scr c4 lsn">
+      <div class="line"><i></i></div>
+      <div class="step">الحروف المشدّدة — المثال ٣ من ٧</div>
+      <div class="stage" id="c4stage">
+        <span class="tags"><span class="tag a">حرفان متماثلان</span>
+        <span class="tag b">الأول ساكن: حركة + بعض حركة</span></span>
+        <span class="q">{{word:L3-C-01-Q}}</span>
+        <span class="tag c" id="c4tagc">الثاني: حركة</span>
+      </div>
+      <div class="ring" id="c4ring"><button id="c4play" aria-label="تشغيل"><svg width="22" height="22" viewBox="0 0 16 16"><path d="M12 8 5 3.5v9z" fill="#ECE9E2"/></svg></button></div>
+      <div class="modes" id="c4modes"><button class="on" data-m="W">صِل</button><button data-m="Q">قِف</button></div>
+      <div class="who" id="c4who"></div>
+      <p class="said4" id="c4said"></p>
+      <p class="rulen">اضغط «قِف» وانظر: يتغيّر وسم الحرف الثاني، لأنه يُسكَّن وقفًا بزمن حركة + بعض حركة.</p>
+    </div></div></div>
+  </div>
+  <div class="notes">
+    <div><b>لماذا يصلح للكتاب</b>يحترم جوّ التلاوة، ويُبقي الانتباه على الكلمة والإشارة. يناسب الصور الحالية لو استُعملت خلفيةً خافتة.</div>
+    <div><b>المخاطرة</b>قليل المعلومات في الشاشة: الجداول الطويلة (المدّ ١٢ قسمًا) تصبح شاشات كثيرة.</div>
+  </div>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="concept" id="c5">
+  <div class="chead">
+    <div class="cnum">٥</div>
+    <div><h2>اللوحة</h2><div class="from">من <b>Brex</b> («إسمنت أبيض وجمرة واحدة») و<b>Seline</b> (لوحة البيانات) و<b>Function</b> (الثقة الهادئة)</div></div>
+    <p class="idea">المتعلّم الجادّ يريد أن يعرف أين هو. الصفحة الأولى لوحة متابعة: أين توقّفت، وما الذي تراجعه اليوم. والدرس يعرض جدول الكتاب كما هو، جدول بيانات نظيفًا بأعمدة «صِل» و«قِف»، ومقياسًا يقارن زمنك بزمنها.</p>
+  </div>
+  <div class="shift">
+    <div><b>التنقّل</b><s>مسار خطّي</s><span>لوحة: «تابِع»، ومراجعة اليوم، وشبكة الأبواب التسعة بتقدّم كل باب</span></div>
+    <div><b>وحدة الدرس</b><s>مثال بمثال</s><span>جدول الكتاب نفسه: صفوف الكلمات، وفي كل خلية تسجيلها</span></div>
+    <div><b>الزمن</b><s>نص</s><span>مقياس أفقي: زمن القاعدة، وتحته زمن تسجيلك (بعد بناء أداة القياس)</span></div>
+  </div>
+  <div class="phones">
+    <div class="ph"><label>اللوحة</label><div class="phone"><div class="scr c5">
+      <div class="tb"><b>تلاوة</b><span>الأبواب · المصحف</span><span class="cta">سجّل</span></div>
+      <p class="hi">السنية في التلاوة العملية</p>
+      <h3>تابِع من حيث توقّفت</h3>
+      <div class="cont"><div><small>الباب ٧ — الأصوات المدّيّة</small><br><b>إشارة المدّ ( ٓ ): أربع حركات</b></div><button>تابِع</button><div class="bar"><i></i></div></div>
+      <div class="kpis"><div><small>أبواب أتممتها</small><b>٦/٩</b></div><div><small>أمثلة سمعتها</small><b>١٤٢</b></div><div><small>تسجيلاتك</small><b>٣١</b></div></div>
+      <p class="demo">أرقام توضيحية في النموذج</p>
+      <div class="sect"><span>مراجعة اليوم</span><a href="#c5" onclick="return false">الكل</a></div>
+      <div class="rev">
+        <button data-play="L2-A-07-Q"><span class="pb"><svg width="10" height="10" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span><span class="q">{{word:L2-A-07-Q}}</span><small>متحرّك · وقفًا</small></button>
+        <button data-play="MD-I-06-Q"><span class="pb"><svg width="10" height="10" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span><span class="q">{{word:MD-I-06-Q}}</span><small>مدّ · أربع حركات</small></button>
+        <button data-play="L5-A-03-Q"><span class="pb"><svg width="10" height="10" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span><span class="q">{{word:L5-A-03-Q}}</span><small>تنوين · وقفًا</small></button>
+      </div>
+      <div class="sect"><span>الأبواب</span><a href="#c5" onclick="return false">٥٣ قسمًا</a></div>
+      <div class="bento">
+        <div style="--w:100%"><span class="q">فَ</span><small>الحروف المتحرّكة<i></i></small></div>
+        <div style="--w:100%"><span class="q">قِ</span><small>الحروف السّاكنة<i></i></small></div>
+        <div style="--w:100%"><span class="q">ط</span><small>التفخيم أو الترقيق<i></i></small></div>
+        <div style="--w:100%"><span class="q">قُّ</span><small>الحروف المشدّدة<i></i></small></div>
+        <div style="--w:100%"><span class="q">ن</span><small>الحروف المعرّاة<i></i></small></div>
+        <div style="--w:100%"><span class="q">بٌ</span><small>الحروف المنوّنة<i></i></small></div>
+        <div class="now" style="--w:62%"><span class="q">آ</span><small>الأصوات المدّيّة<i></i></small></div>
+        <div><span class="q">ۖ</span><small>الوقف والسّكت<i></i></small></div>
+        <div><span class="q">ٱ</span><small>الابتداء<i></i></small></div>
+      </div>
+      <div style="height:20px"></div>
+    </div></div></div>
+
+    <div class="ph"><label>الدرس: جدول الكتاب</label><div class="phone"><div class="scr c5">
+      <div class="tb"><b>الحروف المشدّدة</b><span>القسم ١ من ٢</span><span class="cta">٤/٩</span></div>
+      <p class="crumb">الأبواب ‹ الحروف المشدّدة ‹ عدا نّ، مّ</p>
+      <div class="rulecard"><small>القاعدة · بنصّ الكتاب</small>وصلًا؛ يُلفظ الحرف الأول منهما ساكنًا بزمن = حركة + بعض حركة، ويُلفظ الحرف الثاني منهما متحرّكًا بزمن = حركة واحدة.</div>
+      <div class="dt">
+        <div class="hd"><span>الكلمة</span><span>صِل</span><span>قِف</span></div>
+        <div class="tr"><span class="q">{{word:L3-C-01-Q}}</span><button class="cell" data-play="MN-L3-C-01-W"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المنشاوي</button><button class="cell" data-play="L3-C-01-Q"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المؤلّفة</button></div>
+        <div class="tr"><span class="q">{{word:MN-L3-C-03-W}}</span><button class="cell" data-play="MN-L3-C-03-W"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المنشاوي</button><span class="cell na">لا وقف وسط الكلمة</span></div>
+        <div class="tr"><span class="q">{{word:MN-L3-C-05-W}}</span><button class="cell" data-play="MN-L3-C-05-W"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المنشاوي</button><span class="cell na">لا وقف وسط الكلمة</span></div>
+        <div class="tr"><span class="q">{{word:L3-C-06-Q}}</span><button class="cell" data-play="L3-C-06-W"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المنشاوي</button><button class="cell" data-play="L3-C-06-Q"><span class="pb"><svg width="9" height="9" viewBox="0 0 16 16"><path d="M13 8 4 2.5v11z"/></svg></span>المؤلّفة</button></div>
+      </div>
+      <div class="meter"><small>زمن «قّ» في {{word:L3-C-01-Q}} · وقفًا</small>
+        <div class="mrow"><span>القاعدة</span><span class="mbar"><i style="width:30%"></i><i class="part" style="width:13%"></i><i style="width:30%"></i><i class="part" style="width:13%"></i></span></div>
+        <div class="mrow"><span>تسجيلك</span><span class="mbar"><i class="you" style="width:0%" id="c5you"></i></span></div>
+        <small style="display:block;margin-top:8px">قياس تسجيلك يحتاج أداة لم تُبنَ بعد. يظهر هنا بعد التسجيل كمثال فقط.</small>
+      </div>
+      <div class="recbar"><button id="c5rec">سجّل «{{word:L3-C-06-Q}}» وقفًا</button><span>ثم يُعرض بجانب زمن القاعدة</span></div>
+    </div></div></div>
+  </div>
+  <div class="notes">
+    <div><b>لماذا يصلح للكتاب</b>أقرب الاتجاهات إلى الكتاب نفسه: جداوله تبقى جداول. ويناسب من يدرس بانتظام ويريد أن يرى تقدّمه.</div>
+    <div><b>المخاطرة</b>يشبه تطبيقات المال، وقد يفقد الدفء. والأرقام تحتاج حسابات تحفظ التقدّم، وهي غير مبنية.</div>
+  </div>
+</section>
+
+<section class="cmp" id="cmp">
+  <h2 class="sec">المقارنة</h2>
+  <div class="tbl"><table>
+    <tr><th>الاتجاه</th><th>المصدر</th><th>التنقّل</th><th>وحدة الدرس</th><th>كيف يُرى الزمن</th><th>يناسب</th><th>ما يحتاجه للبناء</th></tr>
+    <tr><td>١ الدفتر</td><td>Superr</td><td>فهرس على بطاقة</td><td>صفحة مسطّرة واحدة</td><td>خطوط عدّ يدوية</td><td>المبتدئ، والطالبة مع معلّمتها</td><td>رسوم يدوية (SVG) لكل نوع إشارة</td></tr>
+    <tr><td>٢ القائمة</td><td>Amrit Palace · Limón</td><td>دفتر حسابات</td><td>قائمة الباب كاملة</td><td>عمود مستقل يُقارن بالعين</td><td>المراجعة السريعة، والأبواب ذات الأقسام الكثيرة</td><td>إعادة ترتيب البيانات الحالية فقط</td></tr>
+    <tr><td>٣ الاستوديو</td><td>ElevenLabs</td><td>أدوات</td><td>لوحة تجربة</td><td>شرائح متناسبة الطول</td><td>من يتعلّم بالأذن</td><td>تحديد أزمنة كل حرف من القاعدة</td></tr>
+    <tr><td>٤ الليل</td><td>Origin · GSAP</td><td>غرف تُقلب</td><td>كلمة واحدة</td><td>حلقة تمتلئ مع الصوت</td><td>جوّ التلاوة والتركيز</td><td>أقل عمل، لكن شاشات أكثر</td></tr>
+    <tr><td>٥ اللوحة</td><td>Brex · Seline · Function</td><td>لوحة متابعة</td><td>جدول الكتاب</td><td>مقياس القاعدة مقابل تسجيلك</td><td>الدارس المنتظم</td><td>حفظ التقدّم، وقياس زمن التسجيل</td></tr>
+  </table></div>
+</section>
+
+<section class="rec" id="rec">
+  <h2 class="sec">توصيتي</h2>
+  <ol>
+    <li><b>بنية «القائمة» (٢) للأبواب والأقسام.</b> الكتاب جداول وأزمنة، والقائمة تعرضه كما هو، وتحلّ مشكلة الأبواب الطويلة (المدّ ١٢ قسمًا والتنوين ٦) التي تصير الآن عشرات البطاقات.</li>
+    <li><b>مخطّط الأزمنة من «الاستوديو» (٣) داخل كل صف يُفتح.</b> هو الفكرة الوحيدة التي تُظهر «زمنًا لكل صوت» بالعين، وفكرة الكتاب كلّها هي هذا.</li>
+    <li><b>هدوء «الليل» (٤) في شاشة التدريب «دورك» وحدها:</b> كلمة واحدة وزر واحد، بلا مشتّتات.</li>
+  </ol>
+  <p class="foot">قبل البناء يلزم جواب المؤلّفة عن سؤالين ما زالا مفتوحين: كيف تعدّ الحركة بصوت عالٍ في الصف، وهل «بعض حركة» مقدار ثابت. شكل مخطّط الأزمنة يتوقّف على الجواب. الموقع الحالي لم يُعدَّل: هذا النموذج في مجلد <code>redesign/</code> وحده.</p>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AU='https://maftayyun.github.io/Tilawa/audio/';
+const D={ /* filled from the site's data by build.py */
+  c3:[
+    {code:'L2-A-08-Q',word:'{{word:L2-A-08-Q}}',note:'وقفًا · {{voice:L2-A-08-Q}}'},
+    {code:'MN-L2-A-08-W',word:'{{word:MN-L2-A-08-W}}',note:'وصلًا · {{voice:MN-L2-A-08-W}}'},
+    {code:null,word:'{{word:L2-A-08-Q}}',note:'صوتك · سجّل لتسمعه هنا'}],
+  W:{code:'MN-L3-C-01-W',said:`{{said:MN-L3-C-01-W}}`,voice:'{{voice:MN-L3-C-01-W}}'},
+  Q:{code:'L3-C-01-Q',said:`{{said:L3-C-01-Q}}`,voice:'{{voice:L3-C-01-Q}}'}
+};
+let cur=null,curEl=null,ticker=null;
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function stop(){if(cur){cur.pause();cur=null}if(curEl){curEl.classList.remove('playing');curEl=null}cancelAnimationFrame(ticker)}
+function play(code,el,onTick,onEnd){
+  stop();const a=new Audio(AU+code+'.mp3');cur=a;curEl=el||null;if(el)el.classList.add('playing');
+  const tick=()=>{if(cur!==a)return;if(onTick&&a.duration)onTick(a.currentTime/a.duration);ticker=requestAnimationFrame(tick)};
+  a.onended=()=>{if(cur===a){if(onTick)onTick(1);stop();onEnd&&onEnd()}};
+  a.play().then(tick).catch(()=>{stop();toast('تعذّر تشغيل الصوت: يحتاج اتصالًا بالإنترنت')});
+  return a}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]');
+  if(p){e.preventDefault();if(curEl===p){stop();return}play(p.dataset.play,p);return}
+  const s=e.target.closest('[data-seq]');
+  if(s){const list=s.dataset.seq.split(',');let i=0;const next=()=>{if(i>=list.length)return;const code=list[i++];const row=s.parentNode.querySelector('[data-play="'+code+'"]');play(code,row,null,()=>setTimeout(next,350))};next();return}
+  const m=e.target.closest('[data-mic]');
+  if(m){m.classList.toggle('on');toast(m.classList.contains('on')?'في النموذج لا يُسجَّل صوت فعلًا':'توقّف');}
+});
+
+/* 3 · orbs */
+(()=>{const orbs=[...document.querySelectorAll('#c3orbs .orb')],seg=[...document.querySelectorAll('#c3seg button')],cap=document.getElementById('c3cap');let i=0;
+ function set(n){i=n;const pos=['mid','side-a','side-b'];orbs.forEach((o,k)=>{o.classList.remove('mid','side-a','side-b');o.classList.add(pos[(k-n+3)%3])});seg.forEach((b,k)=>b.classList.toggle('on',k===n));const d=D.c3[n];cap.innerHTML='<span class="q">'+d.word+'</span>'+d.note}
+ orbs.forEach(o=>o.addEventListener('click',()=>{const n=+o.dataset.i;if(n!==i){set(n);return}const d=D.c3[n];if(!d.code){toast('التسجيل غير مفعّل في النموذج');return}if(curEl===o){stop();return}play(d.code,o)}));
+ seg.forEach(b=>b.addEventListener('click',()=>set(+b.dataset.i)));set(0)})();
+
+/* 3 · playground */
+(()=>{let m='W';const said=document.getElementById('c3said'),voice=document.getElementById('c3voice'),pp=document.getElementById('c3pp'),prog=document.getElementById('c3prog'),
+ two=document.getElementById('c3two'),twoB=document.getElementById('c3twoB'),sum=document.getElementById('c3sum'),modes=[...document.querySelectorAll('#c3mode button')];
+ function set(n){m=n;stop();prog.style.width='0';pp.textContent='▶ تشغيل';modes.forEach(b=>b.classList.toggle('on',b.dataset.m===m));said.innerHTML=D[m].said;voice.textContent=D[m].voice;
+  if(m==='W'){twoB.style.flexGrow=0;twoB.classList.add('off');two.innerHTML='<span class="q">قُ</span>حركة';sum.textContent='المجموع: حركتان + بعض حركة'}
+  else{twoB.style.flexGrow=.5;twoB.classList.remove('off');two.innerHTML='<span class="q">قۡ</span>حركة';sum.textContent='المجموع: (حركة + بعض حركة) × ٢'}}
+ modes.forEach(b=>b.addEventListener('click',()=>set(b.dataset.m)));
+ pp.addEventListener('click',()=>{if(curEl===pp){stop();pp.textContent='▶ تشغيل';return}pp.textContent='■ إيقاف';play(D[m].code,pp,f=>prog.style.width=(f*100)+'%',()=>pp.textContent='▶ تشغيل')});
+ document.getElementById('c3count').addEventListener('click',()=>{const segs=[...document.querySelectorAll('#c3segs .sg')].filter(s=>parseFloat(s.style.flexGrow)>0);let k=0;
+  const go=()=>{segs.forEach(s=>s.classList.remove('lit'));if(k>=segs.length)return;const s=segs[k++];s.classList.add('lit');setTimeout(go,s.classList.contains('part')?350:700)};go()});
+ set('W')})();
+
+/* 4 · rooms dots + single word */
+(()=>{const r=document.getElementById('c4rooms'),dots=[...document.querySelectorAll('#c4dots i')];
+ r.addEventListener('scroll',()=>{const n=Math.round(r.scrollTop/r.clientHeight);dots.forEach((d,k)=>d.classList.toggle('on',k===n))});
+ let m='W';const ring=document.getElementById('c4ring'),btn=document.getElementById('c4play'),who=document.getElementById('c4who'),said=document.getElementById('c4said'),tagc=document.getElementById('c4tagc'),stage=document.getElementById('c4stage'),modes=[...document.querySelectorAll('#c4modes button')];
+ function set(n){m=n;stop();ring.style.setProperty('--p',0);modes.forEach(b=>b.classList.toggle('on',b.dataset.m===m));who.textContent=D[m].voice;said.innerHTML=D[m].said;
+  stage.classList.add('hide');setTimeout(()=>{tagc.textContent=m==='W'?'الثاني: حركة':'الثاني يُسكَّن: حركة + بعض حركة';stage.classList.remove('hide')},250)}
+ modes.forEach(b=>b.addEventListener('click',()=>set(b.dataset.m)));
+ btn.addEventListener('click',()=>{if(curEl===btn){stop();return}play(D[m].code,btn,f=>ring.style.setProperty('--p',f*100))});
+ set('W')})();
+
+/* 5 · fake record */
+document.getElementById('c5rec').addEventListener('click',function(){const y=document.getElementById('c5you');this.textContent='يسجّل…';y.style.transition='none';y.style.width='0';
+ setTimeout(()=>{y.style.transition='width 1.2s';y.style.width='92%';this.textContent='أعِد التسجيل';toast('مثال توضيحي: لا يُقاس صوت فعلًا في النموذج')},900)});
+</script>
+</body>
+</html>
