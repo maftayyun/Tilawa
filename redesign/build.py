@@ -12,6 +12,7 @@ Tokens:
   {{form:CODE}}  the joined / stopped form shown on the card
   {{cap:CODE}}   the card's caption (the book's time wording)
   {{voice:CODE}} بصوت المؤلّفة or بصوت المنشاوي
+  {{ayah:S:A:W}} the whole ayah S:A, its word W (counted from 0) wrapped in <b class="hit">
 """
 import json
 import re
@@ -89,7 +90,18 @@ def main(lesson_path, tpl_path, out_path):
             sys.exit("empty " + kind + " for " + code)
         return val
 
+    ayat = grab(html, "AYAT")
+
+    def sub_ayah(m):
+        key, w = m.group(1) + ":" + m.group(2), int(m.group(3))
+        if key not in ayat:
+            sys.exit("missing ayah in site data: " + key)
+        words = ayat[key].split(" ")
+        words[w] = '<b class="hit">' + words[w] + "</b>"
+        return " ".join(words)
+
     tpl = open(tpl_path, encoding="utf-8").read()
+    tpl = re.sub(r"\{\{ayah:(\d+):(\d+):(\d+)\}\}", sub_ayah, tpl)
     out = re.sub(r"\{\{(word|said|form|cap|voice):([A-Z0-9-]+)\}\}", sub, tpl)
     left = re.findall(r"\{\{[^}]*\}\}", out)
     if left:
