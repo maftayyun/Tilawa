@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
 .beads.lit i:nth-child(2){animation-delay:.45s}
 @keyframes lit{0%{opacity:.25;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
 .mode{display:inline-block;font-size:13px;font-weight:700;border-radius:12px;padding:1px 10px;background:var(--nobg);color:var(--no)}
-.mode.w{background:var(--okbg);color:var(--ok)}
+.mode.wl{background:var(--okbg);color:var(--ok)}
 .ab{display:flex;gap:10px}
 .ab button{flex:1}
 .pick.on{border-color:var(--gold);background:#FFF6DC}
@@ -105,6 +105,10 @@ button{font:inherit;cursor:pointer}
 .seq{display:flex;gap:14px;justify-content:center;font-family:'KFGQPC Hafs',serif;font-size:40px}
 .seq span{padding:0 8px;border-radius:8px}
 .seq span.on{background:var(--gold)}
+.cards.two .card{min-width:0;padding:10px 6px}
+.cards.two .card .w{font-size:30px}
+.cards.two .card .form .q{font-size:22px}
+.cards.two .play{padding:6px 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -294,7 +298,7 @@ const isMN = c => /^MN-/.test(c);
 const pbtn = (code, label) => code ? `<button class="play" data-code="${code}">${label || 'استمع'}${isMN(code) ? ' · المنشاوي' : ''}</button>` : '<span class="note">لا تسجيل بعد</span>';
 const ONE = 'حركة', MORE = 'حركة + بعض حركة';
 const beads = (stop, lab) => `<div class="beads"><i></i>${stop ? '<i class="h"></i>' : ''}${lab === false ? '' : `<span class="bl">${stop ? MORE : ONE}</span>`}</div>`;
-const modeTag = it => it.stop ? '<span class="mode">قِف</span>' : '<span class="mode w">صِل</span>';
+const modeTag = it => it.stop ? '<span class="mode">قِف</span>' : '<span class="mode wl">صِل</span>';
 function wire() {
   app.querySelectorAll('.play').forEach(b => b.onclick = () => {
     play(b.dataset.code, b);
