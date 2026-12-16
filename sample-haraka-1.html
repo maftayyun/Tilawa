@@ -214,7 +214,7 @@ function render() {
 }
 
 if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
-  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + '"></iframe></div>';
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
   throw 0;
 }
 const app = document.getElementById('app');
