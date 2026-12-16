@@ -73,14 +73,16 @@ function render() {
       <div class="pulse" id="pl">فَ</div>${dots(8)}
       <button class="tapb" id="tp">اضغط هنا</button><div id="fb"></div>`, false);
     const pl = document.getElementById('pl'), tp = document.getElementById('tp'), ds = app.querySelectorAll('.dots i');
-    let beats = [], taps = 0, ok = 0, tries = 0, stop = null;
-    const start = () => { beats = []; taps = 0; ok = 0; ds.forEach(d => d.className = ''); document.getElementById('fb').innerHTML = '';
+    let beats = [], taps = 0, ok = 0, tries = 0, stop = null, used = new Set();
+    const start = () => { beats = []; taps = 0; ok = 0; used = new Set(); ds.forEach(d => d.className = ''); document.getElementById('fb').innerHTML = '';
       stop = beat((k, t) => { beats.push(t); flash(pl); }); };
     tp.onpointerdown = e => {
       e.preventDefault(); ac();
       if (!stop) { start(); tp.textContent = 'اضغط مع كل نبضة'; return; }
-      const now = performance.now(), d = Math.min(...beats.map(b => Math.abs(now - b)), Math.abs(now - (beats[beats.length - 1] + BEAT)));
-      const good = d <= BEAT * 0.25; if (good) ok++;
+      // nearest beat (the next one counts too); each beat can match only one tap
+      const now = performance.now(), cand = beats.concat(beats[beats.length - 1] + BEAT);
+      let bi = 0; cand.forEach((b, k) => { if (Math.abs(now - b) < Math.abs(now - cand[bi])) bi = k; });
+      const good = Math.abs(now - cand[bi]) <= BEAT * 0.25 && !used.has(bi); if (good) { ok++; used.add(bi); }
       ds[taps].className = good ? 'ok' : 'no';
       if (++taps < 8) return;
       stop(); stop = null; tries++;
@@ -118,8 +120,8 @@ function render() {
       if (ts.length < 7) return;
       const g = ts.slice(1).map((t, k) => t - ts[k]), m = g.reduce((a, b) => a + b) / g.length;
       const cv = Math.sqrt(g.reduce((a, b) => a + (b - m) ** 2, 0) / g.length) / m; tries++;
-      const pass = cv <= 0.2;
-      document.getElementById('fb').innerHTML = `<div class="fb ${pass ? 'ok' : 'no'}"><b>${pass ? 'نبضك ثابت' : 'نبضك غير ثابت بعد'}</b>${pass ? 'هذا هو زمن الحركة الواحدة عندك.' : 'اضغط مرة أخرى من البداية، بهدوء ومسافات متساوية.'}</div>`;
+      const fast = m < 350, pass = cv <= 0.2 && !fast && m <= 1500;
+      document.getElementById('fb').innerHTML = `<div class="fb ${pass ? 'ok' : 'no'}"><b>${pass ? 'نبضك ثابت' : fast ? 'أسرع من اللازم' : 'نبضك غير ثابت بعد'}</b>${pass ? 'هذا هو زمن الحركة الواحدة عندك.' : 'اضغط مرة أخرى من البداية، بهدوء ومسافات متساوية.'}</div>`;
       if (pass || tries >= 3) enableNext();
     };
   } else if (st.t === 'rule') {
@@ -134,7 +136,7 @@ function render() {
     const lo = st.stop ? 1.15 : 0.6, hi = st.stop ? 1.95 : 1.4;
     shell(st.stop ? 'اضغط بطول الحرف: قِف' : 'اضغط بطول الحرف: صِل', `<h2>${st.stop
         ? `اضغط مطوّلًا على الزر وقل: «<span class="q">وَكَيۡ${R('فۡ')}</span>». اترك بعد النقرة الثانية بقليل، وقبل الثالثة.`
-        : `اضغط على الزر وقل: «<span class="q">وَكَيۡ${R('فَ')}</span>» كأنك تصلها. اترك قبل النقرة الثانية.`}</h2>
+        : `اضغط على الزر وقل: «<span class="q">وَكَيۡ${R('فَ')}</span>» كأنك تصلها. اترك مع النقرة الثانية.`}</h2>
       <div class="meter" id="mt"><b></b><u style="right:${100 / 2.5}%"></u><u style="right:${200 / 2.5}%"></u></div>
       <div class="meter-l"><span style="right:${100 / 2.5}%">نبضة</span><span style="right:${200 / 2.5}%">نبضتان</span></div>
       <button class="tapb" id="tp">اضغط مطوّلًا</button><div id="fb"></div>

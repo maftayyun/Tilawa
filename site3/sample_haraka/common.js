@@ -1,5 +1,5 @@
 if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
-  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + '"></iframe></div>';
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
   throw 0;
 }
 const app = document.getElementById('app');
@@ -18,7 +18,7 @@ const isMN = c => /^MN-/.test(c);
 const pbtn = (code, label) => code ? `<button class="play" data-code="${code}">${label || 'استمع'}${isMN(code) ? ' · المنشاوي' : ''}</button>` : '<span class="note">لا تسجيل بعد</span>';
 const ONE = 'حركة', MORE = 'حركة + بعض حركة';
 const beads = (stop, lab) => `<div class="beads"><i></i>${stop ? '<i class="h"></i>' : ''}${lab === false ? '' : `<span class="bl">${stop ? MORE : ONE}</span>`}</div>`;
-const modeTag = it => it.stop ? '<span class="mode">قِف</span>' : '<span class="mode w">صِل</span>';
+const modeTag = it => it.stop ? '<span class="mode">قِف</span>' : '<span class="mode wl">صِل</span>';
 function wire() {
   app.querySelectorAll('.play').forEach(b => b.onclick = () => {
     play(b.dataset.code, b);
