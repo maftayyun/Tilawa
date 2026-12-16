@@ -64,6 +64,12 @@ button{font:inherit;cursor:pointer}
 .rec .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .recb{border:0;background:var(--ink);color:var(--paper);border-radius:22px;padding:8px 18px;font-weight:600}
 .recb.live{background:#5B4A35}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tr .tw{font-size:28px;line-height:1.7;min-width:30%}
+.tr .tf{flex:1;font-size:13px;color:var(--soft)}
+.tr .tf .q{font-size:22px;color:var(--ink)}
+.tr .play{padding:4px 10px;font-size:13px}
 .note{font-size:13px;color:var(--soft)}
 .foot{position:sticky;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 75%,rgba(251,243,226,0))}
 .next{width:100%;border:0;border-radius:12px;background:var(--gold);color:#3A2306;font-size:18px;font-weight:700;padding:14px}
@@ -78,6 +84,7 @@ button{font:inherit;cursor:pointer}
 <script>
 // Sample chapter in the new lesson pattern (preview, unlinked). Built by site3/sample_sakin.py from the confirmed page's data.
 const STEPS = __STEPS__;
+const MINSH = __MINSH__;
 const SHAKE = __SHAKE__, SAY_SHAKE = __SAYSHAKE__, SAY_STILL = __SAYSTILL__, O_SHAKE = __OSHAKE__, O_STILL = __OSTILL__;
 if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
   document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + '"></iframe></div>';
@@ -95,7 +102,7 @@ function play(code, btn) {
   audio.play().catch(() => {});
 }
 audio.onended = () => { if (playing) playing.classList.remove('on'); playing = null; };
-const pbtn = (code, label) => `<button class="play" data-code="${code}">${label || 'استمع'}</button>`;
+const pbtn = (code, label) => `<button class="play" data-code="${code}">${label || 'استمع'}${MINSH.includes(code) ? ' · المنشاوي' : ''}</button>`;
 function wordCard(it, lab) {
   return `<div class="card"><div class="lab">${lab != null ? lab : it.how}</div><div class="w q">${it.word}</div>` +
     (it.stop ? `<div class="form">وقفًا: <span class="q">${it.form}</span></div>` : '') + pbtn(it.code) + `</div>`;
@@ -127,13 +134,24 @@ function render() {
   const st = STEPS[i], it = st.it;
   if (st.t === 'intro') {
     shell('عيّنة تجريبية', `<h1>الحروف السّاكنة</h1>
-      <p class="lead">بعد هذا الدرس تعرف متى يهتزّ الحرف السّاكن في مخرجه ومتى يثبت، وتسمع الفرق بصوت المؤلفة.</p>
-      <p class="note">نحو 10 دقائق. كل الكلمات والقواعد من كتاب «السنية في التلاوة العملية»، وكل التسجيلات بصوت المؤلفة.</p>
+      <p class="lead">بعد هذا الدرس تعرف متى يهتزّ الحرف السّاكن في مخرجه ومتى يثبت، وتسمع الفرق.</p>
+      <p class="note">نحو 10 دقائق. كل الكلمات والقواعد من كتاب «السنية في التلاوة العملية». بعض التسجيلات بصوت الشيخ المنشاوي، والباقي تسجيل مؤقت إلى أن يسجّلها قارئ متقن.</p>
       <p class="note">إن تهت في خطوة، فاذكر رقمها المكتوب في أعلى الشاشة.</p>`, true);
   } else if (st.t === 'see') {
     shell('انظر واسمع', `<h2>الحرف السّاكن: فوقه سكون، أو سُكّن بالوقف عليه</h2>
       <div class="quote"><small>من الكتاب</small>${st.quote}</div>
       <div class="cards">${st.items.map(x => wordCard(x)).join('')}</div>`, true);
+  } else if (st.t === 'kinds') {
+    shell('نوعان', `<h2>الحرف السّاكن نوعان</h2>
+      <div class="quote"><small>من الكتاب</small>${st.lines.join('<br>')}</div>
+      <div class="cards two"><div class="card"><div class="w" style="font-size:24px">${SAY_SHAKE}</div><div class="lab">${SHAKE}</div></div>
+      <div class="card"><div class="w" style="font-size:24px">${SAY_STILL}</div><div class="lab">سائر الحروف</div></div></div>`, true);
+  } else if (st.t === 'table') {
+    shell('كل أمثلة الكتاب', `<h2>${st.title}</h2>
+      <div class="tbl">${st.rows.map(r => `<div class="tr"><span class="q tw">${r.word}</span>` +
+        (r.form ? `<span class="tf">وقفًا: <span class="q">${r.form}</span></span>` : '<span class="tf"></span>') +
+        (r.code ? pbtn(r.code) : '<span class="note">لا تسجيل بعد</span>') + `</div>`).join('')}</div>
+      <p class="note">اضغط «استمع» لتسمع أي مثال.</p>`, true);
   } else if (st.t === 'kind') {
     shell('خمسة حروف تهتزّ', `<div class="glyphs">${st.glyphs}</div>
       <div class="quote"><small>من الكتاب</small>${st.quote}</div>
@@ -165,14 +183,14 @@ function render() {
       <h2>الحرف الأحمر:</h2><div class="opts"></div><div id="fb"></div>`, false);
     choose(it, right => {
       document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${why(it)}</div>
-        <p class="note" style="margin-top:10px">تقرؤها المؤلفة في:</p><div class="said q">${it.said}</div>
+        <p class="note" style="margin-top:10px">تسمعها في:</p><div class="said q">${it.said}</div>
         <div style="text-align:center">${pbtn(it.code, 'أعد الاستماع')}</div>`;
       const b = app.querySelector('#fb .play'); b.onclick = () => play(it.code, b); play(it.code, b);
       enableNext();
     });
   } else if (st.t === 'find') {
     shell('ابحث في الآية', `<h2>اضغط الكلمة التي فيها حرف ساكن ${O_SHAKE}</h2>
-      ${it.stop ? '<p class="note">تقف المؤلفة على آخر كلمة.</p>' : ''}
+      ${it.stop ? '<p class="note">الوقف على آخر كلمة.</p>' : ''}
       <div class="ayah">${it.words.map((w, k) => `<button data-k="${k}">${w}</button>`).join(' ')}</div><div id="fb"></div>`, false);
     app.querySelectorAll('.ayah button').forEach(b => b.onclick = () => {
       const k = +b.dataset.k, right = k === it.answer;
@@ -181,14 +199,14 @@ function render() {
       const w = it.words[it.answer];
       document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليست هذه'}</b>
         في «<span class="q">${w}</span>»: «<span class="q">${it.letter}</span>» ${it.byStop ? 'سُكّن بالوقف عليه' : 'فوقه سكون'}، وهو من ${SHAKE}.</div>
-        <div style="text-align:center;margin-top:10px">${pbtn(it.code, 'استمع إلى المؤلفة')}</div>`;
+        <div style="text-align:center;margin-top:10px">${pbtn(it.code, 'استمع')}</div>`;
       const pb = app.querySelector('#fb .play'); pb.onclick = () => play(it.code, pb); play(it.code, pb);
       enableNext();
     });
   } else if (st.t === 'say') {
-    shell('دورك', `<h2>قِف عليها كما وقفت المؤلفة</h2><div class="cards">${wordCard(it, '')}</div>
+    shell('دورك', `<h2>قِف عليها كما في التسجيل</h2><div class="cards">${wordCard(it, '')}</div>
       <div class="rec"><div class="row"><button class="recb" id="rb">سجّل صوتك</button><button class="play" id="mine" hidden>اسمع صوتك</button></div>
-      <p class="note" id="rn">اضغط «سجّل صوتك» واقرأ الكلمة واقفًا عليها، ثم قارن صوتك بصوتها. لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
+      <p class="note" id="rn">اضغط «سجّل صوتك» واقرأ الكلمة واقفًا عليها، ثم قارن صوتك بالتسجيل. لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
     const rb = document.getElementById('rb'), mine = document.getElementById('mine'), rn = document.getElementById('rn');
     let rec = null, url = null, mineAudio = new Audio();
     rb.onclick = async () => {
@@ -199,10 +217,10 @@ function render() {
         rec.ondataavailable = e => chunks.push(e.data);
         rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
           url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); mine.hidden = false;
-          rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = 'قارن: اسمع صوتك، ثم اسمع المؤلفة.'; };
+          rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = 'قارن: اسمع صوتك، ثم اسمع التسجيل.'; };
         rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live');
         setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 6000);
-      } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الكلمة بصوت عالٍ، ثم استمع إلى المؤلفة وقارن.'; }
+      } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الكلمة بصوت عالٍ، ثم استمع إلى التسجيل وقارن.'; }
     };
     mine.onclick = () => { audio.pause(); mineAudio.src = url; mineAudio.play().catch(() => {}); };
   } else if (st.t === 'check') {
@@ -213,7 +231,7 @@ function render() {
     choose(it, right => {
       if (right) score++;
       document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${why(it)}</div>
-        <div style="text-align:center;margin-top:10px">${pbtn(it.code, 'استمع إلى المؤلفة')}</div>`;
+        <div style="text-align:center;margin-top:10px">${pbtn(it.code, 'استمع')}</div>`;
       const b = app.querySelector('#fb .play'); b.onclick = () => play(it.code, b); play(it.code, b);
       enableNext();
     });
