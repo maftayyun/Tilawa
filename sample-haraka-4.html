@@ -176,6 +176,8 @@ const fingersAns = n => n === 1 ? 'إصبع واحد (حركة)' : 'إصبعان
 // fold n fingers on the beat, one per beat; letters lit if given
 function count(n, ms, lit, done) {
   fold(0); const sp = lit ? app.querySelectorAll('#sq span') : [];
+  const h = app.querySelector('.hand'), r = h && h.getBoundingClientRect();   // keep the hand in view while it counts
+  if (r && (r.top < 0 || r.bottom > innerHeight - 90)) h.scrollIntoView({ block: 'center', behavior: 'smooth' });
   let stop = null;
   stop = beat(k => {
     sp.forEach(s => s.classList.remove('on'));
@@ -234,11 +236,11 @@ function render() {
   } else if (st.t === 'twolen') {
     shell('قصير وطويل', `<div class="quote"><small>من الكتاب</small>${Q_MADD}</div>
       <h2>الحرف المتحرك: إصبع واحد. الصوت المدّيّ: إصبعان.</h2>
-      ${handSVG()}<div class="cnt"></div>
       <div class="cards two">
         <div class="card"><div class="w q">${R('صُ')}دُورِكُمۡ</div><div class="lab">حرف متحرك</div><button class="recb" data-n="1">عُدّ</button></div>
         <div class="card"><div class="w q">صُدُ${R('و')}رِكُمۡ</div><div class="lab">صوت مدّيّ</div><button class="recb" data-n="2">عُدّ</button></div>
       </div>
+      ${handSVG()}<div class="cnt"></div>
       <p class="note">تسمعها في:</p><div class="said q">${SAID_A02}</div>
       <div style="text-align:center">${mbtn('MD-A-02-W')}</div>`, false);
     let stop = null, seen = new Set();
