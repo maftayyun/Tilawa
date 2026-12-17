@@ -124,6 +124,7 @@ button{font:inherit;cursor:pointer}
 .cmp{align-self:center;border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:8px 16px;font-size:15px;font-weight:600}
 .cmp.on{background:var(--gold);color:#3A2306}
 .ear{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ear~#fb .fb .q{font-size:2em}
 .ear .big{font-size:18px;padding:10px 22px}
 </style>
 </head>
@@ -190,7 +191,7 @@ function playSeq(codes, btn) {
 }
 function next() {
   if (!queue.length) { if (playing) playing.classList.remove('on'); playing = null; return; }
-  audio.src = 'audio/' + queue.shift() + '.mp3'; audio.currentTime = 0; audio.play().catch(() => {});
+  audio.src = 'audio/' + queue.shift() + '.mp3'; audio.currentTime = 0; audio.play().catch(stop);
 }
 audio.onended = () => { gapT = setTimeout(next, queue.length ? 700 : 0); };
 const play = (code, btn) => playSeq([code], btn);
@@ -225,11 +226,11 @@ function render() {
     shell(`«${it.h}» و«${it.l}»`, `<h2>«${it.h}» ${F}، و«${it.l}» ${L}.</h2>
       <div class="cards two">${card({ lab: `${it.h}: ${F}`, word: it.hw.word, code: it.hw.code })}${card({ lab: `${it.l}: ${L}`, word: it.lw.word, code: it.lw.code })}</div>
       <button class="cmp" data-seq="${seq}">قارن: الأولى ثم الثانية، مرتين</button>
-      ${st.first ? `${AID}المخرج متقارب؛ الفرق في امتلاء الصوت. «${it.h}» صوتها ممتلئ غليظ، و«${it.l}» صوتها خفيف نحيف.</div>` : ''}`, true);
+      ${st.first ? `${AID}الفرق في امتلاء الصوت. «${it.h}» صوتها ممتلئ غليظ، و«${it.l}» صوتها خفيف نحيف.</div>` : ''}`, true);
   } else if (st.t === 'one') {
     shell('في كلمة واحدة', `<h2>«تَ» ${L}، و«طَ» ${F}.</h2>
-      <div class="cards">${card({ lab: 'ت ثم ط', word: `${R('تَ')}${R('طَ')}وَّعَ`, code: 'WD-X-TATAWWA' })}</div>
-      <p class="note">اسمع الكلمة 3 مرات، وانتبه للحرف الأول ثم الثاني.</p>`, true);
+      <div class="cards">${card({ lab: 'ت ثم ط', word: `تَ${R('طَ')}وَّعَ`, code: 'WD-X-TATAWWA' })}</div>
+      <p class="note">اسمع الكلمة 3 مرات، وقارن «تَ» في أولها بـ«طَ» الحمراء بعدها.</p>`, true);
   } else if (st.t === 'ear') {
     const k = STEPS.slice(0, i + 1).filter(s => s.t === 'ear').length;
     shell(`أذنك ${k} من ${NQ}: بلا كتابة`, `<div class="ear"><h2>اسمع. الحرف الأول من الكلمة:</h2>
