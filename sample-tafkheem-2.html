@@ -126,7 +126,7 @@ button{font:inherit;cursor:pointer}
 .cmp{align-self:center;border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:8px 16px;font-size:15px;font-weight:600}
 .cmp.on{background:var(--gold);color:#3A2306}
 .ear{display:flex;flex-direction:column;align-items:center;gap:10px}
-.ear~#fb .fb .q{font-size:2em}
+.ear~#fb .fb .qw{font-size:2em}
 .ear .big{font-size:18px;padding:10px 22px}
 </style>
 </head>
@@ -245,7 +245,7 @@ function render() {
       if (!right) b.classList.add('no');
       const why = it.a === 'f' ? `من ص ض ط ظ: ${F} دائمًا.` : `ليس من ص ض ط ظ ولا من ق غ خ: ${L}.`;
       document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>
-        الكلمة «<span class="q">${it.word}</span>»: «<span class="q">${it.letter}</span>» ${why}</div>`;
+        الكلمة «<span class="q qw">${it.word}</span>»: «<span class="q">${it.letter}</span>» ${why}</div>`;
       app.querySelector('.ear h2').textContent = 'اسمعها مرة أخرى وأنت تعرفها:';
       enableNext();
     });
