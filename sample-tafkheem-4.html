@@ -118,16 +118,16 @@ button{font:inherit;cursor:pointer}
 .sum .sr .t{font-size:13px;line-height:1.5}
 .cards.two .play{white-space:nowrap;font-size:13px;padding:6px 8px}
 /* the pairs step (added in sample 3) */
-.prs{display:flex;flex-direction:column;gap:8px}
-.pbx{border:1.5px solid var(--gold);border-radius:12px;background:var(--card);padding:5px 7px 7px;display:flex;flex-direction:column;gap:5px}
+.prs{display:flex;flex-direction:column;gap:6px}
+.pbx{border:1.5px solid var(--gold);border-radius:12px;background:var(--card);padding:5px 6px 6px;display:flex;flex-direction:column;gap:5px}
 .pbx .two{display:flex;align-items:stretch;gap:4px}
-.pbx .hf{flex:1;min-width:0;border-radius:8px;padding:1px 5px 2px;transition:background .2s}
+.pbx .hf{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:1px 6px 3px;transition:background .2s}
 .pbx .hf.now{background:#F3E2B8}
 .pbx .lb{display:block;font-size:12px;font-weight:600;color:var(--soft);line-height:1.3}
 .pbx .row{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .pbx .w{font-size:26px;line-height:1.3;white-space:nowrap}
 .pbx .ar{align-self:center;color:var(--gold2);font-size:18px}
-.pbx .play.ic{padding:6px 9px;gap:0}
+.pbx .play.ic{padding:2px 9px;font-size:15px;gap:5px}
 .pbx .both{align-self:stretch;justify-content:center;padding:3px 10px;font-size:14px}
 </style>
 </head>
@@ -293,9 +293,9 @@ function render() {
       [`${R('ظَ')}لَّ`, 'PR-ZA', `${R('ذَ')}اتَ`, 'PR-THAL'],
       [`${R('ضَ')}رَبَ`, 'PR-DAD', `${R('دَ')}ابِرَ`, 'PR-DAL'],
     ];
-    const half = (n, lab, w, c) => `<div class="hf" data-h="${c}"><span class="lb">${n} ${lab}</span>
-      <div class="row"><span class="w q">${w}</span><button class="play ic" data-code="${c}" aria-label="استمع · المنشاوي"></button></div></div>`;
-    shell('اسمع الفرق: أزواج', `<h2>في كل مربع: ① اسمع المفخّم، ② ثم المرقّق، ③ ثم اسمعهما متتاليين.</h2>
+    const half = (n, lab, w, c) => `<div class="hf" data-h="${c}"><span class="lb">${lab}</span>
+      <div class="row"><span class="w q">${w}</span><button class="play ic" data-code="${c}" aria-label="استمع · المنشاوي">${n}</button></div></div>`;
+    shell('اسمع الفرق: أزواج', `<h2>في كل مربع اضغط بالترتيب: ① ثم ② ثم ③</h2>
       <div class="prs">${P.map(p => `<div class="pbx"><div class="two">${half('①', 'مفخّم', p[0], p[1])}<span class="ar">←</span>${half('②', 'مرقّق', p[2], p[3])}</div>
         <button class="play both" data-a="${p[1]}" data-b="${p[3]}">③ اسمعهما متتاليين · المنشاوي</button></div>`).join('')}</div>`, true);
     const mark = c => { app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now')); const h = app.querySelector(`.hf[data-h="${c}"]`); if (h) h.classList.add('now'); };
