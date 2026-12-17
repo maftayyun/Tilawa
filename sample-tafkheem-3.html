@@ -120,9 +120,9 @@ button{font:inherit;cursor:pointer}
 /* the pairs step (added in sample 3) */
 .prh,.pr{display:flex;gap:8px}
 .prh span{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--soft)}
-.pr .pc{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.pr .pc .w{font-size:30px;line-height:1.45}
-.pr .play{padding:3px 12px;font-size:14px}
+.pr .pc{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pr .pc .w{font-size:30px;line-height:1.35}
+.pr .play{padding:3px 10px;font-size:13px}
 .prs{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
@@ -284,11 +284,10 @@ function render() {
       [`${R('ظَ')}لَّ`, 'PR-ZA', `${R('ذَ')}اتَ`, 'PR-THAL'],
       [`${R('ضَ')}رَبَ`, 'PR-DAD', `${R('دَ')}ابِرَ`, 'PR-DAL'],
     ];
-    const cell = (w, c) => `<div class="pc"><div class="w q">${w}</div><button class="play" data-code="${c}">استمع</button></div>`;
-    shell('اسمع الفرق: أزواج', `<h2>حرف يُفخّم، بجانبه حرف يُرقّق يشبهه.</h2>
+    const cell = (w, c) => `<div class="pc"><div class="w q">${w}</div>${pbtn(c)}</div>`;
+    shell('اسمع الفرق: أزواج', `<h2>اسمع الكلمتين في كل سطر، وانتبه إلى الحرف الأحمر.</h2>
       <div class="prs"><div class="prh"><span>${F}</span><span>${L}</span></div>
-      ${P.map(p => `<div class="pr">${cell(p[0], p[1])}${cell(p[2], p[3])}</div>`).join('')}</div>
-      <p class="note">اسمع الكلمتين في كل سطر، وانتبه إلى الحرف الأحمر.</p>`, true);
+      ${P.map(p => `<div class="pr">${cell(p[0], p[1])}${cell(p[2], p[3])}</div>`).join('')}</div>`, true);
   } else if (st.t === 'worked') {
     const lines = [
       '<b>1.</b> هل الحرف الأحمر من ص ض ط ظ؟ لا.',
