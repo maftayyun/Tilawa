@@ -136,6 +136,8 @@ button{font:inherit;cursor:pointer}
 .sum .sr .x .q{font-size:24px}
 .sum .sr .play{padding:4px 10px;font-size:13px}
 .said-p[hidden]{display:none}
+
+.opt.gone{display:none}
 </style>
 </head>
 <body>
@@ -221,13 +223,15 @@ function ask(it, scored) {
   let stop = null;
   box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const right = +b.dataset.v === it.n; if (right && scored) score++;
-    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.v === it.n) x.classList.add('ok'); });
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.v === it.n) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
     if (!right) b.classList.add('no');
+    const card = app.querySelector('.cards .card');
+    card.insertAdjacentHTML('beforeend', dots(it.n, gapsN(it.n)));
     const fb = document.getElementById('fb');
     fb.innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${WHY[it.k]}</div>
-      ${dots(it.n, gapsN(it.n))}
       <div class="said-p"><div class="said q">${it.said}</div>${mbtn(it.code, 'أعد الاستماع')}</div>`;
-    wire(); stop = count(fb, null, true); play(it.code, fb.querySelector('.play'));
+    wire(); stop = count(card, null, true); play(it.code, fb.querySelector('.play'));
+    const sp = fb.querySelector('.said-p'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'nearest' });
     enableNext();
   });
   onLeave = () => stop && stop();
@@ -327,7 +331,7 @@ function render() {
     });
   } else if (st.t === 'q') {
     const k = STEPS.slice(0, i + 1).filter(s => s.t === 'q').length;
-    shell(`تحقّق ${k} من ${NQ}: كلمة لم ترها`, `<div class="ayah said q">${it.word}</div>
+    shell(`تحقّق ${k} من ${NQ}: كلمة لم ترها`, `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
       <h2>كم حركة للأحمر؟</h2><div class="opts three"></div><div id="fb"></div>`, false);
     ask(it, true);
   } else if (st.t === 'sum') {
