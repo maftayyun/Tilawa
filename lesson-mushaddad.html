@@ -464,7 +464,7 @@ function render() {
   } else if (st.t === 'end') {
     shell('انتهى الدرس', `<div class="end"><div class="score">${score} من ${NQ}</div></div>
       <p class="lead" style="text-align:center">في الكلمات التي لم ترها من قبل.</p>
-      <div class="links"><a class="lk main" href="lesson.html#muarra">الدرس التالي: الحروف المعرّاة ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
+      <div class="links"><a class="lk main" href="lesson-muarra.html">الدرس التالي: الحروف المعرّاة ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
     try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d.shadda = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {}
   }
 }
