@@ -173,9 +173,9 @@ button{font:inherit;cursor:pointer}
 .tr.r2 .tw{text-align:center;font-size:27px;line-height:1.7;min-width:0}
 .r2 .l2{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:2px}
 .r2 .l2 .k{font-size:12px;color:var(--soft);width:36px;flex:none}
-.r2 .l2 .f{flex:1;min-width:0;font-size:21px;line-height:1.7}
+.r2 .l2 .f{flex:1;min-width:0;font-size:20px;line-height:1.7;white-space:nowrap}
 .r2 .l2 .f.tx{font-family:inherit;font-size:13px;color:var(--soft)}
-.r2 .l2 .play{padding:4px 10px;font-size:13px;flex:none}
+.r2 .l2 .play{padding:3px 9px;font-size:12px;flex:none;white-space:nowrap}
 .r2 .l2 .nc{flex:none}
 .opts.three .opt{text-align:center}
 .mk{display:flex;gap:10px}
@@ -183,6 +183,9 @@ button{font:inherit;cursor:pointer}
 .mk .card .w{font-size:40px}
 .quote ol{margin:4px 0 0;padding-inline-start:20px;font-size:14px}
 .quote ol li{margin-bottom:2px}
+
+/* a different font feature makes the browser shape the red letter on its own, so a ligature can't pull it black or spread the red */
+.q .r{font-feature-settings:"kern" 1}
 </style>
 </head>
 <body>
@@ -373,9 +376,13 @@ const tm = (x, a, y, b) => `<div class="tm"><div class="seg"><span class="q r">$
 
 
 // a book row: the word, then its joined form and its stop form, each with its clip
+// short row buttons, so the form and its button stay on one line at 360px
+const rb = code => !code ? '<span class="nc">بلا تسجيل</span>'
+  : code.startsWith('P:') ? `<button class="play tmp" data-code="${code.slice(2)}">تسجيل مؤقّت</button>`
+  : `<button class="play" data-code="${code}">المنشاوي</button>`;
 const r2 = r => `<div class="tr r2"><span class="q tw">${r.w}</span>
-  <div class="l2"><span class="k">وصلًا</span><span class="q f">${r.f}</span>${pbtn(r.fc)}</div>
-  <div class="l2"><span class="k">وقفًا</span>${r.s ? `<span class="q f">${r.s}</span>${pbtn(r.q)}` : `<span class="f tx">${NOWAQF}</span>`}</div></div>`;
+  <div class="l2"><span class="k">وصلًا</span><span class="q f">${r.f}</span>${rb(r.fc)}</div>
+  <div class="l2"><span class="k">وقفًا</span>${r.s ? `<span class="q f">${r.s}</span>${rb(r.q)}` : `<span class="f tx">${NOWAQF}</span>`}</div></div>`;
 const bdo = o => o ? bd(o.a, o.b) : '';
 
 // three answers; after a tap the answer, its beads and the ayah stay on one phone screen
