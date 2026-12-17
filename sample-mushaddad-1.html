@@ -98,6 +98,7 @@ button{font:inherit;cursor:pointer}
 .rl .sy{min-width:76px;font-size:27px}
 .rl .recb{flex:none}
 .said-p{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.said-p{scroll-margin-bottom:88px} /* sample-mushaddad-1: keep the replay button above the sticky التالي */
 .sum{display:flex;flex-direction:column;gap:8px}
 .sum .sr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .sum .sr .w{font-family:'KFGQPC Hafs',serif;font-size:28px;grid-row:span 2;min-width:92px;text-align:center}
@@ -310,12 +311,12 @@ function render() {
   } else if (st.t === 'rowsA') {
     shell('وصلًا: أمثلة الكتاب', `${quote('وصلًا الأول بزمن= حركة + بعض حركة الثاني بزمن= حركة', 'من جدول الكتاب')}
       ${tbl([
-        { word: `ٱلۡحَ${R('قُّ')}`, lab: `الأول: ${QF('ـقۡـ')}`, code: 'MN-L3-C-01-W' },
-        { word: `رَ${R('بِّ')}هِمۡ`, lab: `الأول: ${QF('بۡـ')}`, code: 'L3-C-02-W' },
-        { word: `ٱل${R('طُّ')}ورَ`, lab: `الأول: ${QF('ـطۡـ')}`, code: 'MN-L3-C-03-W' },
-        { word: `مُصَ${R('دِّ')}قٗا`, lab: `الأول: ${QF('ـدۡ')}`, code: 'L3-C-04-W' },
-        { word: `بِضَآ${R('رِّ')}ينَ`, lab: `الأول: ${QF('رۡ')}`, code: 'MN-L3-C-05-W' },
-        { word: `حَ${R('جَّ')}`, lab: `الأول: ${QF('ـجۡـ')}`, code: 'L3-C-06-W' },
+        { word: `ٱلۡحَ${R('قُّ')}`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـقۡـ')}</span>`, code: 'MN-L3-C-01-W' },
+        { word: `رَ${R('بِّ')}هِمۡ`, lab: `<span style="white-space:nowrap">الأول: ${QF('بۡـ')}</span>`, code: 'L3-C-02-W' },
+        { word: `ٱل${R('طُّ')}ورَ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـطۡـ')}</span>`, code: 'MN-L3-C-03-W' },
+        { word: `مُصَ${R('دِّ')}قٗا`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـدۡ')}</span>`, code: 'L3-C-04-W' },
+        { word: `بِضَآ${R('رِّ')}ينَ`, lab: `<span style="white-space:nowrap">الأول: ${QF('رۡ')}</span>`, code: 'MN-L3-C-05-W' },
+        { word: `حَ${R('جَّ')}`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـجۡـ')}</span>`, code: 'L3-C-06-W' },
       ])}
       ${bd(1.5, 1)}`, true);
   } else if (st.t === 'waqfA') {
@@ -332,16 +333,16 @@ function render() {
     shell('«نّ» و«مّ»: الأول أطول', `${quote(B_NM_WASL)}
       <div class="cards"><div class="card"><div class="lab">ٱلۡجَنَّةَ وصلًا</div><div class="w q">ٱلۡجَ${R('نَّ')}ةَ</div>
         ${tm('نۡ', 2, 'نَ', 1)}${pbtn('MN-L3-D-01-W')}</div></div>
-      ${AID}كما في الدرس الأول: «نّ» = «بَا» ثم «بَ».</div>`, true);
+      ${AID}كما في الدرس الأول: في «نّ» أو «مّ» الأول حركتان (مثل بَا)، والثاني حركة (مثل بَ).</div>`, true);
   } else if (st.t === 'rowsNM') {
     shell('«نّ» و«مّ» وصلًا: أمثلة الكتاب', `${quote('وصلًا يلفظ الأول بزمن= حركتان يلفظ الثاني بزمن= حركة', 'من جدول الكتاب')}
       ${tbl([
-        { word: `ٱلۡجَ${R('نَّ')}ةَ`, lab: `الأول: ${QF('ـنـ')}`, code: 'MN-L3-D-01-W' },
-        { word: `أُ${R('مِّ')}يُّونَ`, lab: `الأول: ${QF('مـ')}`, code: 'L3-D-02-W' },
-        { word: `أَتِ${R('مُّ')}واْ`, lab: `الأول: ${QF('ـمـ')}`, code: 'MN-L3-D-03-W' },
-        { word: `يُعَ${R('مَّ')}رُ`, lab: `الأول: ${QF('ـمـ')}`, code: 'L3-D-04-W' },
-        { word: `ٱل${R('نِّ')}سَآءِۚ`, lab: `الأول: ${QF('ـنـ')}`, code: 'MN-L3-D-05-W' },
-        { word: `ٱل${R('نُّ')}ورَ`, lab: `الأول: ${QF('ـنـ')}`, code: 'MN-L3-D-06-W' },
+        { word: `ٱلۡجَ${R('نَّ')}ةَ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـنۡـ')}</span>`, code: 'MN-L3-D-01-W' },
+        { word: `أُ${R('مِّ')}يُّونَ`, lab: `<span style="white-space:nowrap">الأول: ${QF('مۡـ')}</span>`, code: 'L3-D-02-W' },
+        { word: `أَتِ${R('مُّ')}واْ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـمۡـ')}</span>`, code: 'MN-L3-D-03-W' },
+        { word: `يُعَ${R('مَّ')}رُ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـمۡـ')}</span>`, code: 'L3-D-04-W' },
+        { word: `ٱل${R('نِّ')}سَآءِۚ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـنۡـ')}</span>`, code: 'MN-L3-D-05-W' },
+        { word: `ٱل${R('نُّ')}ورَ`, lab: `<span style="white-space:nowrap">الأول: ${QF('ـنۡـ')}</span>`, code: 'MN-L3-D-06-W' },
       ])}
       ${bd(2, 1)}
       <p class="note">وفي هذه الكلمات الست كتب الكتاب: لا وقف وسط الكلمة.</p>`, true);
@@ -349,9 +350,9 @@ function render() {
     shell('«نّ» و«مّ» وقفًا', `${quote(B_NM_WAQF)}
       ${tbl([
         { s: 1, word: `هُ${R('نَّ')} كَاشِفَاتُ`, lab: 'وصلًا', code: 'MN-L3-D-07-W' },
-        { s: 1, word: ST('هُنَّ', `هُ${R('نـنۡ')}`), lab: 'من الكتاب: وقفًا، الثاني بزمن= حركة + بعض حركة *', code: 'P:L3-D-07-Q' },
+        { s: 1, word: ST('هُنَّ', `هُ${R('نـنۡ')}`), lab: 'وقفًا: الثاني حركة + بعض حركة *', code: 'P:L3-D-07-Q' },
         { s: 1, word: `ٱللَّهُ${R('مَّ')} مَالِكَ`, lab: 'وصلًا', code: 'MN-L3-D-08-W' },
-        { s: 1, word: ST('ٱللَّهُمَّ', `ٱللَّهُ${R('ممۡ')}`), lab: 'من الكتاب: وقفًا، الثاني بزمن= حركة + بعض حركة *', code: 'P:L3-D-08-Q' },
+        { s: 1, word: ST('ٱللَّهُمَّ', `ٱللَّهُ${R('ممۡ')}`), lab: 'وقفًا: الثاني حركة + بعض حركة *', code: 'P:L3-D-08-Q' },
       ])}
       ${tm('نۡ', 2, 'نۡ', 1.5)}
       ${quote(B_STAR)}
