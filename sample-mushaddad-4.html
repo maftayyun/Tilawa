@@ -183,7 +183,9 @@ button{font:inherit;cursor:pointer}
 .dc .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .dc .recb{padding:6px 16px;font-size:14px}
 .dc .play{padding:5px 12px;font-size:14px}
-.tg2{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:40px;line-height:1.5}
+.tg2{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:34px;line-height:1.4;display:flex;flex-direction:column;gap:2px}
+.tg2 .sp .seg .q{font-size:26px;line-height:1.3}
+.holdb{min-height:80px!important}
 .tg2 .ab2{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:15px;color:var(--soft);display:block}
 .hm{position:relative;height:34px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;direction:ltr}
 .hm .zn{position:absolute;top:0;bottom:0;background:var(--okbg)}
@@ -333,11 +335,13 @@ function render() {
     const tg = document.getElementById('tg'), br = document.getElementById('br'), hb = document.getElementById('hb'), fb = document.getElementById('fb');
     const show = () => {
       const x = EX[r]; tries = 0; done = false; br.style.width = '0';
-      tg.innerHTML = `${x.word}<span class="ab2">الأول «<span class="q">${x.a}</span>» ثم الثاني «<span class="q">${x.b}</span>»</span>`;
+      tg.innerHTML = `<div>${x.word}</div>${split(x)}`;
       fb.innerHTML = ''; document.getElementById('rn').textContent = `${r + 1} من ${EX.length}`;
     };
+    const lit = () => ({ ds: [...tg.querySelectorAll('.lb i')], sg: [...tg.querySelectorAll('.seg')] });
     const tick = () => {
       const v = (performance.now() - t0) / BEAT;
+      if (v >= 1) lit().ds[1].classList.add('on');
       br.style.width = pc(Math.min(v, MAX));
       if (Math.floor(v) > beats && v < MAX) { beats = Math.floor(v); click(false); }
       raf = requestAnimationFrame(tick);
@@ -345,26 +349,29 @@ function render() {
     const down = e => {
       e.preventDefault(); if (done || t0) return;
       try { hb.setPointerCapture(e.pointerId); } catch (_) {}
-      audio.pause(); fb.innerHTML = ''; hb.classList.add('down'); t0 = performance.now(); beats = 0; click(true); tick();
+      audio.pause(); fb.innerHTML = ''; hb.classList.add('down');
+      { const { ds, sg } = lit(); ds.forEach(d => d.classList.remove('on')); sg.forEach(g => g.classList.remove('now')); ds[0].classList.add('on'); sg[0].classList.add('now'); } t0 = performance.now(); beats = 0; click(true); tick();
     };
     const up = () => {
       if (!t0) return;
       cancelAnimationFrame(raf); hb.classList.remove('down');
       const v = (performance.now() - t0) / BEAT; t0 = 0; click(true); tries++;
+      { const { ds, sg } = lit(); sg[0].classList.remove('now'); sg[1].classList.add('now'); ds[2].classList.add('on'); setTimeout(() => sg[1].classList.remove('now'), BEAT); }
       const x = EX[r], ok = v >= LO && v <= HI;
       const why = ok ? `«<span class="q">${x.a}</span>» أطول من حركة، وأقصر من حركتين.`
         : v < LO ? `قصير: أقل من حركة. أطِل «<span class="q">${x.a}</span>» قليلًا.`
         : `طويل: حركتان أو أكثر. الحركتان في «نّ» و«مّ» فقط.`;
       fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'صحيح' : 'ليس تمامًا'}</b>${why}</div>
-        <div style="text-align:center;margin-top:8px">${pbtn(x.code, 'اسمع الشيخ')}</div>`;
+        <div class="btns2" style="display:flex;gap:8px;justify-content:center;margin-top:8px">${pbtn(x.code, 'اسمع الشيخ')}</div>`;
       wire();
       if (ok || tries >= 3) {
         done = true;
         if (r < EX.length - 1) {
-          fb.insertAdjacentHTML('beforeend', '<div style="text-align:center;margin-top:8px"><button class="recb" id="nw">الكلمة التالية</button></div>');
+          fb.querySelector('.btns2').insertAdjacentHTML('beforeend', '<button class="recb" id="nw">الكلمة التالية</button>');
           document.getElementById('nw').onclick = () => { r++; show(); };
         } else enableNext();
       }
+      if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' });
     };
     hb.addEventListener('pointerdown', down);
     ['pointerup', 'pointercancel'].forEach(ev => hb.addEventListener(ev, up));
