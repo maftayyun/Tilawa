@@ -117,6 +117,8 @@ button{font:inherit;cursor:pointer}
 .sum .sr .x .q{font-size:22px;line-height:1.5}
 .sum .sr .t{font-size:13px;line-height:1.5}
 .cards.two .play{white-space:nowrap;font-size:13px;padding:6px 8px}
+[hidden]{display:none!important}
+.play{white-space:nowrap}
 .pg{display:inline-flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .play.rp::before{content:'↻';border:0;width:auto;height:auto;font-size:15px;line-height:1}
 .tr .pg .play{padding:4px 9px;font-size:13px}
@@ -137,8 +139,6 @@ button{font:inherit;cursor:pointer}
 // Rules: the book's التفخيم أو الترقيق section, as quoted in the course data (lesson.html).
 const R = s => `<span class="r">${s}</span>`;
 const Q_ALWAYS = 'حروف تُلفظ بالتفخيم بشكل دائم؛(وصلًا)أو(وقفًا)<br>تُفخّم (ص- ض- ط- ظ) أيًّا كانت حركتها الإعرابية.';
-const Q_QGK = 'وصلًا؛ تفخم الحروف(ق، غ، خ) إذا كانت حركتها الإعرابية الفتحة أو الضمة، أو(فوقها سكون وسبقها مفتوح أو مضموم أو ألف أو واو)، أو سبقتها همزة الوصل.';
-const Q_NISBI = 'تفخيم نسبي(ق، غ، خ) إن كانت حركتها الإعرابية الكسرة أو(فوقها سكون وسبقها مكسور أو يا).';
 const Q_LIGHT = 'الحروف التي تُلفظ بالترقيق دائما (وصلًا) أو (وقفًا):<br>ترقق الحروف كلها عدا ما ذكر في السابق.';
 const AID = '<div class="aid"><small>من المعلّم، للتقريب (ليس من الكتاب)</small>';
 const F = 'تُفخّم', N_ = 'تفخيم نسبي', L = 'تُرقّق';
@@ -259,14 +259,14 @@ function render() {
         { word: `${R('ظَ')}لَّ`, lab: 'ظ', code: 'WD-TR-A-16' },
       ].map(row).join('')}</div>`, true);
   } else if (st.t === 'qgk') {
-    shell('تذكير: ق غ خ', `<div class="quote"><small>من الكتاب</small>${Q_QGK}<br>${Q_NISBI}</div>
+    shell('تذكير: ق غ خ', `<h2>«ق غ خ»: ${F}، أو ${N_}.</h2>
       <div class="tbl">${[
         { word: `فَ${R('قَ')}الَ`, lab: `فتحة: ${F}`, code: 'WD-TR-B-01' },
         { word: `وَٱلۡ${R('قُ')}رۡءَانِ`, lab: `ضمة: ${F}`, code: 'WD-TR-B-02' },
         { word: `أَلۡ${R('قِ')}يَا`, lab: `كسرة: ${N_}`, code: 'WD-TR-C-01' },
-        { word: `نُذِ${R('قۡ')}هُ`, lab: `سكون بعد مكسور: ${N_}`, code: 'WD-TR-C-02' },
+        { word: `نُذِ${R('قۡ')}هُ`, lab: `سكون بعد كسر: ${N_}`, code: 'WD-TR-C-02' },
       ].map(row).join('')}</div>
-      <p class="note">قارن «فَقَالَ» بـ«أَلۡقِيَا»: الثانية أخفّ.</p>`, true);
+      <p class="note">القاعدة كاملة من الكتاب في الدرس (1). قارن «فَقَالَ» بـ«أَلۡقِيَا».</p>`, true);
   } else if (st.t === 'light') {
     shell('تذكير: سائر الحروف', `<div class="quote"><small>من الكتاب</small>${Q_LIGHT}</div>
       <div class="tbl">${[
