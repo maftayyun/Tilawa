@@ -280,8 +280,8 @@ const units = (n, first) => { let s = ''; const f = Math.floor(n);
 const bd = (a, b, sm) => `<div class="bd${sm ? ' sm' : ''}">${units(a)}${b ? units(b, true) : ''}</div>`;
 const nmT = n => n === 1 ? 'حركة' : n === 1.5 ? 'حركة + بعض حركة' : 'حركتان';
 // the shadda letter split in two, each with its time
-const tm = (x, a, y, b) => `<div class="tm"><div class="seg"><span class="q">${x}</span>${bd(a)}<small>${nmT(a)}</small></div>
-  <span class="pl">+</span><div class="seg"><span class="q">${y}</span>${bd(b)}<small>${nmT(b)}</small></div></div>`;
+const tm = (x, a, y, b) => `<div class="tm"><div class="seg"><span class="q r">${x}</span>${bd(a)}<small>${nmT(a)}</small></div>
+  <span class="pl">+</span><div class="seg"><span class="q r">${y}</span>${bd(b)}<small>${nmT(b)}</small></div></div>`;
 
 // the two answers; after a tap the answer, its beads and the ayah stay on one phone screen
 function ask(it, scored) {
