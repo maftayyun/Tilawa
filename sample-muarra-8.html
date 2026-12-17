@@ -203,7 +203,8 @@ button{font:inherit;cursor:pointer}
 <div class="app" id="app"></div>
 <script>
 // Sample lesson «الحروف المعرّاة» (sample-muarra-8.html): a preview, linked from no page and not in the offline list.
-// Sample 8 = sample 7 plus a teacher line at the end of step 8 (rule 2) in plain words.
+// Sample 8 = sample 7 plus: short plain teacher lines on steps 6-8 and 10; the book's rule text on top of steps 6, 7, 10
+// (rule 3's footnote too on step 10); rule numbers on the pairs, the worked example, «دورك», the answers' feedback and the summary.
 // Sample 7 = sample 6 except: the letter after the red letter is purple, not bold (plain colour, no outline, so
 // joined letters keep their own shape), and step 3's teacher line says «باللون البنفسجي» instead of «بالخط العريض».
 // Sample 6 = sample 5 + smaller joined/stop forms and labels on steps 5-7 so no row runs into its play button at 360px.
@@ -318,10 +319,10 @@ const ROWS_E = [
 
 // the three answers in the checks: 0 = not said, 2 = حركتان, 1.5 = حركة + بعض حركة
 const OPT = { '0': 'لا يُلفظ', '2': 'يُلفظ بزمن حركتين', '1.5': 'يُلفظ بزمن حركة + بعض حركة' };
-const W_SH = l => `بعد «<span class="q r">${l}</span>» حرف مشدّد: لا يُلفظ.`;
-const W_WY = (l, n) => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد: لا تُلفظ «ن»، وتُلفظ «<span class="q">${n}</span>» من الخيشوم بزمن حركتين + حركة.`;
-const W_N2 = l => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد، وليس واوًا ولا يا: تُلفظ «ن» بزمن حركتين.`;
-const W_MB = 'بعد «<span class="q r">م</span>» حرف «<span class="q">بِـ</span>» متحرك دون تشديد: تُلفظ «م» بزمن حركتين.';
+const W_SH = l => `بعد «<span class="q r">${l}</span>» حرف مشدّد: لا يُلفظ (القاعدة 1).`;
+const W_WY = (l, n) => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد: لا تُلفظ «ن»، وتُلفظ «<span class="q">${n}</span>» من الخيشوم بزمن حركتين + حركة (القاعدة 2).`;
+const W_N2 = l => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد، وليس واوًا ولا يا: تُلفظ «ن» بزمن حركتين (القاعدة 3).`;
+const W_MB = 'بعد «<span class="q r">م</span>» حرف «<span class="q">بِـ</span>» متحرك دون تشديد: تُلفظ «م» بزمن حركتين (القاعدة 4).';
 
 const STEPS = [
   { t: 'intro' },
@@ -329,13 +330,15 @@ const STEPS = [
   { t: 'list' },
   { t: 'waqf' },
   { t: 'rows', tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ (1 من 3)', quote: B_A, head: B_A_HEAD, lab: LAB_A, rows: ROWS_A.slice(0, 5), foot: B_A_STAR },
-  { t: 'rows', tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ (2 من 3)', head: B_A_HEAD, lab: LAB_A, rows: ROWS_A.slice(5, 10) },
-  { t: 'rows', tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ (3 من 3)', head: B_A_HEAD, lab: LAB_A, rows: ROWS_A.slice(10),
-    aid: 'في هذه الأمثلة كلها: الحرف الأحمر لا يُلفظ وصلًا، وتنتقل مباشرة إلى الحرف المشدّد بعده.' },
+  { t: 'rows', tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ (2 من 3)', quote: B_A, head: B_A_HEAD, lab: LAB_A, rows: ROWS_A.slice(5, 10),
+    aid: 'الحرف الأحمر لا يُلفظ وصلًا. انطق الحرف البنفسجي المشدّد بعده مباشرة.' },
+  { t: 'rows', tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ (3 من 3)', quote: B_A, head: B_A_HEAD, lab: LAB_A, rows: ROWS_A.slice(10),
+    aid: 'الحرف الأحمر لا يُلفظ وصلًا. انطق الحرف البنفسجي المشدّد بعده مباشرة.' },
   { t: 'rows', tag: 'القاعدة 2 · «ن» قبل «و» أو «ي»: لا تُلفظ', quote: B_B, head: B_B_HEAD, beads: bdx(2, 1), rows: ROWS_B,
     aid: 'لا تنطق «ن» الحمراء. انطق الحرف البنفسجي بعدها مشدّدًا، بصوت من الأنف: حركتان، ثم حركة.' },
   { t: 'rows', tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر: حركتان (1 من 2)', quote: B_C, head: B_C_HEAD, beads: bdx(2), rows: ROWS_C.slice(0, 5), foot: B_C_STAR },
-  { t: 'rows', tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر: حركتان (2 من 2)', head: B_C_HEAD, beads: bdx(2), rows: ROWS_C.slice(5) },
+  { t: 'rows', tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر: حركتان (2 من 2)', quote: B_C, head: B_C_HEAD, beads: bdx(2), rows: ROWS_C.slice(5), foot: B_C_STAR,
+    aid: 'انطق «ن» الحمراء بزمن حركتين. ثم انطق الحرف البنفسجي.' },
   { t: 'rows', tag: 'القاعدة 4 · «م» و«نۢ» قبل «با»: حركتان', quote: B_D, head: B_D_HEAD, beads: bdx(2), rows: ROWS_D,
     aid: 'في «<span class="q">نۢ</span>» ميم صغيرة فوق النون: تلفظها «م»، كما في الشكل وصلًا.' },
   { t: 'ta' },
@@ -344,14 +347,14 @@ const STEPS = [
   { t: 'guess', it: { a: '2', word: `كُ${R('ن')} فَيَكُونُ`, code: AY('002117'), why: W_N2('فَـ'),
       said: `فَإِنَّمَا يَقُولُ لَهُۥ ${H('كُن فَيَكُونُ')}` } },
   { t: 'find', it: { words: ['وَٱلۡجَآنَّ', 'خَلَقۡنَٰهُ', 'مِن', 'قَبۡلُ', 'مِن', 'نَّارِ', 'ٱلسَّمُومِ'], answer: 4, code: AY('015027'),
-      why: 'في «<span class="q">مِن نَّارِ</span>» بعد «<span class="q r">ن</span>» حرف مشدّد «<span class="q">نَّـ</span>»: لا تُلفظ. أما في «<span class="q">مِن قَبۡلُ</span>» فبعدها «<span class="q">قَـ</span>»: تُلفظ «ن» بزمن حركتين.' } },
+      why: 'في «<span class="q">مِن نَّارِ</span>» بعد «<span class="q r">ن</span>» حرف مشدّد «<span class="q">نَّـ</span>»: لا تُلفظ (القاعدة 1). أما في «<span class="q">مِن قَبۡلُ</span>» فبعدها «<span class="q">قَـ</span>»: تُلفظ «ن» بزمن حركتين (القاعدة 3).' } },
   { t: 'say' },
   { t: 'q', it: { a: '0', word: `أَطۡعَمَهُ${R('م')} مِّن`, code: AY('106004'), why: W_SH('م'), said: `ٱلَّذِيٓ ${H('أَطۡعَمَهُم مِّن')} جُوعٖ` } },
   { t: 'q', it: { a: '2', mid: 1, word: `وَعِ${R('ن')}دَنَا`, code: AY('050004'), why: W_N2('دَ'), said: `مِنۡهُمۡۖ ${H('وَعِندَنَا')} كِتَٰبٌ حَفِيظُۢ` } },
   { t: 'q', it: { a: '0', word: `وَمَ${R('ن')} يُطِعِ`, code: AY('004013'), why: W_WY('يُـ', 'يـ'), said: `تِلۡكَ حُدُودُ ٱللَّهِۚ ${H('وَمَن يُطِعِ')} ٱللَّهَ` } },
   { t: 'q', it: { a: '2', word: `أَنتُ${R('م')} بِمُعۡجِزِينَ`, code: AY('010053'), why: W_MB, said: `وَمَآ ${H('أَنتُم بِمُعۡجِزِينَ')}` } },
   { t: 'q', it: { a: '0', word: `مِ${R('ن')} وَرَآءِي`, code: AY('019005'), why: W_WY('وَ', 'و'), said: `وَإِنِّي خِفۡتُ ٱلۡمَوَٰلِيَ ${H('مِن وَرَآءِي')}` } },
-  { t: 'q', it: { a: '2', word: `مِّ${R('نۢ')} بَعۡدِ`, code: AY('002109'), why: 'فوق «<span class="q r">ن</span>» ميم صغيرة، وبعدها «<span class="q">بَـ</span>» متحركة دون تشديد: تُلفظ «م» بزمن حركتين.', said: `لَوۡ يَرُدُّونَكُم ${H('مِّنۢ بَعۡدِ')} إِيمَٰنِكُمۡ` } },
+  { t: 'q', it: { a: '2', word: `مِّ${R('نۢ')} بَعۡدِ`, code: AY('002109'), why: 'فوق «<span class="q r">ن</span>» ميم صغيرة، وبعدها «<span class="q">بَـ</span>» متحركة دون تشديد: تُلفظ «م» بزمن حركتين (القاعدة 4).', said: `لَوۡ يَرُدُّونَكُم ${H('مِّنۢ بَعۡدِ')} إِيمَٰنِكُمۡ` } },
   { t: 'sum' },
   { t: 'end' },
 ];
@@ -474,14 +477,14 @@ function render() {
       ${AID}«ط» هنا تُلفظ ثابتة دون اهتزاز، ثم تأتي «ت» بعدها.</div>`, true);
   } else if (st.t === 'pairs') {
     const P = [
-      [`مِّ${R('ن')} وَرَقَةٍ`, 'MN-L4-B-05-W', `مِ${R('ن')} دُونِهِمۡ`, 'MN-L4-C-06-W'],
-      [`مِّ${R('ن')} نَّـٰصِرِينَ`, 'L4-A-01-W', `مِ${R('ن')} قَبۡلِنَاۚ`, 'MN-L4-C-04-W'],
-      [`كُنتُ${R('م')} مُّؤۡمِنِينَ`, 'MN-L4-A-02-W', `ءَامَنتُ${R('م')} بِهِۦ`, 'L4-D-03-W'],
+      [`مِّ${R('ن')} وَرَقَةٍ`, 'MN-L4-B-05-W', `مِ${R('ن')} دُونِهِمۡ`, 'MN-L4-C-06-W', 2, 3],
+      [`مِّ${R('ن')} نَّـٰصِرِينَ`, 'L4-A-01-W', `مِ${R('ن')} قَبۡلِنَاۚ`, 'MN-L4-C-04-W', 1, 3],
+      [`كُنتُ${R('م')} مُّؤۡمِنِينَ`, 'MN-L4-A-02-W', `ءَامَنتُ${R('م')} بِهِۦ`, 'L4-D-03-W', 1, 4],
     ];
     const half = (n, lab, w, c, b) => `<div class="hf" data-h="${c}"><span class="lb">${lab}</span>
       <div class="row"><span class="w q">${w}</span><button class="play ic" data-code="${c}" aria-label="استمع · المنشاوي">${n}</button></div>${b}</div>`;
     shell('اسمع الفرق: أزواج', `<h2>في كل مربع اضغط بالترتيب: ① ثم ② ثم ③</h2>
-      <div class="prs">${P.map(p => `<div class="pbx stk"><div class="two">${half('①', 'لا يُلفظ', p[0], p[1], '')}<span class="ar">←</span>${half('②', 'يُلفظ بزمن حركتين', p[2], p[3], bd(2, 0, 1))}</div>
+      <div class="prs">${P.map(p => `<div class="pbx stk"><div class="two">${half('①', `القاعدة ${p[4]}: لا يُلفظ`, p[0], p[1], '')}<span class="ar">←</span>${half('②', `القاعدة ${p[5]}: يُلفظ بزمن حركتين`, p[2], p[3], bd(2, 0, 1))}</div>
         <button class="play both" data-a="${p[1]}" data-b="${p[3]}">③ اسمعهما متتاليين · المنشاوي</button></div>`).join('')}</div>`, true);
     const mark = c => { app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now')); const h = app.querySelector(`.hf[data-h="${c}"]`); if (h) h.classList.add('now'); };
     app.querySelectorAll('.both').forEach(btn => btn.onclick = () => {
@@ -499,7 +502,7 @@ function render() {
       `<b>2.</b> بعدها «${QF('يَـ')}» متحركة دون تشديد.`,
       `<b>3.</b> فلا تُلفظ «${QF(R('ن'))}»، وتُلفظ «${QF('يـ')}» من الخيشوم: حركتان + حركة.`,
     ];
-    shell('مثال محلول', `<div class="cards"><div class="card"><div class="w q">وَمَ${R('ن')} يَنقَلِبۡ</div></div></div>
+    shell('مثال محلول · القاعدة 2', `<div class="cards"><div class="card"><div class="w q">وَمَ${R('ن')} يَنقَلِبۡ</div></div></div>
       <ol class="ol">${lines.map(l => `<li>${l}</li>`).join('')}</ol>
       <button class="recb" id="more" style="align-self:center">اكشف الخطوة الأولى</button>
       <div class="said-p" id="sp" hidden>${bd(2, 1)}<div class="said q">${H('وَمَن يَنقَلِبۡ')} عَلَىٰ</div>${pbtn('MN-L4-B-02-W', 'استمع')}</div>`, false);
@@ -528,7 +531,7 @@ function render() {
     });
   } else if (st.t === 'say') {
     shell('دورك', `<h2>قل «مِن قَبۡلِنَا» وصلًا بصوتك، كما في: «عَلَى ٱلَّذِينَ مِن قَبۡلِنَا»</h2>
-      <div class="cards"><div class="card"><div class="w q">مِ${R('ن')} قَبۡلِنَاۚ</div>${bd(2)}<div class="lab">«ن» بزمن حركتين</div>${pbtn('MN-L4-C-04-W')}</div></div>
+      <div class="cards"><div class="card"><div class="w q">مِ${R('ن')} قَبۡلِنَاۚ</div>${bd(2)}<div class="lab">القاعدة 3: «ن» بزمن حركتين</div>${pbtn('MN-L4-C-04-W')}</div></div>
       <div class="rec"><div class="row"><button class="recb" id="rb">سجّل صوتك</button><button class="play" id="mine" hidden>اسمع صوتك</button></div>
       <p class="note" id="rn">سجّل صوتك وأنت تقرؤها، ثم قارنه بتسجيل الشيخ. لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
     const rb = document.getElementById('rb'), mine = document.getElementById('mine'), rn = document.getElementById('rn');
@@ -555,11 +558,11 @@ function render() {
     ask3(it, true);
   } else if (st.t === 'sum') {
     const rows = [
-      { w: 'قبل حرف مشدّد', t: 'لا يُلفظ وصلًا', ex: `قُ${R('ل')} رَّبِ`, code: 'L4-A-03-W', b: '' },
-      { w: '«ن» قبل «و» أو «ي»', t: 'لا تُلفظ «ن»، وتُلفظ «و» أو «ي» من الخيشوم: حركتان + حركة', ex: `مِّ${R('ن')} وَرَقَةٍ`, code: 'MN-L4-B-05-W', b: bd(2, 1, 1) },
-      { w: '«ن» قبل حرف متحرك آخر', t: 'تُلفظ «ن» بزمن حركتين', ex: `مِ${R('ن')} قَبۡلِنَاۚ`, code: 'MN-L4-C-04-W', b: bd(2, 0, 1) },
-      { w: '«م» أو «نۢ» قبل «با»', t: 'تُلفظ «م» بزمن حركتين', ex: `ءَامَنتُ${R('م')} بِهِۦ`, code: 'L4-D-03-W', b: bd(2, 0, 1) },
-      { w: '«ط»', t: 'حركة + بعض حركة، دون اهتزاز', ex: `فَرَّ${R('ط')}تُمۡ`, code: 'L4-E-01-W', b: bd(1.5, 0, 1) },
+      { w: 'القاعدة 1 · قبل حرف مشدّد', t: 'لا يُلفظ وصلًا', ex: `قُ${R('ل')} رَّبِ`, code: 'L4-A-03-W', b: '' },
+      { w: 'القاعدة 2 · «ن» قبل «و» أو «ي»', t: 'لا تُلفظ «ن»، وتُلفظ «و» أو «ي» من الخيشوم: حركتان + حركة', ex: `مِّ${R('ن')} وَرَقَةٍ`, code: 'MN-L4-B-05-W', b: bd(2, 1, 1) },
+      { w: 'القاعدة 3 · «ن» قبل حرف متحرك آخر', t: 'تُلفظ «ن» بزمن حركتين', ex: `مِ${R('ن')} قَبۡلِنَاۚ`, code: 'MN-L4-C-04-W', b: bd(2, 0, 1) },
+      { w: 'القاعدة 4 · «م» أو «نۢ» قبل «با»', t: 'تُلفظ «م» بزمن حركتين', ex: `ءَامَنتُ${R('م')} بِهِۦ`, code: 'L4-D-03-W', b: bd(2, 0, 1) },
+      { w: 'القاعدة 5 · «ط»', t: 'حركة + بعض حركة، دون اهتزاز', ex: `فَرَّ${R('ط')}تُمۡ`, code: 'L4-E-01-W', b: bd(1.5, 0, 1) },
       { w: 'وقفًا آخر الكلمة', t: 'بالتّسكين: حركة + بعض حركة', ex: ST('مِّن', `مِّ${R('نۡ')}`), code: 'P:L4-A-01-Q', b: bd(1.5, 0, 1) },
     ];
     const sr = r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t}</div>
