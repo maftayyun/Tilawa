@@ -184,8 +184,9 @@ button{font:inherit;cursor:pointer}
 .quote ol{margin:4px 0 0;padding-inline-start:20px;font-size:14px}
 .quote ol li{margin-bottom:2px}
 
-/* a different font feature makes the browser shape the red letter on its own, so a ligature can't pull it black or spread the red */
-.q .r{font-feature-settings:"kern" 1}
+/* a second name for the same font makes the browser shape the red letter on its own, so a ligature can't pull it black or spread the red */
+@font-face{font-family:'KFGQPC Hafs R';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+.q .r{font-family:'KFGQPC Hafs R',serif}
 </style>
 </head>
 <body>
