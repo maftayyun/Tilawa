@@ -1,6 +1,6 @@
 // Tilawa offline: every page, image, font and clip the course needs is kept on the phone once downloaded.
 // The page (index.html) fills the cache with progress shown; this worker answers from the cache first.
-const VERSION = '610a9cf8c327';
+const VERSION = 'd7d1dc62ec45';
 const CACHE = 'tilawa-' + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
