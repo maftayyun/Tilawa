@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · الحركة: مقياس الزمن</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KFGQPC Hafs';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+:root{--paper:#FBF3E2;--card:#FFFDF7;--ink:#2B2118;--soft:#6B5D4C;--line:#E6D8BC;--red:#A8231D;--gold:#C9A24A;--gold2:#8A6A1E;--ok:#2F6B3A;--okbg:#E5F0E2;--no:#8A5A12;--nobg:#F6E7C8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+.top{padding:12px 18px 6px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.top .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.top .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.body{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.2px}
+h1{font-size:26px;line-height:1.35}
+h2{font-size:19px;line-height:1.45;font-weight:600}
+p.lead{color:var(--soft)}
+.q{font-family:'KFGQPC Hafs',serif;font-weight:400}
+.r{color:var(--red)}
+.hit{border-bottom:2px solid var(--gold);padding-bottom:1px}
+.quote{background:var(--card);border-right:4px solid var(--gold);border-radius:6px;padding:10px 12px;font-size:15px}
+.quote small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.cards.two{flex-direction:row}
+.cards.two .card{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card .w{font-size:44px;line-height:1.5}
+.card .lab{font-size:13px;color:var(--soft)}
+.card .form{font-size:15px;color:var(--soft)}
+.card .form .q{font-size:30px;color:var(--ink)}
+.glyphs{font-size:40px;letter-spacing:10px;text-align:center;font-family:'KFGQPC Hafs',serif}
+button{font:inherit;cursor:pointer}
+.play{border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:6px 16px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.play.on{background:var(--gold);color:#3A2306}
+.play::before{content:'';width:0;height:0;border-right:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.opts{display:flex;gap:10px}
+.opt{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--nobg)}
+.fb b{display:block;font-size:16px}
+.said{font-size:28px;line-height:2;text-align:center}
+.ayah.said{font-size:30px}
+.fb .q,.ol .q,.note .q,.quote .q{font-size:1.45em;line-height:1.3}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;line-height:2.4}
+.ayah button{border:0;background:none;font-family:'KFGQPC Hafs',serif;font-size:27px;color:var(--ink);padding:0 3px;border-radius:6px}
+.ayah button.ok{background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}
+.ayah button.no{background:var(--nobg);box-shadow:0 0 0 2px var(--no)}
+.ayah button:disabled{cursor:default}
+.ol{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none;counter-reset:s}
+.ol li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:none}
+.ol li.in{display:block}
+.ol li b{color:var(--gold2)}
+.rec{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.rec .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.recb{border:0;background:var(--ink);color:var(--paper);border-radius:22px;padding:8px 18px;font-weight:600}
+.recb.live{background:#5B4A35}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tr .tw{font-size:28px;line-height:1.7;min-width:30%}
+.tr .tf{flex:1;font-size:13px;color:var(--soft)}
+.tr .tf .q{font-size:22px;color:var(--ink)}
+.tr .play{padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--soft)}
+.foot{position:sticky;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 75%,rgba(251,243,226,0))}
+.next{width:100%;border:0;border-radius:12px;background:var(--gold);color:#3A2306;font-size:18px;font-weight:700;padding:14px}
+.next:disabled{opacity:.4}
+.end .score{font-size:40px;font-weight:700;text-align:center}
+.fr{display:flex;justify-content:center;padding:20px;background:#555;min-height:100vh}
+.fr iframe{width:360px;height:640px;border:0;background:#fff}
+.beads{display:flex;gap:6px;align-items:center;justify-content:center;direction:rtl;min-height:30px}
+.beads i{display:block;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.beads i.h{width:13px;border-radius:13px 0 0 13px}
+.beads .bl{font-size:13px;color:var(--soft);margin-inline-start:8px}
+.beads.lit i{animation:lit .9s ease-out both}
+.beads.lit i:nth-child(2){animation-delay:.45s}
+@keyframes lit{0%{opacity:.25;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+.mode{display:inline-block;font-size:13px;font-weight:700;border-radius:12px;padding:1px 10px;background:var(--nobg);color:var(--no)}
+.mode.wl{background:var(--okbg);color:var(--ok)}
+.ab{display:flex;gap:10px}
+.ab button{flex:1}
+.pick.on{border-color:var(--gold);background:#FFF6DC}
+.pulse{width:110px;height:110px;border-radius:50%;margin:6px auto;background:var(--card);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'KFGQPC Hafs',serif;font-size:44px;transition:background .08s}
+.pulse.beat{background:var(--gold)}
+.tapb{width:100%;min-height:110px;border:0;border-radius:16px;background:var(--ink);color:var(--paper);font-size:20px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tapb.down{background:#5B4A35}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--no)}
+.meter{position:relative;height:26px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.meter b{position:absolute;top:0;bottom:0;right:0;background:var(--gold);width:0}
+.meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);text-decoration:none}
+.meter-l{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);direction:rtl;position:relative;height:18px}
+.meter-l span{position:absolute;transform:translateX(50%)}
+.seq{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-family:'KFGQPC Hafs',serif;font-size:34px}
+.seq span{padding:0 6px;border-radius:8px}
+.seq span.on{background:var(--gold)}
+.cards.two .card{min-width:0;padding:10px 6px}
+.cards.two .card .w{font-size:30px}
+.cards.two .card .form .q{font-size:22px}
+.cards.two .play{padding:6px 10px;font-size:14px}
+.bd{display:flex;gap:7px;justify-content:center;align-items:center;min-height:22px;direction:rtl}
+.bd i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .08s}
+.bd i.on{background:var(--gold)}
+.bd i.gap{margin-inline-start:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rl{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.rl .sy{font-family:'KFGQPC Hafs',serif;font-size:30px;min-width:96px;text-align:center}
+.rl .mid{flex:1;display:flex;flex-direction:column;gap:2px;align-items:center}
+.rl .lab{font-size:13px;color:var(--soft)}
+.rl .recb{padding:6px 12px;font-size:14px}
+.tgt{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:40px}
+.opts.three{flex-direction:column}
+.cards.two .card .play{margin-top:2px}
+.rl .bd{gap:4px;flex-wrap:nowrap}
+.rl .bd i{width:13px;height:13px;flex:none}
+.rl .bd i.gap{margin-inline-start:8px}
+.rl .sy{min-width:76px;font-size:27px}
+.rl .recb{flex:none}
+.said-p{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum .sr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sum .sr .w{font-family:'KFGQPC Hafs',serif;font-size:28px;grid-row:span 2;min-width:92px;text-align:center}
+.sum .sr .t{font-size:15px;font-weight:700}
+.sum .sr .x{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sum .sr .x .q{font-size:24px}
+.sum .sr .play{padding:4px 10px;font-size:13px}
+.said-p[hidden]{display:none}
+
+.opt.gone{display:none}
+
+.links{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lk{display:grid;place-items:center;min-height:48px;border-radius:24px;text-decoration:none;font:600 15px 'IBM Plex Sans Arabic',sans-serif;border:1.5px solid #C9A24A;color:inherit}
+.lk.main{background:#2E2A1A;color:#F6EAD0;border-color:#2E2A1A}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// Lesson 1 (before the chapters): the voice-ruler lesson on الحركة. Same method as sample 5:
+// بَ = one حركة (the book's unit); بَا = حركتان (natural madd); نّ / مّ = حركتان + حركة (the book's words).
+// Clicks come from the page; every clip is al-Minshawi's. Words under a clip come from the course data.
+const R = s => `<span class="r">${s}</span>`;
+const H = s => `<span class="hit">${s}</span>`;
+const Q_ONE = 'الحركة الواحدة= زمن نطق حرف واحد متحرك بالفتح، أو الضمّ، أو الكسر.';
+const Q_MADD = 'تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي)';
+const Q_NM = 'وصلًا؛ يُلفظ الحرف الأول الساكن في كل من نّ أو مّ زمن= حركتان، ويُلفظ الحرف الثاني المتحرك منهما بـــ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة؛ أي حركتان + حركة.';
+const BEAT = 700;
+const RULER = [
+  { sy: 'بَ', n: 1, lab: 'حركة' },
+  { sy: 'بَا', n: 2, lab: 'حركتان' },
+  { sy: 'بَا بَا', n: 4, lab: '4 حركات' },
+  { sy: 'بَا بَا بَا', n: 6, lab: '6 حركات' },
+];
+const ROUNDS = [{ sy: 'بَا', n: 2 }, { sy: 'بَ بَا', n: 3 }, { sy: 'بَا بَا', n: 4 }];
+const STEPS = [
+  { t: 'intro' },
+  { t: 'what' },
+  { t: 'ruler' },
+  { t: 'tap' },
+  { t: 'madd' },
+  { t: 'ghunna' },
+  { t: 'worked', it: { word: `هُ${R('نَّ')}`, code: 'MN-L3-D-07-W', said: `بِضُرٍّ هَلۡ ${H('هُنَّ')} كَٰشِفَٰتُ` } },
+  { t: 'guess', it: { n: 3, k: 'g', word: `يُعَ${R('مّ')}َرُ`, code: 'L3-D-04-W', said: `أَحَدُهُمۡ لَوۡ ${H('يُعَمَّرُ')} أَلۡفَ` } },
+  { t: 'guess', it: { n: 2, k: 'm', word: `وَٱرۡكَعِ${R('ي')} مَعَ`, code: 'MD-A-05-W', said: `ٱقۡنُتِي لِرَبِّكِ ${H('وَٱسۡجُدِي وَٱرۡكَعِي مَعَ')} ٱلرَّٰكِعِينَ` } },
+  { t: 'say' },
+  { t: 'q', it: { n: 1, k: 'h', word: `كُ${R('تِ')}بَ عَلَيۡكُمۡ`, code: 'MN-HR-01-W', said: `${H('كُتِبَ عَلَيۡكُمۡ')} إِذَا` } },
+  { t: 'q', it: { n: 3, k: 'g', word: `أُ${R('مّ')}ِيُّونَ`, code: 'L3-D-02-W', said: `وَمِنۡهُمۡ ${H('أُمِّيُّونَ')} لَا` } },
+  { t: 'q', it: { n: 2, k: 'm', word: `عِ${R('ي')}سَى ٱبۡنَ`, code: 'MD-E-04-W', said: `بِٱلرُّسُلِۖ وَءَاتَيۡنَا ${H('عِيسَى ٱبۡنَ')} مَرۡيَمَ` } },
+  { t: 'q', it: { n: 3, k: 'g', word: `ٱل${R('نِّ')}سَآءِۚ`, code: 'MN-L3-D-05-W', said: `مِنۡ خِطۡبَةِ ${H('ٱلنِّسَآءِ')} أَوۡ` } },
+  { t: 'q', it: { n: 1, k: 'h', word: `ءَا${R('دَ')}مَ`, code: 'MD-A-04-W', said: `وَعَلَّمَ ${H('ءَادَمَ')} ٱلۡأَسۡمَآءَ` } },
+  { t: 'sum' },
+  { t: 'end' },
+];
+const NQ = STEPS.filter(s => s.t === 'q').length;
+
+let ctx = null;
+function ac() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function click(hi) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.frequency.value = hi ? 1200 : 900; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.07);
+}
+const mbtn = (code, label) => `<button class="play" data-code="${code}">${label || 'استمع'} · المنشاوي</button>`;
+const nm = n => n === 1 ? 'حركة' : n === 2 ? 'حركتان' : n + ' حركات';
+// n beat dots; gaps: indexes that start a new syllable/letter
+const dots = (n, gaps) => `<div class="bd">${Array.from({ length: n }, (_, k) => `<i${(gaps || []).includes(k) ? ' class="gap"' : ''}></i>`).join('')}</div>`;
+const gapsOf = sy => { const g = []; let k = 0; sy.split(' ').forEach(p => { if (k) g.push(k); k += p.endsWith('ا') ? 2 : 1; }); return g; };
+const gapsN = n => n === 3 ? [2] : [];
+// light the dots in root one by one (with a click unless quiet); returns a stop that clears them
+function count(root, done, quiet) {
+  const ds = [...root.querySelectorAll('.bd i')]; ds.forEach(d => d.classList.remove('on'));
+  let k = 0, id = null;
+  const go = () => { if (k < ds.length) { ds[k].classList.add('on'); if (!quiet) click(k === 0); k++; } else { clearInterval(id); id = null; if (done) done(); } };
+  id = setInterval(go, BEAT); go();
+  return () => { if (id) { clearInterval(id); id = null; ds.forEach(d => d.classList.remove('on')); } };
+}
+// one count at a time across a set of boxes; Next opens once every box was counted
+function counters(boxes, onAll) {
+  let stop = null; const seen = new Set();
+  boxes.forEach((b, k) => b.querySelector('.recb').onclick = () => {
+    if (stop) stop(); seen.add(k);
+    stop = count(b, () => { stop = null; if (seen.size === boxes.length && onAll) onAll(); });
+  });
+  onLeave = () => stop && stop();
+}
+const ANS = { 1: 'حركة (مثل بَ)', 2: 'حركتان (مثل بَا)', 3: '3 حركات (بَا + بَ)' };
+const WHY = {
+  h: 'حرف متحرك: حركة، مثل بَ.',
+  m: 'صوت مدّيّ: حركتان، مثل بَا.',
+  g: 'نّ أو مّ: الأول حركتان (بَا)، والثاني حركة (بَ).',
+};
+// the three answers, then feedback with dots, the said line and his clip
+function ask(it, scored) {
+  const box = app.querySelector('.opts');
+  box.innerHTML = [1, 2, 3].map(v => `<button class="opt" data-v="${v}">${ANS[v]}</button>`).join('');
+  let stop = null;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = +b.dataset.v === it.n; if (right && scored) score++;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.v === it.n) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
+    if (!right) b.classList.add('no');
+    const card = app.querySelector('.cards .card');
+    card.insertAdjacentHTML('beforeend', dots(it.n, gapsN(it.n)));
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${WHY[it.k]}</div>
+      <div class="said-p"><div class="said q">${it.said}</div>${mbtn(it.code, 'أعد الاستماع')}</div>`;
+    wire(); stop = count(card, null, true); play(it.code, fb.querySelector('.play'));
+    const sp = fb.querySelector('.said-p'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'nearest' });
+    enableNext();
+  });
+  onLeave = () => stop && stop();
+}
+
+function render() {
+  const st = STEPS[i], it = st.it;
+  if (st.t === 'intro') {
+    shell('الدرس الأول', `<h1>صوتك هو المسطرة</h1>
+      <p class="lead">تقيس الحركات بصوتك: «بَ» حركة، و«بَا» حركتان. ثم تقيس بها «نّ» و«مّ».</p>
+      <p class="note">نحو 8 دقائق. شغّل الصوت. القواعد من كتاب «السنية في التلاوة العملية»، والتسجيلات بصوت الشيخ المنشاوي.</p>`, true);
+  } else if (st.t === 'what') {
+    shell('بَ و بَا', `<div class="quote"><small>من الكتاب</small>${Q_ONE}</div>
+      <div class="quote"><small>من الكتاب</small>${Q_MADD}</div>
+      <h2>«بَ»: حركة واحدة. «بَا»: حركتان.</h2>
+      <p class="note">«بَ» و«بَا» للتمرين فقط، وليستا من الكتاب. قلهما بصوتك مع النقرات.</p>`, true);
+  } else if (st.t === 'ruler') {
+    shell('المسطرة', `<h2>اضغط «عُدّ»، وقل الكلمة مع النقرات.</h2>
+      <div class="rows">${RULER.map(r => `<div class="rl"><div class="sy">${r.sy}</div>
+        <div class="mid">${dots(r.n, gapsOf(r.sy))}<div class="lab">${r.lab}</div></div>
+        <button class="recb">عُدّ</button></div>`).join('')}</div>
+      <p class="note">نقرة واحدة = حركة واحدة. لا تُسرع.</p>`, false);
+    counters([...app.querySelectorAll('.rl')], enableNext);
+  } else if (st.t === 'tap') {
+    let r = 0, taps = 0, tries = 0;
+    shell('دورك', `<h2>قل الكلمة، واضغط الزر مرة مع كل حركة.</h2>
+      <div class="tgt" id="tg"></div><div id="dw"></div>
+      <button class="tapb" id="tp">اضغط مع كل حركة</button>
+      <div class="ab" style="margin-top:8px"><button class="opt" id="ck">تحقّق</button><button class="opt" id="rs">امسح</button></div>
+      <div id="fb"></div><p class="note" id="rn"></p>`, false);
+    const tg = document.getElementById('tg'), dw = document.getElementById('dw'), fb = document.getElementById('fb');
+    const show = () => {
+      const x = ROUNDS[r]; taps = 0; tries = 0; tg.textContent = x.sy; dw.innerHTML = dots(8); fb.innerHTML = '';
+      document.getElementById('rn').textContent = `${r + 1} من ${ROUNDS.length}`;
+    };
+    const paint = () => dw.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k < taps));
+    document.getElementById('tp').addEventListener('pointerdown', e => { e.preventDefault(); if (taps < 8) { taps++; click(taps === 1); paint(); } });
+    document.getElementById('rs').onclick = () => { taps = 0; paint(); fb.innerHTML = ''; };
+    document.getElementById('ck').onclick = () => {
+      const x = ROUNDS[r], ok = taps === x.n; tries++;
+      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'صحيح' : 'ليس تمامًا'}</b>«${x.sy}» = ${nm(x.n)}. ضغطت ${taps}.</div>`;
+      if (ok || tries >= 2) {
+        if (r < ROUNDS.length - 1) setTimeout(() => { r++; show(); }, 1400);
+        else enableNext();
+      } else { taps = 0; setTimeout(paint, 900); }
+    };
+    show();
+  } else if (st.t === 'madd') {
+    shell('في التلاوة', `<h2>في «صُدُورِكُمۡ»: «صُ» مثل بَ، و«دُو» مثل بَا.</h2>
+      <div class="cards two">
+        <div class="card"><div class="w q">${R('صُ')}دُورِكُمۡ</div><div class="lab">حرف متحرك</div>${dots(1)}<button class="recb">عُدّ</button></div>
+        <div class="card"><div class="w q">صُ${R('دُو')}رِكُمۡ</div><div class="lab">صوت مدّيّ</div>${dots(2)}<button class="recb">عُدّ</button></div>
+      </div>
+      <div class="said-p"><div class="said q">إِن تُخۡفُواْ ${H('مَا فِي صُدُورِكُمۡ')} أَوۡ</div>${mbtn('MD-A-02-W')}</div>`, false);
+    counters([...app.querySelectorAll('.cards .card')], enableNext);
+  } else if (st.t === 'ghunna') {
+    shell('الغنّة في نّ ومّ', `<div class="quote"><small>من الكتاب</small>${Q_NM}</div>
+      <h2>الأول مثل بَا (حركتان)، ثم الثاني مثل بَ (حركة).</h2>
+      <div class="cards two">
+        <div class="card"><div class="w q">ٱلۡجَ${R('نَّ')}ةَ</div>${dots(3, [2])}<button class="recb">عُدّ</button></div>
+        <div class="card"><div class="w q">أَتِ${R('مّ')}ُواْ</div>${dots(3, [2])}<button class="recb">عُدّ</button></div>
+      </div>
+      <div class="said-p"><div class="said q">أَنتَ وَزَوۡجُكَ ${H('ٱلۡجَنَّةَ')} وَكُلَا</div>${mbtn('MN-L3-D-01-W')}</div>
+      <div class="said-p"><div class="said q">ٱلۡفَجۡرِۖ ثُمَّ ${H('أَتِمُّواْ')} ٱلصِّيَامَ</div>${mbtn('MN-L3-D-03-W')}</div>`, false);
+    counters([...app.querySelectorAll('.cards .card')], enableNext);
+  } else if (st.t === 'worked') {
+    const lines = [
+      '<b>1.</b> فيها «نّ».',
+      '<b>2.</b> الأول ساكن: حركتان، مثل بَا.',
+      '<b>3.</b> الثاني متحرك: حركة، مثل بَ. المجموع 3 حركات.',
+    ];
+    shell('مثال محلول', `<div class="cards"><div class="card"><div class="w q">${it.word}</div>${dots(3, [2])}</div></div>
+      <ol class="ol">${lines.map(l => `<li>${l}</li>`).join('')}</ol>
+      <button class="recb" id="more" style="align-self:center">اكشف الخطوة الأولى</button>
+      <div class="said-p" id="sp" hidden><div class="said q">${it.said}</div>${mbtn(it.code, 'أعد الاستماع')}</div>`, false);
+    const more = document.getElementById('more'); let k = 0, stop = null;
+    more.onclick = () => {
+      app.querySelectorAll('.ol li')[k++].classList.add('in');
+      if (k < 3) more.textContent = 'اكشف الخطوة التالية';
+      else {
+        more.remove(); const sp = document.getElementById('sp'); sp.hidden = false;
+        stop = count(app.querySelector('.cards .card'), null, true); play(it.code, sp.querySelector('.play')); enableNext();
+      }
+    };
+    onLeave = () => stop && stop();
+  } else if (st.t === 'guess') {
+    shell('خمّن أولًا، ثم اسمع', `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>كم حركة للأحمر؟</h2><div class="opts three"></div><div id="fb"></div>`, false);
+    ask(it, false);
+  } else if (st.t === 'say') {
+    sayStep({
+      title: 'قل «ٱلۡجَنَّةَ» بصوتك',
+      cards: `<div class="card"><div class="w q">ٱلۡجَ${R('نَّ')}ةَ</div>${dots(3, [2])}<div class="lab">«نّ»: بَا ثم بَ</div>
+        <div style="text-align:center">${mbtn('MN-L3-D-01-W')}</div></div>`,
+      hint: 'سجّل صوتك وأنت تقرؤها، ثم قارنه بتسجيل الشيخ.',
+    });
+  } else if (st.t === 'q') {
+    const k = STEPS.slice(0, i + 1).filter(s => s.t === 'q').length;
+    shell(`تحقّق ${k} من ${NQ}: كلمة لم ترها`, `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>كم حركة للأحمر؟</h2><div class="opts three"></div><div id="fb"></div>`, false);
+    ask(it, true);
+  } else if (st.t === 'sum') {
+    const rows = [
+      { w: 'بَ', t: 'حرف متحرك: حركة', ex: `كُ${R('تِ')}بَ`, n: 1, code: 'MN-HR-01-W' },
+      { w: 'بَا', t: 'صوت مدّيّ: حركتان', ex: `صُ${R('دُو')}رِكُمۡ`, n: 2, code: 'MD-A-02-W' },
+      { w: 'بَا + بَ', t: 'نّ أو مّ: 3 حركات', ex: `ٱلۡجَ${R('نَّ')}ةَ`, n: 3, code: 'MN-L3-D-01-W' },
+    ];
+    shell('الخلاصة', `<h2>ثلاثة أطوال تقيسها بصوتك</h2>
+      <div class="sum">${rows.map(r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t}</div>
+        <div class="x"><span class="q">${r.ex}</span>${dots(r.n, gapsN(r.n))}${mbtn(r.code)}</div></div>`).join('')}</div>
+      <p class="note">اضغط «استمع» لتسمع أي مثال.</p>`, true);
+  } else if (st.t === 'end') {
+    shell('انتهى الدرس', `<div class="end"><div class="score">${score} من ${NQ}</div></div>
+      <p class="lead" style="text-align:center">في الكلمات التي لم ترها من قبل.</p>
+      <div class="links"><a class="lk main" href="lesson.html#haraka">الدرس التالي: الحروف المتحرّكة ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
+    try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d.zaman = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {}
+  }
+}
+
+if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
+  throw 0;
+}
+const app = document.getElementById('app');
+const N = STEPS.length;
+let i = 0, score = 0;
+const audio = new Audio();
+let playing = null;
+function play(code, btn) {
+  if (playing) playing.classList.remove('on');
+  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  playing = btn || null; if (btn) btn.classList.add('on');
+  audio.play().catch(() => {});
+}
+audio.onended = () => { if (playing) playing.classList.remove('on'); playing = null; };
+const isMN = c => /^MN-/.test(c);
+const pbtn = (code, label) => code ? `<button class="play" data-code="${code}">${label || 'استمع'}${isMN(code) ? ' · المنشاوي' : ''}</button>` : '<span class="note">لا تسجيل بعد</span>';
+const ONE = 'حركة', MORE = 'حركة + بعض حركة';
+const beads = (stop, lab) => `<div class="beads"><i></i>${stop ? '<i class="h"></i>' : ''}${lab === false ? '' : `<span class="bl">${stop ? MORE : ONE}</span>`}</div>`;
+const modeTag = it => it.stop ? '<span class="mode">قِف</span>' : '<span class="mode wl">صِل</span>';
+function wire() {
+  app.querySelectorAll('.play').forEach(b => b.onclick = () => {
+    play(b.dataset.code, b);
+    const bd = b.closest('.card') && b.closest('.card').querySelector('.beads');
+    if (bd) { bd.classList.remove('lit'); void bd.offsetWidth; bd.classList.add('lit'); }
+  });
+}
+let onLeave = null;
+function shell(tag, inner, canNext) {
+  app.innerHTML = `<div class="top"><span>الخطوة ${i + 1} من ${N}</span><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div>
+    <div class="body"><div class="tag">${tag}</div>${inner}</div>
+    <div class="foot"><button class="next" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : 'التالي')}</button></div>`;
+  wire();
+  document.getElementById('nx').onclick = () => {
+    audio.pause(); if (onLeave) { onLeave(); onLeave = null; }
+    if (i === N - 1) { i = 0; score = 0; } else i++; render(); scrollTo(0, 0);
+  };
+}
+const enableNext = () => { document.getElementById('nx').disabled = false; };
+
+// «حركة» or «حركة + بعض حركة»: the two answers for the red letter
+function choose(it, onDone) {
+  const box = app.querySelector('.opts');
+  box.innerHTML = `<button class="opt" data-v="0">${ONE}</button><button class="opt" data-v="1">${MORE}</button>`;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = (b.dataset.v === '1') === it.stop;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if ((x.dataset.v === '1') === it.stop) x.classList.add('ok'); });
+    if (!right) b.classList.add('no');
+    onDone(right);
+  });
+}
+const why = it => it.stop
+  ? `تقف عليها، فيُسكَّن الحرف الأحمر: <span class="q">${it.form}</span>، بزمن= ${MORE}.${it.note ? '<br><span class="note">' + it.note + '</span>' : ''}`
+  : `تصلها بما بعدها، فيُلفظ الحرف الأحمر مع حركته بزمن= ${ONE} واحدة.`;
+
+function checkStep(st) {
+  const it = st.it;
+  const n = STEPS.slice(0, i + 1).filter(s => s.t === 'check').length;
+  shell(`تحقّق ${n} من 3: عبارة لم ترها`, `<div style="text-align:center">${modeTag(it)}</div><div class="ayah said q">${it.word}</div>
+    <h2>الحرف الأحمر يُلفظ بزمن:</h2><div class="opts"></div><div id="fb"></div>`, false);
+  choose(it, right => {
+    if (right) score++;
+    document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${why(it)}</div>${beads(it.stop)}`;
+    enableNext();
+  });
+}
+function guessStep(st) {
+  const it = st.it;
+  shell('خمّن أولًا، ثم اسمع', `<div class="cards"><div class="card">${modeTag(it)}<div class="w q">${it.word}</div></div></div>
+    <h2>الحرف الأحمر يُلفظ بزمن:</h2><div class="opts"></div><div id="fb"></div>`, false);
+  choose(it, right => {
+    document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${why(it)}</div>
+      ${beads(it.stop)}${it.said ? `<p class="note" style="margin-top:10px">تسمعها في:</p><div class="said q">${it.said}</div>` : ''}
+      <div style="text-align:center">${pbtn(it.code, 'استمع')}</div>`;
+    wire(); const b = app.querySelector('#fb .play'); play(it.code, b);
+    enableNext();
+  });
+}
+function sayStep(st) {
+  shell('دورك', `<h2>${st.title}</h2><div class="cards">${st.cards}</div>
+    <div class="rec"><div class="row"><button class="recb" id="rb">سجّل صوتك</button><button class="play" id="mine" hidden>اسمع صوتك</button></div>
+    <p class="note" id="rn">${st.hint} لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
+  const rb = document.getElementById('rb'), mine = document.getElementById('mine'), rn = document.getElementById('rn');
+  let rec = null, url = null; const mineAudio = new Audio();
+  rb.onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); mine.hidden = false;
+        rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = 'قارن: اسمع صوتك، ثم اسمع التسجيل.'; };
+      rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live');
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 8000);
+    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ بصوت عالٍ، ثم استمع إلى التسجيل وقارن.'; }
+  };
+  mine.onclick = () => { audio.pause(); mineAudio.src = url; mineAudio.play().catch(() => {}); };
+}
+function endStep() {
+  shell('انتهى الدرس', `<div class="end"><div class="score">${score} من 3</div></div>
+    <p class="lead" style="text-align:center">في العبارات التي لم ترها من قبل.</p>
+    <div class="quote">أخبرني برسالة قصيرة: «تعلّمتها»، أو «تهت عند الخطوة …» مع رقم الخطوة.</div>`, true);
+}
+
+render();
+</script>
+</body>
+</html>

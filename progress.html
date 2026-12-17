@@ -83,7 +83,7 @@ function tilawaReview() {
     sumText: [{ label: 'راجعت', text: (queue.length === 1 ? 'بطاقة واحدة' : queue.length === 2 ? 'بطاقتين' : String(queue.length).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) + ' بطاقات') }] } };
 }
 
-const TITLES = {"haraka": "الحروف المتحرّكة", "sakin": "الحروف السّاكنة", "tafkhim": "التفخيم أو الترقيق", "shadda": "الحروف المشدّدة", "muarra": "الحروف المعرّاة", "tanwin": "الحروف المنوّنة", "madd": "الأصوات المدّيّة", "waqf": "الوقف والسّكت", "ibtida": "الابتداء"};
+const TITLES = {"zaman": "الحركة: مقياس الزمن", "haraka": "الحروف المتحرّكة", "sakin": "الحروف السّاكنة", "tafkhim": "التفخيم أو الترقيق", "shadda": "الحروف المشدّدة", "muarra": "الحروف المعرّاة", "tanwin": "الحروف المنوّنة", "madd": "الأصوات المدّيّة", "waqf": "الوقف والسّكت", "ibtida": "الابتداء"};
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const r = SRS.today(), nd = Object.keys(TITLES).filter((k) => r.done[k]).length;
 const n = r.queue.length, cards = n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : AR(n) + ' بطاقات';
