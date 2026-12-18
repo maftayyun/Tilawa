@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · التفخيم والترقيق (مع الفاحص، عيّنة 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KFGQPC Hafs';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+:root{--nx:#1565C0;--paper:#FBF3E2;--card:#FFFDF7;--ink:#2B2118;--soft:#6B5D4C;--line:#E6D8BC;--red:#A8231D;--gold:#C9A24A;--gold2:#8A6A1E;--ok:#2F6B3A;--okbg:#E5F0E2;--no:#8A5A12;--nobg:#F6E7C8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+.top{padding:12px 18px 6px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.top .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.top .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.body{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.2px}
+h1{font-size:26px;line-height:1.35}
+h2{font-size:19px;line-height:1.45;font-weight:600}
+p.lead{color:var(--soft)}
+.q{font-family:'KFGQPC Hafs',serif;font-weight:400}
+.r{color:var(--red)}
+.hit{border-bottom:2px solid var(--gold);padding-bottom:1px}
+.quote{background:var(--card);border-right:4px solid var(--gold);border-radius:6px;padding:10px 12px;font-size:15px}
+.quote small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.cards.two{flex-direction:row}
+.cards.two .card{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card .w{font-size:44px;line-height:1.5}
+.card .lab{font-size:13px;color:var(--soft)}
+.card .form{font-size:15px;color:var(--soft)}
+.card .form .q{font-size:30px;color:var(--ink)}
+.glyphs{font-size:40px;letter-spacing:10px;text-align:center;font-family:'KFGQPC Hafs',serif}
+button{font:inherit;cursor:pointer}
+.play{border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:6px 16px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.play.on{background:var(--gold);color:#3A2306}
+.play::before{content:'';width:0;height:0;border-right:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.opts{display:flex;gap:10px}
+.opt{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--nobg)}
+.fb b{display:block;font-size:16px}
+.said{font-size:28px;line-height:2;text-align:center}
+.ayah.said{font-size:30px}
+.fb .q,.ol .q,.note .q,.quote .q{font-size:1.45em;line-height:1.3}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;line-height:2.4}
+.ayah button{border:0;background:none;font-family:'KFGQPC Hafs',serif;font-size:27px;color:var(--ink);padding:0 3px;border-radius:6px}
+.ayah button.ok{background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}
+.ayah button.no{background:var(--nobg);box-shadow:0 0 0 2px var(--no)}
+.ayah button:disabled{cursor:default}
+.ol{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none;counter-reset:s}
+.ol li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:none}
+.ol li.in{display:block}
+.ol li b{color:var(--gold2)}
+.rec{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.rec .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.recb{border:0;background:var(--ink);color:var(--paper);border-radius:22px;padding:8px 18px;font-weight:600}
+.recb.live{background:#5B4A35}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tr .tw{font-size:28px;line-height:1.7;min-width:30%}
+.tr .tf{flex:1;font-size:13px;color:var(--soft)}
+.tr .tf .q{font-size:22px;color:var(--ink)}
+.tr .play{padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--soft)}
+.foot{position:sticky;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 75%,rgba(251,243,226,0))}
+.next{width:100%;border:0;border-radius:12px;background:var(--gold);color:#3A2306;font-size:18px;font-weight:700;padding:14px}
+.next:disabled{opacity:.4}
+.end .score{font-size:40px;font-weight:700;text-align:center}
+.fr{display:flex;justify-content:center;padding:20px;background:#555;min-height:100vh}
+.fr iframe{width:360px;height:640px;border:0;background:#fff}
+.said-p[hidden]{display:none}
+
+.opt.gone{display:none}
+.bd i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .08s}
+.bd i.on{background:var(--gold)}
+.bd i.gap{margin-inline-start:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rl{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.rl .sy{font-family:'KFGQPC Hafs',serif;font-size:30px;min-width:96px;text-align:center}
+.rl .mid{flex:1;display:flex;flex-direction:column;gap:2px;align-items:center}
+.rl .lab{font-size:13px;color:var(--soft)}
+.rl .recb{padding:6px 12px;font-size:14px}
+.tgt{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:40px}
+.opts.three{flex-direction:column}
+.cards.two .card .play{margin-top:2px}
+.rl .bd{gap:4px;flex-wrap:nowrap}
+.rl .bd i{width:13px;height:13px;flex:none}
+.rl .bd i.gap{margin-inline-start:8px}
+.rl .sy{min-width:76px;font-size:27px}
+.rl .recb{flex:none}
+.said-p{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum .sr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sum .sr .w{font-family:'KFGQPC Hafs',serif;font-size:28px;grid-row:span 2;min-width:92px;text-align:center}
+.sum .sr .t{font-size:15px;font-weight:700}
+.sum .sr .x{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sum .sr .x .q{font-size:24px}
+.sum .sr .play{padding:4px 10px;font-size:13px}
+.opt.gone{display:none}
+.opts .opt{font-size:16px;padding:12px 4px}
+.aid{background:#F3EBDA;border:1px dashed var(--gold);border-radius:6px;padding:8px 12px;font-size:14px}
+.aid small{display:block;font-size:12px;color:var(--gold2);font-weight:600;margin-bottom:2px}
+.cards.two .card .lab{font-weight:600}
+.tr .tf{font-size:13px}
+.sum{gap:6px}
+.sum .sr{padding:5px 8px;gap:0 8px}
+.sum .sr .w{font-size:20px;min-width:66px}
+.sum .sr .x .q{font-size:22px;line-height:1.5}
+.sum .sr .t{font-size:13px;line-height:1.5}
+.cards.two .play{white-space:nowrap;font-size:13px;padding:6px 8px}
+/* the pairs step (added in sample 3) */
+.prs{display:flex;flex-direction:column;gap:5px}
+.pbx{border:1.5px solid var(--gold);border-radius:12px;background:var(--card);padding:4px 6px 5px;display:flex;flex-direction:column;gap:4px}
+.pbx .two{display:flex;align-items:stretch;gap:4px}
+.pbx .hf{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:1px 6px 3px;transition:background .2s}
+.pbx .hf.now{background:#F3E2B8}
+.pbx .lb{display:block;font-size:12px;font-weight:600;color:var(--soft);line-height:1.2;margin-bottom:2px}
+.pbx .row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pbx .w{font-size:26px;line-height:1.3;white-space:nowrap}
+.pbx .ar{align-self:center;color:var(--gold2);font-size:18px}
+.pbx .play.ic{padding:2px 9px;font-size:15px;gap:5px}
+.pbx.stk .row{flex-direction:column;align-items:center;gap:3px}
+.pbx.stk .w{font-size:24px}
+.pbx.stk .lb{text-align:center}
+.pbx .both{align-self:stretch;justify-content:center;padding:1px 10px;font-size:13px}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lk{display:grid;place-items:center;min-height:48px;border-radius:24px;text-decoration:none;font:600 15px 'IBM Plex Sans Arabic',sans-serif;border:1.5px solid #C9A24A;color:inherit}
+.lk.main{background:#2E2A1A;color:#F6EAD0;border-color:#2E2A1A}
+/* lesson-tafkheem-check-1: «اقرأ أنت» with the checker (styles from sample-trainer-4) */
+.nx{color:var(--nx);text-shadow:0 0 3px rgba(21,101,192,.55),0 0 9px rgba(21,101,192,.35),0 0 16px rgba(21,101,192,.18)}
+.ayah.tr1{font-family:'KFGQPC Hafs',serif;font-size:28px;line-height:2.2;padding:10px 8px}
+.ayah.tr1 .src{display:block;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;color:var(--soft);line-height:1.4}
+.badw{border-bottom:2px solid var(--gold);padding-bottom:1px}
+.mock{background:#F3EBDA;border:1px dashed var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--gold2);font-weight:600}
+.rule{background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.rule .rt{font-size:13px;font-weight:700;color:var(--gold2)}
+.rule .rw{text-align:center;font-size:40px;line-height:1.6}
+.rule .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.rule .pr .lb{font-size:13px;color:var(--soft)}
+.rule .pr .play{padding:3px 10px}
+.rule .pr .play .q{font-size:20px;line-height:1.3}
+.mk{border:1px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--soft);text-align:center}
+.acts{display:flex;flex-direction:column;gap:8px}
+.btn2{border:1.5px solid var(--gold);background:var(--paper);color:var(--gold2);border-radius:12px;font-size:15px;font-weight:700;padding:12px 6px}
+.tries{font-size:13px;color:var(--soft);text-align:center}
+.consent,.nc,.miss{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.nc b,.miss b{font-size:15px}
+.nc .row,.consent .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.miss .mw{font-family:'KFGQPC Hafs',serif;font-size:24px;line-height:1.8;text-align:center}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--soft);padding:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 10px}
+.steps li b{color:var(--gold2)}
+.more{font-size:14px;color:var(--soft)}
+.foot .btn2{width:100%;margin-bottom:6px;padding:10px 6px}
+.dev{direction:ltr;text-align:left;font:11px/1.4 monospace;white-space:pre-wrap;background:#fff;border:1px dashed var(--line);padding:6px;border-radius:6px}
+.demo{border:0;background:none;color:var(--gold2);text-decoration:underline;font-size:14px;padding:2px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="quranlab-key.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/quranlab.js"></script>
+<script>
+// lesson-tafkheem-check-1.html (unlinked sample, 18 Dec): the live lesson below, unchanged, plus a step «اقرأ أنت» before its end,
+// where the learner reads whole ayahs of the lesson's book examples and Quran Lab V4 listens (see the block before render()).
+// Live lesson «التفخيم والترقيق» (lesson-tafkheem.html), promoted unchanged from sample-tafkheem-5.html: cover label, end links to the next lesson, and the done mark for the index.
+// Sample tafkheem 5 (preview, unlinked) = sample 4 unchanged + step 9 ('pairs', set 'nisbi'): same-letter pairs for
+// ق غ خ, full tafkheem ① vs tafkheem nisbi ②, same box design; existing al-Minshawi cuts already on the site.
+// Sample tafkheem 4 (preview, unlinked) = sample 3 unchanged except step 8 ('pairs'): one framed box per pair, the heavy
+// word marked ①, the light one ②, and ③ plays both one after the other.
+// Sample tafkheem 3 (preview, unlinked) = sample 1 unchanged + one pairs step (step 8, 'pairs'). Pair clips (PR-…) are
+// al-Minshawi's murattal cut at word timings with the whole word before and after kept, at original speed.
+// Sample tafkheem 1 (preview, unlinked): which letters are heavy (تُفخّم), when ق غ خ are heavy or partly heavy
+// (تفخيم نسبي), and that the other letters are light (تُرقّق). ر and ل in لفظ الجلالة are left for a later lesson.
+// Rules and examples: the book's التفخيم أو الترقيق section, as quoted in the course data (lesson.html).
+// Every clip is al-Minshawi's: his approved cuts (TR-…) or his new cuts (MN-…). No placeholder voice is used here.
+const R = s => `<span class="r">${s}</span>`;
+const H = s => `<span class="hit">${s}</span>`;
+const Q_ALWAYS = 'حروف تُلفظ بالتفخيم بشكل دائم؛(وصلًا)أو(وقفًا)<br>تُفخّم (ص- ض- ط- ظ) أيًّا كانت حركتها الإعرابية.';
+const Q_QGK = 'وصلًا؛ تفخم الحروف(ق، غ، خ) إذا كانت حركتها الإعرابية الفتحة أو الضمة، أو(فوقها سكون وسبقها مفتوح أو مضموم أو ألف أو واو)، أو سبقتها همزة الوصل.';
+const Q_NISBI = 'تفخيم نسبي(ق، غ، خ) إن كانت حركتها الإعرابية الكسرة أو(فوقها سكون وسبقها مكسور أو يا).';
+const Q_LIGHT = 'الحروف التي تُلفظ بالترقيق دائما (وصلًا) أو (وقفًا):<br>ترقق الحروف كلها عدا ما ذكر في السابق.';
+const AID = '<div class="aid"><small>من المعلّم، للتقريب (ليس من الكتاب)</small>';
+const F = 'تُفخّم', N_ = 'تفخيم نسبي', L = 'تُرقّق';
+const ANS = { f: F, n: N_, l: L };
+
+const STEPS = [
+  { t: 'intro' },
+  { t: 'what' },
+  { t: 'always' },
+  { t: 'anyharaka' },
+  { t: 'qgk' },
+  { t: 'nisbi' },
+  { t: 'light' },
+  { t: 'pairs' },
+  { t: 'pairs', set: 'nisbi' },
+  { t: 'worked', it: { word: `لِإِ${R('خۡ')}وَٰنِهِمُ`, code: 'TR-C-08-W', said: `نَافَقُواْ يَقُولُونَ ${H('لِإِخۡوَٰنِهِمُ')} ٱلَّذِينَ` } },
+  { t: 'guess', it: { a: 'f', k: 'a', letter: 'ظ', word: `كَ${R('ظِ')}يمٌ`, code: 'TR-A-18-W', said: `مُسۡوَدّٗا وَهُوَ ${H('كَظِيمٌ')}` } },
+  { t: 'guess', it: { a: 'n', k: 'q', letter: 'خ', cond: 'حركتها الكسرة', word: `يُدۡ${R('خِ')}لۡهُ`, code: 'TR-C-07-W', said: `ٱللَّهَ وَرَسُولَهُۥ ${H('يُدۡخِلۡهُ')} جَنَّٰتٖ` } },
+  { t: 'find', it: { words: ['بِهَٰذَا', 'مَثَلٗاۘ', 'يُضِلُّ', 'بِهِۦ'], answer: 2, letter: 'ض', code: 'MN-TR-A-22-W' } },
+  { t: 'say' },
+  { t: 'q', it: { a: 'f', k: 'a', letter: 'ض', word: `يَنقُ${R('ضُ')}ونَ`, code: 'TR-A-21-W', said: `ٱلَّذِينَ ${H('يَنقُضُونَ')} عَهۡدَ` } },
+  { t: 'q', it: { a: 'n', k: 'q', letter: 'غ', cond: 'فوقها سكون وقبلها «زِ» مكسور', word: `تُزِ${R('غۡ')}`, code: 'TR-C-05-W', said: `رَبَّنَا لَا ${H('تُزِغۡ')} قُلُوبَنَا` } },
+  { t: 'q', it: { a: 'l', k: 'l', letter: 'ج', word: `وُ${R('جُ')}وهٞ`, code: 'TR-K-96-W', said: `يَوۡمَ تَبۡيَضُّ ${H('وُجُوهٞ')} وَتَسۡوَدُّ` } },
+  { t: 'q', it: { a: 'f', k: 'q', letter: 'خ', cond: 'فوقها سكون وقبلها «أُ» مضموم', word: `أُ${R('خۡ')}رَىٰ`, code: 'MN-TR-B-16-W', said: `وَلۡتَأۡتِ طَآئِفَةٌ ${H('أُخۡرَىٰ')} لَمۡ` } },
+  { t: 'sum' },
+  { t: 'read' },
+  { t: 'end' },
+];
+const NQ = STEPS.filter(s => s.t === 'q').length;
+
+if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
+  throw 0;
+}
+const app = document.getElementById('app');
+const N = STEPS.length;
+let i = 0, score = 0;
+const audio = new Audio();
+let playing = null, seqT = null;
+const endH = () => { if (playing) playing.classList.remove('on'); playing = null; };
+function play(code, btn) {
+  clearTimeout(seqT); audio.onended = endH; app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now'));
+  if (playing) playing.classList.remove('on');
+  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  playing = btn || null; if (btn) btn.classList.add('on');
+  audio.play().catch(() => {});
+}
+audio.onended = endH;
+const pbtn = (code, label) => `<button class="play" data-code="${code}">${label || 'استمع'} · المنشاوي</button>`;
+function wire() { app.querySelectorAll('.play[data-code]').forEach(b => b.onclick = () => play(b.dataset.code, b)); }
+let onLeave = null;
+function shell(tag, inner, canNext) {
+  app.innerHTML = `<div class="top"><span>الخطوة ${i + 1} من ${N}</span><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div>
+    <div class="body"><div class="tag">${tag}</div>${inner}</div>
+    <div class="foot">${backTo && STEPS[i].t !== 'read' ? '<button class="btn2" id="bk">عُد إلى «اقرأ أنت»</button>' : ''}<button class="next" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : 'التالي')}</button></div>`;
+  wire();
+  const bk = document.getElementById('bk');
+  if (bk) bk.onclick = () => { audio.pause(); if (onLeave) { onLeave(); onLeave = null; } backTo = false; i = stepOf('read'); render(); scrollTo(0, 0); };
+  document.getElementById('nx').onclick = () => {
+    audio.pause(); if (onLeave) { onLeave(); onLeave = null; }
+    if (i === N - 1) { i = 0; score = 0; } else i++; render(); scrollTo(0, 0);
+  };
+}
+const enableNext = () => { document.getElementById('nx').disabled = false; };
+// a row: the word, a short label, his clip
+const row = r => `<div class="tr"><span class="q tw">${r.word}</span><span class="tf">${r.lab}</span>${pbtn(r.code)}</div>`;
+const card = c => `<div class="card"><div class="lab">${c.lab}</div><div class="w q">${c.word}</div>${pbtn(c.code)}</div>`;
+
+const why = it => {
+  const l = `«<span class="q">${it.letter}</span>»`;
+  if (it.k === 'a') return `${l} من ص ض ط ظ: ${F} دائمًا، أيًّا كانت حركتها.`;
+  if (it.k === 'q') return `${l} من ق غ خ، و${it.cond}: ${ANS[it.a]}.`;
+  return `${l} ليس من ص ض ط ظ ولا من ق غ خ: ${L}.`;
+};
+// the three answers; after a tap the unused wrong one is hidden so the answer stays on one phone screen
+function ask(it, scored) {
+  const box = app.querySelector('.opts');
+  box.innerHTML = ['f', 'n', 'l'].map(v => `<button class="opt" data-v="${v}">${ANS[v]}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = b.dataset.v === it.a; if (right && scored) score++;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === it.a) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
+    if (!right) b.classList.add('no');
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${why(it)}</div>
+      <div class="said-p"><div class="said q">${it.said}</div>${pbtn(it.code, 'أعد الاستماع')}</div>`;
+    wire(); play(it.code, fb.querySelector('.play'));
+    const sp = fb.querySelector('.said-p'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'nearest' });
+    enableNext();
+  });
+}
+
+function render() {
+  const st = STEPS[i], it = st.it;
+  if (st.t === 'intro') {
+    shell('الدرس الرابع', `<h1>التفخيم والترقيق</h1>
+      <p class="lead">بعد هذا الدرس تعرف الحروف التي تُفخّم دائمًا، ومتى تُفخّم «ق غ خ»، وأن سائر الحروف تُرقّق.</p>
+      <p class="note">نحو 9 دقائق. شغّل الصوت. القواعد والأمثلة من كتاب «السنية في التلاوة العملية»، وكل التسجيلات بصوت الشيخ المنشاوي.</p>
+      <p class="note">«ر»، و«ل» في لفظ الجلالة، لهما الدرس التالي.</p>
+      <p class="note">وفي آخره «اقرأ أنت»: تقرأ آيات من أمثلة الدرس، ويسمعك فاحص آلي على هاتفك.</p>${missedHTML()}`, true);
+    const gm = document.getElementById('gomiss'); if (gm) gm.onclick = () => { RD = null; i = stepOf('read'); render(); scrollTo(0, 0); };
+  } else if (st.t === 'what') {
+    shell('اسمع الفرق', `<h2>«قَ» صوتها ممتلئ، و«كَ» صوتها خفيف.</h2>
+      <div class="cards two">${card({ lab: F, word: `فَ${R('قَ')}الَ`, code: 'TR-B-01-W' })}${card({ lab: L, word: `${R('كَ')}انَ`, code: 'TR-K-70-W' })}</div>
+      ${AID}التفخيم: صوت الحرف ممتلئ غليظ. الترقيق: صوت الحرف خفيف نحيف.</div>
+      <p class="note">استمع إلى الكلمتين أكثر من مرة، وانتبه إلى الحرف الأحمر.</p>`, true);
+  } else if (st.t === 'always') {
+    shell('ص ض ط ظ', `<div class="quote"><small>من الكتاب</small>${Q_ALWAYS}</div>
+      <div class="tbl">${[
+        { word: `وَ${R('صَ')}وَّرَكُمۡ`, lab: 'ص', code: 'TR-A-01-W' },
+        { word: `قَ${R('ضَ')}ىٰٓ`, lab: 'ض', code: 'TR-A-06-W' },
+        { word: `سُلۡ${R('طَ')}ٰنٍ`, lab: 'ط', code: 'MN-TR-A-11-W' },
+        { word: `${R('ظَ')}لَّ`, lab: 'ظ', code: 'TR-A-16-W' },
+      ].map(row).join('')}</div>
+      <p class="note">اضغط «استمع» لتسمع أي مثال.</p>`, true);
+  } else if (st.t === 'anyharaka') {
+    shell('أيًّا كانت حركتها', `<h2>«ط» تُفخّم مع الفتحة والضمة والكسرة والسكون.</h2>
+      <div class="tbl">${[
+        { word: `سُلۡ${R('طَ')}ٰنٍ`, lab: 'فتحة', code: 'MN-TR-A-11-W' },
+        { word: `ٱلۡبُ${R('طُ')}ونِ`, lab: 'ضمة', code: 'MN-TR-A-12-W' },
+        { word: `${R('طِ')}فۡلٗا`, lab: 'كسرة', code: 'MN-TR-A-13-W' },
+        { word: `يَ${R('طۡ')}بَعُ`, lab: 'فوقها سكون', code: 'MN-TR-A-14-W' },
+      ].map(row).join('')}</div>
+      <p class="note">وكذلك ص ض ظ.</p>`, true);
+  } else if (st.t === 'qgk') {
+    shell('ق غ خ: تُفخّم', `<div class="quote"><small>من الكتاب</small>${Q_QGK}</div>
+      <div class="tbl">${[
+        { word: `فَ${R('قَ')}الَ`, lab: 'فتحة', code: 'TR-B-01-W' },
+        { word: `وَٱلۡ${R('قُ')}رۡءَانِ`, lab: 'ضمة', code: 'TR-B-02-W' },
+        { word: `خَلَ${R('قۡ')}نَا`, lab: 'سكون، وقبلها مفتوح', code: 'MN-TR-B-03-W' },
+        { word: `وَٱ${R('خۡ')}شَوۡنِي`, lab: 'سبقتها همزة الوصل', code: 'MN-TR-B-17-W' },
+      ].map(row).join('')}</div>`, true);
+  } else if (st.t === 'nisbi') {
+    shell('ق غ خ: تفخيم نسبي', `<div class="quote"><small>من الكتاب</small>${Q_NISBI}</div>
+      <div class="cards two">${card({ lab: 'كسرة', word: `أَلۡ${R('قِ')}يَا`, code: 'TR-C-01-W' })}${card({ lab: 'سكون، وقبلها مكسور', word: `نُذِ${R('قۡ')}هُ`, code: 'TR-C-02-W' })}</div>
+      ${AID}تفخيم نسبي: تفخيم أخفّ من تفخيم «فَقَالَ».</div>`, true);
+  } else if (st.t === 'light') {
+    shell('سائر الحروف: تُرقّق', `<div class="quote"><small>من الكتاب</small>${Q_LIGHT}</div>
+      <div class="tbl">${[
+        { word: `${R('كَ')}انَ`, lab: 'ك', code: 'TR-K-70-W' },
+        { word: `${R('عِ')}ندَ`, lab: 'ع', code: 'TR-K-62-W' },
+        { word: `ٱلۡحَ${R('مۡ')}دُ`, lab: 'م', code: 'TR-K-83-W' },
+      ].map(row).join('')}</div>
+      <p class="note">«ر»، و«ل» في لفظ الجلالة، لهما أحكام في الكتاب، وتأتي في درس قادم.</p>`, true);
+  } else if (st.t === 'pairs') {
+    const NIS = st.set === 'nisbi';
+    const P = NIS ? [
+      [`فَ${R('قَ')}الَ`, 'TR-B-01-W', `أَلۡ${R('قِ')}يَا`, 'TR-C-01-W'],
+      [`${R('غَ')}مۡرَةٖ`, 'TR-B-08-W', `${R('غِ')}سۡلِينٖ`, 'TR-C-04-W'],
+      [`${R('خَ')}لَقۡنَٰهُ`, 'TR-B-14-W', `يُدۡ${R('خِ')}لۡهُ`, 'TR-C-07-W'],
+    ] : [
+      [`${R('صَ')}بَرۡنَا`, 'PR-SAD', `${R('سَ')}وَآءٌ`, 'PR-SIN'],
+      [`${R('طَ')}لَعَت`, 'PR-TA', `${R('تَ')}جِدَ`, 'PR-TAA'],
+      [`${R('ظَ')}لَّ`, 'PR-ZA', `${R('ذَ')}اتَ`, 'PR-THAL'],
+      [`${R('ضَ')}رَبَ`, 'PR-DAD', `${R('دَ')}ابِرَ`, 'PR-DAL'],
+    ];
+    const half = (n, lab, w, c) => `<div class="hf" data-h="${c}"><span class="lb">${lab}</span>
+      <div class="row"><span class="w q">${w}</span><button class="play ic" data-code="${c}" aria-label="استمع · المنشاوي">${n}</button></div></div>`;
+    const [L1, L2] = NIS ? ['مفخّم', N_] : ['مفخّم', 'مرقّق'];
+    shell(NIS ? `اسمع الفرق: ${N_}` : 'اسمع الفرق: أزواج', `<h2>في كل مربع اضغط بالترتيب: ① ثم ② ثم ③</h2>
+      <div class="prs">${P.map(p => `<div class="pbx${NIS ? ' stk' : ''}"><div class="two">${half('①', L1, p[0], p[1])}<span class="ar">←</span>${half('②', L2, p[2], p[3])}</div>
+        <button class="play both" data-a="${p[1]}" data-b="${p[3]}">③ اسمعهما متتاليين · المنشاوي</button></div>`).join('')}</div>`, true);
+    const mark = c => { app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now')); const h = app.querySelector(`.hf[data-h="${c}"]`); if (h) h.classList.add('now'); };
+    app.querySelectorAll('.both').forEach(btn => btn.onclick = () => {
+      const { a, b } = btn.dataset;
+      play(a, btn); mark(a);
+      audio.onended = () => {
+        audio.onended = endH;
+        seqT = setTimeout(() => { play(b, btn); mark(b); audio.onended = () => { endH(); mark(''); }; }, 700);
+      };
+    });
+    onLeave = () => { clearTimeout(seqT); audio.onended = endH; };
+  } else if (st.t === 'worked') {
+    const lines = [
+      '<b>1.</b> هل الحرف الأحمر من ص ض ط ظ؟ لا.',
+      '<b>2.</b> هل هو من ق غ خ؟ نعم: «خ».',
+      `<b>3.</b> فوقها سكون، وقبلها «إِ» مكسور: ${N_}.`,
+    ];
+    shell('مثال محلول', `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <ol class="ol">${lines.map(l => `<li>${l}</li>`).join('')}</ol>
+      <button class="recb" id="more" style="align-self:center">اكشف الخطوة الأولى</button>
+      <div class="said-p" id="sp" hidden><div class="said q">${it.said}</div>${pbtn(it.code, 'استمع')}</div>`, false);
+    const more = document.getElementById('more'); let k = 0;
+    more.onclick = () => {
+      app.querySelectorAll('.ol li')[k++].classList.add('in');
+      if (k < 3) more.textContent = 'اكشف الخطوة التالية';
+      else { more.remove(); const sp = document.getElementById('sp'); sp.hidden = false; play(it.code, sp.querySelector('.play')); enableNext(); }
+    };
+  } else if (st.t === 'guess') {
+    shell('خمّن أولًا، ثم اسمع', `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>الحرف الأحمر:</h2><div class="opts"></div><div id="fb"></div>`, false);
+    ask(it, false);
+  } else if (st.t === 'find') {
+    shell('ابحث في الآية', `<h2>اضغط الكلمة التي فيها حرف يُفخّم دائمًا</h2>
+      <div class="ayah">${it.words.map((w, k) => `<button data-k="${k}">${w}</button>`).join(' ')}</div><div id="fb"></div>`, false);
+    app.querySelectorAll('.ayah button').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, right = k === it.answer;
+      app.querySelectorAll('.ayah button').forEach(x => { x.disabled = true; if (+x.dataset.k === it.answer) x.classList.add('ok'); });
+      if (!right) b.classList.add('no');
+      const w = it.words[it.answer];
+      document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليست هذه'}</b>
+        في «<span class="q">${w}</span>»: «<span class="q">${it.letter}</span>» من ص ض ط ظ: ${F} دائمًا.</div>
+        <div style="text-align:center;margin-top:10px">${pbtn(it.code)}</div>`;
+      wire(); play(it.code, app.querySelector('#fb .play'));
+      enableNext();
+    });
+  } else if (st.t === 'say') {
+    shell('دورك', `<h2>قل «فَقَالَ» بصوتك</h2>
+      <div class="cards">${card({ lab: `«قَ»: ${F}`, word: `فَ${R('قَ')}الَ`, code: 'TR-B-01-W' })}</div>
+      <div class="rec"><div class="row"><button class="recb" id="rb">سجّل صوتك</button><button class="play" id="mine" hidden>اسمع صوتك</button></div>
+      <p class="note" id="rn">سجّل صوتك وأنت تقرؤها، ثم قارنه بتسجيل الشيخ. لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
+    const rb = document.getElementById('rb'), mine = document.getElementById('mine'), rn = document.getElementById('rn');
+    let rec = null, url = null; const mineAudio = new Audio();
+    rb.onclick = async () => {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = []; rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => chunks.push(e.data);
+        rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); mine.hidden = false;
+          rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = 'قارن: اسمع صوتك، ثم اسمع التسجيل.'; };
+        rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live');
+        setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 6000);
+      } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الكلمة بصوت عالٍ، ثم استمع إلى التسجيل وقارن.'; }
+    };
+    mine.onclick = () => { audio.pause(); mineAudio.src = url; mineAudio.play().catch(() => {}); };
+    onLeave = () => { mineAudio.pause(); if (rec && rec.state === 'recording') rec.stop(); };
+  } else if (st.t === 'q') {
+    const k = STEPS.slice(0, i + 1).filter(s => s.t === 'q').length;
+    shell(`تحقّق ${k} من ${NQ}: كلمة لم ترها`, `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>الحرف الأحمر:</h2><div class="opts"></div><div id="fb"></div>`, false);
+    ask(it, true);
+  } else if (st.t === 'sum') {
+    const rows = [
+      { w: 'ص ض ط ظ', t: `${F} دائمًا`, ex: `وَ${R('صَ')}وَّرَكُمۡ`, code: 'TR-A-01-W' },
+      { w: 'ق غ خ', t: `${F}: فتحة أو ضمة، أو سكون بعد مفتوح أو مضموم أو ألف أو واو، أو بعد همزة الوصل`, ex: `فَ${R('قَ')}الَ`, code: 'TR-B-01-W' },
+      { w: 'ق غ خ', t: `${N_}: كسرة، أو سكون بعد مكسور أو يا`, ex: `أَلۡ${R('قِ')}يَا`, code: 'TR-C-01-W' },
+      { w: 'سائر الحروف', t: L, ex: `${R('كَ')}انَ`, code: 'TR-K-70-W' },
+    ];
+    shell('الخلاصة', `<div class="sum">${rows.map(r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t}</div>
+        <div class="x"><span class="q">${r.ex}</span>${pbtn(r.code)}</div></div>`).join('')}</div>
+      <p class="note">«ر»، و«ل» في لفظ الجلالة: درس قادم.</p>`, true);
+  } else if (st.t === 'read') {
+    backTo = false; readStep();
+  } else if (st.t === 'end') {
+    RD = null;
+    shell('انتهى الدرس', `<div class="end"><div class="score">${score} من ${NQ}</div></div>
+      <p class="lead" style="text-align:center">في الكلمات التي لم ترها من قبل.</p>
+      <div class="links"><a class="lk main" href="lesson-raa.html">الدرس التالي: الراء ولفظ الجلالة ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
+    try { const d = JSON.parse(localStorage.getItem('tilawa-done') || '{}'); d.tafkhim = 1; localStorage.setItem('tilawa-done', JSON.stringify(d)); } catch (e) {}
+  }
+}
+// ===== «اقرأ أنت»: the checker inside the lesson (lesson-tafkheem-check-1.html) =====
+// The learner reads whole ayahs that hold this lesson's book examples; Quran Lab V4 hears the take on the phone, and the
+// site's own engine (assets/engine.js, Quran Lab's documented engine, strict set, validated checks only) compares it with
+// the ayah. The engine judges whole ayahs only, so the step reads the example's whole ayah. Judging is unchanged.
+// A place flagged: its letter red, the next letter blue. A heavy letter heard as its light pair (ط as ت, ص as س, ظ as ذ,
+// ض as د, ق as ك) or a light letter heard as its heavy pair recalls the book's rule and opens the lesson step that teaches
+// it. The amount of tafkheem itself is not measured by the checker: the page says «لم يُفحص» and lets the learner compare.
+// Words read wrong are kept on the phone (localStorage «tilawa-tafkheem-missed») and come first next time.
+const NX = s => `<span class="nx">${s}</span>`;
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const READ = [   // the lesson's book examples (lesson.html course data), each in its whole ayah, al-Minshawi's ayah audio
+  { s: 36, a: 2, src: 'يس ٢', text: 'وَٱلۡقُرۡءَانِ ٱلۡحَكِيمِ', ex: 0 },
+  { s: 44, a: 45, src: 'الدخان ٤٥', text: 'كَٱلۡمُهۡلِ يَغۡلِي فِي ٱلۡبُطُونِ', ex: 3 },
+  { s: 69, a: 36, src: 'الحاقة ٣٦', text: 'وَلَا طَعَامٌ إِلَّا مِنۡ غِسۡلِينٖ', ex: 4 },
+  { s: 50, a: 4, src: 'ق ٤', text: 'قَدۡ عَلِمۡنَا مَا تَنقُصُ ٱلۡأَرۡضُ مِنۡهُمۡۖ وَعِندَنَا كِتَٰبٌ حَفِيظُۢ', ex: 3 },
+].map(x => Object.assign(x, { key: x.s + ':' + x.a, words: x.text.split(' '), code: 'ayah/' + String(x.s).padStart(3, '0') + String(x.a).padStart(3, '0') }));
+const stepOf = t => STEPS.findIndex(s => s.t === t);
+// the book's rules for a swap of heavy and light (token ids: ص15 ض16 ط17 ظ18 ق22 / س13 د9 ت4 ذ10 ك23 ز12)
+const HEAVY = {
+  15: { light: [13], name: 'ص', step: 'always', quote: Q_ALWAYS, ex: `وَ${R('صَ')}${NX('وَّ')}رَكُمۡ`, exCode: 'TR-A-01-W', pair: ['PR-SAD', 'PR-SIN', 'صَبَرۡنَا', 'سَوَآءٌ'] },
+  16: { light: [9], name: 'ض', step: 'always', quote: Q_ALWAYS, ex: `قَ${R('ضَ')}${NX('ىٰٓ')}`, exCode: 'TR-A-06-W', pair: ['PR-DAD', 'PR-DAL', 'ضَرَبَ', 'دَابِرَ'] },
+  17: { light: [4, 9], name: 'ط', step: 'always', quote: Q_ALWAYS, ex: `سُلۡ${R('طَ')}${NX('ٰ')}نٍ`, exCode: 'MN-TR-A-11-W', pair: ['PR-TA', 'PR-TAA', 'طَلَعَت', 'تَجِدَ'] },
+  18: { light: [10, 12], name: 'ظ', step: 'always', quote: Q_ALWAYS, ex: `${R('ظَ')}${NX('لَّ')}`, exCode: 'TR-A-16-W', pair: ['PR-ZA', 'PR-THAL', 'ظَلَّ', 'ذَاتَ'] },
+  22: { light: [23], name: 'ق', step: 'qgk', quote: Q_QGK, ex: `فَ${R('قَ')}${NX('ا')}لَ`, exCode: 'TR-B-01-W', pair: ['TR-B-01-W', 'TR-K-70-W', 'فَقَالَ', 'كَانَ'],
+    nisbi: { step: 'nisbi', quote: Q_NISBI, ex: `أَلۡ${R('قِ')}${NX('يَ')}ا`, exCode: 'TR-C-01-W' } },
+};
+const LIGHT = {   // a light letter heard as its heavy pair: the book's line on the light letters
+  13: { heavy: [15], name: 'س', ex: `${R('سَ')}${NX('وَ')}آءٌ`, exCode: 'PR-SIN' },
+  4: { heavy: [17], name: 'ت', ex: `${R('تَ')}${NX('جِ')}دَ`, exCode: 'PR-TAA' },
+  10: { heavy: [18], name: 'ذ', ex: `${R('ذَ')}${NX('ا')}تَ`, exCode: 'PR-THAL' },
+  9: { heavy: [16], name: 'د', ex: `${R('دَ')}${NX('ا')}بِرَ`, exCode: 'PR-DAL' },
+  23: { heavy: [22], name: 'ك', ex: `${R('كَ')}${NX('ا')}نَ`, exCode: 'TR-K-70-W' },
+};
+const lname = id => { for (const k in LID) if (LID[k] === id) return k; return '؟'; };
+const KASRA = [32, 35], VOWELS = [31, 32, 33, 34, 35, 36];
+function swapRule(r, v) {
+  if (v.type !== 'site' || v.cls !== 'cons_sub') return null;
+  const site = r.sites.find(s => s.i === v.i), exp = r.path[v.i];
+  const heard = site && site.classes.cons_sub && site.classes.cons_sub.alternative[0];
+  const h = HEAVY[exp];
+  if (h && h.light.includes(heard)) {
+    let use = h;
+    if (h.nisbi) {   // ق: its haraka, or (with sukun) the haraka before it, decides full or partial tafkheem
+      const nx = r.path[v.i + 1], pv = r.path[v.i - 1];
+      const kasra = VOWELS.includes(nx) ? KASRA.includes(nx) : KASRA.includes(pv);
+      if (kasra) use = Object.assign({}, h, h.nisbi);
+    }
+    return { tag: `«${h.name}» ${use.step === 'nisbi' ? 'تفخيم نسبي' : 'تُفخّم'}`, quote: use.quote, step: use.step,
+      aid: `سمع الفاحص «${lname(heard)}». اجعل صوت «${h.name}» الحمراء ممتلئًا غليظًا، ثم انتقل إلى الحرف الأزرق.`,
+      ex: use.ex, exCode: use.exCode, pair: h.pair };
+  }
+  const l = LIGHT[exp];
+  if (l && l.heavy.includes(heard)) return { tag: `«${l.name}» تُرقّق`, quote: Q_LIGHT, step: 'light',
+    aid: `سمع الفاحص «${lname(heard)}». اجعل صوت «${l.name}» الحمراء خفيفًا نحيفًا، ثم انتقل إلى الحرف الأزرق.`, ex: l.ex, exCode: l.exCode };
+  return null;
+}
+// ---- the ayah's letters ----
+const LETTER = /[ء-يٱۥۦ]/, MARK = /[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/;
+function clusters(word) { const out = []; let cur = null;
+  for (const ch of Array.from(word)) { if (LETTER.test(ch)) { cur = { text: ch }; out.push(cur); } else if (cur && MARK.test(ch)) cur.text += ch; else { cur = { text: ch }; out.push(cur); } }
+  return out.map(c => c.text); }
+const LID = { 'ء': 2, 'أ': 2, 'إ': 2, 'آ': 2, 'ؤ': 2, 'ئ': 2, 'ٱ': 2, 'ب': 3, 'ت': 4, 'ة': 4, 'ث': 5, 'ج': 6, 'ح': 7, 'خ': 8, 'د': 9, 'ذ': 10,
+  'ر': 11, 'ز': 12, 'س': 13, 'ش': 14, 'ص': 15, 'ض': 16, 'ط': 17, 'ظ': 18, 'ع': 19, 'غ': 20, 'ف': 21, 'ق': 22, 'ك': 23, 'ل': 24, 'م': 25,
+  'ن': 26, 'ه': 27, 'و': 28, 'ي': 29, 'ى': 29 };
+const MADD_LETTER = /^[اوىيۥۦٰ]/;
+function letterMap(W, path, pathWord) {   // each unit of the engine's path on its written letter
+  const map = []; let w = -1, cl = [], ptr = 0, last = 0;
+  for (let i = 0; i < path.length; i++) {
+    if (pathWord[i] !== w) { w = pathWord[i]; cl = clusters(W[w] || ''); ptr = 0; last = 0; }
+    const u = path[i];
+    if (u >= 2 && u <= 30) {
+      const want = u === 30 ? 26 : u;
+      let k = ptr; while (k < cl.length && LID[Array.from(cl[k])[0]] !== want) k++;
+      if (k < cl.length) { last = k; ptr = k + 1; }
+    }
+    map[i] = [w, last];
+  }
+  return map;
+}
+function nextLetter(W, wi, ci) {
+  if (ci + 1 < clusters(W[wi]).length) return [wi, ci + 1];
+  return wi + 1 < W.length ? [wi + 1, 0] : null;
+}
+function spotOf(W, v, r) {
+  if (v.type === 'word') return null;
+  const at = letterMap(W, r.path, r.path_word)[v.i];
+  if (!at) return null;
+  const red = [at];
+  if (v.type === 'madd') { const n = nextLetter(W, at[0], at[1]); if (n && n[0] === at[0] && MADD_LETTER.test(clusters(W[n[0]])[n[1]])) red.push(n); }
+  const last = red[red.length - 1];
+  return { rule: swapRule(r, v), red, blue: nextLetter(W, last[0], last[1]) };
+}
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+const isRed = (s, wi, ci) => s.red.some(p => same(p, [wi, ci]));
+function ayahHTML(A, v) {   // the example word underlined; a flagged place red/blue (or its word underlined)
+  return A.words.map((w, wi) => {
+    const t = clusters(w).map((c, ci) => v && v.spot ? (isRed(v.spot, wi, ci) ? R(c) : same(v.spot.blue, [wi, ci]) ? NX(c) : c) : c).join('');
+    const bad = v && (v.spot ? v.spot.red.some(p => p[0] === wi) || (v.spot.blue && v.spot.blue[0] === wi) : v.at === wi);
+    return bad ? `<span class="badw">${t}</span>` : (!v && wi === A.ex ? `<span class="hit">${t}</span>` : t);
+  }).join(' ');
+}
+function ayahPair(A, s) {
+  const draw = wi => clusters(A.words[wi]).map((c, ci) => isRed(s, wi, ci) ? R(c) : same(s.blue, [wi, ci]) ? NX(c) : c).join('');
+  return Array.from(new Set(s.red.map(p => p[0]).concat(s.blue ? [s.blue[0]] : []))).sort((x, y) => x - y).map(draw).join(' ');
+}
+// ---- words read wrong, kept on this phone ----
+const MKEY = 'tilawa-tafkheem-missed';
+const missed = () => { try { return JSON.parse(localStorage.getItem(MKEY) || '{}'); } catch (e) { return {}; } };
+function keepMissed(A, wi) { const m = missed(); m[A.key] = Array.from(new Set((m[A.key] || []).concat([wi]))); try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch (e) {} }
+function clearMissed(A) { const m = missed(); delete m[A.key]; try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch (e) {} }
+function missedHTML() {
+  const m = missed(), rows = READ.filter(A => m[A.key]);
+  if (!rows.length) return '';
+  return `<div class="miss"><b>من مرّتك السابقة</b>كلمات لم يسمعها الفاحص كما في الآية، وتأتي أولًا في «اقرأ أنت»:
+    <div class="mw">${rows.map(A => m[A.key].map(wi => `<span class="q">${A.words[wi]}</span>`).join(' · ')).join(' · ')}</div>
+    <button class="btn2" id="gomiss">اقرأها الآن</button></div>`;
+}
+// ---- the «اقرأ أنت» step ----
+let RD = null, backTo = false;
+function readOrder() { const m = missed(); return READ.filter(A => m[A.key]).concat(READ.filter(A => !m[A.key])); }
+function newRead() { RD = { order: readOrder(), k: 0, tries: 0, done: 0, v: null, mine: null }; }
+let rec = null; const mineAudio = new Audio();
+function readStep() {
+  if (!RD) newRead();
+  const A = RD.order[RD.k];
+  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(RD.order.length)}`, `<h2>اقرأ الآية وصلًا من أولها إلى آخرها</h2>
+    <div class="ayah tr1">${ayahHTML(A, null)}<span class="src">${A.src}</span></div>
+    <p class="note">الكلمة المسطّرة من أمثلة الدرس.</p>
+    <div class="rec"><div class="row"><button class="recb" id="rb">سجّل قراءتك</button>${pbtn(A.code, 'استمع للآية')}</div>
+    <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى.</p>${RD.tries ? `<p class="tries">المحاولة ${AR(RD.tries + 1)}</p>` : ''}</div>
+    <div id="out"></div>`, true);
+  wireRec(A); testButton(A);
+}
+function wireRec(A) {
+  const rb = document.getElementById('rb'), rn = document.getElementById('rn');
+  rb.onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    try {
+      audio.pause();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (RD.mine) URL.revokeObjectURL(RD.mine);
+        const blob = new Blob(chunks, { type: rec.mimeType }); RD.mine = URL.createObjectURL(blob);
+        rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = ''; check(A, blob); };
+      rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live'); rn.textContent = 'يسجّل… اقرأ الآية كلها.';
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 30000);
+    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الآية بصوت عالٍ، ثم استمع إلى الشيخ وقارن.'; }
+  };
+  onLeave = () => { mineAudio.pause(); if (rec && rec.state === 'recording') rec.stop(); };
+}
+const out = h => { document.getElementById('out').innerHTML = h; wire(); wireMine(); };
+const mineBtn = () => '<button class="play" data-mine="1">اسمع صوتك</button>';
+function wireMine() { app.querySelectorAll('.play[data-mine]').forEach(b => b.onclick = () => { audio.pause(); if (RD.mine) { mineAudio.src = RD.mine; mineAudio.play().catch(() => {}); } }); }
+function notChecked(A) {
+  return `<div class="nc"><b>لم يُفحص: مقدار التفخيم</b>الفاحص يعرف أيّ حرف قرأت، ولا يقيس امتلاء صوته. اسمع صوتك، ثم صوت الشيخ، وقارن.
+    <div class="row">${RD.mine ? mineBtn() : ''}${pbtn(A.code, 'استمع للآية')}</div></div>`;
+}
+function check(A, blob) {
+  if (!window.TilawaQL || !TilawaQL.available()) { out(`<p class="note">الفاحص غير متاح الآن.</p>${notChecked(A)}${nextAyahBtn()}`); wireNext(); return; }
+  if (!TilawaQL.consented()) {
+    out(`<div class="consent"><b>الفاحص على هاتفك</b><div>برنامج ذكاء اصطناعي من Quran Lab يسمع قراءتك على هاتفك، ويقارن ما سمعه بما في الآية. قد يخطئ، ولا يغني عن معلّم.</div>
+      <div>يُنزَّل مرة واحدة، نحو ٥٦ ميغابايت، والأفضل عبر Wi-Fi.</div>
+      <div class="row"><button class="recb" id="ckyes">نزّله وافحص</button> <button class="btn2" id="ckno">ليس الآن</button></div></div>`);
+    document.getElementById('ckyes').onclick = () => { TilawaQL.consent(); hear(A, blob); };
+    document.getElementById('ckno').onclick = () => { out(`<p class="note">لم يُفحص.</p>${notChecked(A)}${nextAyahBtn()}`); wireNext(); };
+    return;
+  }
+  hear(A, blob);
+}
+async function hear(A, blob) {
+  out('<p class="note">يُحمَّل الفاحص…</p>');
+  const progress = (got, total) => out(`<p class="note">يُنزَّل الفاحص: ${AR(total ? Math.round(got / total * 100) : Math.round(got / 1e6))}${total ? '٪' : ' ميغابايت'}</p>`);
+  try { await TilawaQL.open(progress); } catch (e) { out('<p class="note">تعذّر تنزيل الفاحص. اتصل بالإنترنت وحاول مرة أخرى.</p>'); return; }
+  out('<p class="note">يسمع…</p>');
+  try {
+    const take = await TilawaQL.hear(blob);
+    if (!take.text.trim()) { out('<div class="fb no"><b>لم يسمع الفاحص قراءة</b>اقرأ الآية كلها من أولها، بصوت واضح، ثم سجّل مرة أخرى.</div>'); return; }
+    const r = await TilawaQL.judge(take, A.s, A.a);
+    if (!r) { take.session.reportRecited(A.s, A.a, A.a); out(`<div class="fb"><b>هذا ما سمعه الفاحص</b><span class="q">${TilawaQL.arabic(take.decoded).replace(/[<>&]/g, '')}</span></div>${notChecked(A)}${nextAyahBtn()}`); wireNext(); return; }
+    const v = TilawaQL.verdict(r, A.words);
+    take.session.reportRecited(A.s, A.a, A.a, { outcome: v.kind === 'same' ? { correct: true } : { correct: false, mistakes: v.mistakes, rules: v.rules } });
+    if (v.kind === 'diff') { v.spot = spotOf(A.words, v, r); if (!v.spot) v.at = v.word; }
+    if (TEST) dev(A, take, r, v);
+    show(A, v);
+  } catch (e) { out('<p class="note">تعذّر الفحص في هذا المتصفح. حاول لاحقًا.</p>'); }
+}
+const nextAyahBtn = () => `<div class="acts"><button class="next" id="nxa">${RD.k + 1 < RD.order.length ? 'الآية التالية' : 'إلى نهاية الدرس'}</button></div>`;
+function wireNext() { const b = document.getElementById('nxa'); if (b) b.onclick = nextAyah; }
+function nextAyah() {
+  audio.pause(); mineAudio.pause(); RD.tries = 0; RD.v = null;
+  if (RD.k + 1 < RD.order.length) { RD.k++; readStep(); } else { RD = null; i = stepOf('end'); render(); }
+  scrollTo(0, 0);
+}
+function show(A, v) {
+  if (v.kind === 'same') {
+    const after = RD.tries > 0; clearMissed(A);
+    out(`<div class="fb ok"><b>لم يجد الفاحص فرقًا${after ? ' هذه المرة' : ''}</b>لم يسمع في قراءتك حرفًا أو حركة غير ما في الآية. فاحص آلي قد يخطئ، ولا يغني عن المعلّم.</div>
+      ${notChecked(A)}${nextAyahBtn()}`);
+    wireNext(); return;
+  }
+  RD.tries++; RD.v = v;
+  keepMissed(A, v.spot ? v.spot.red[0][0] : v.at);
+  const s = v.spot, rl = s && s.rule;
+  const rule = rl ? `<div class="rule"><div class="rt">تذكّر · ${rl.tag}</div>
+      <div class="rw q">${ayahPair(A, s)}</div>
+      <div class="quote"><small>من الكتاب</small>${rl.quote}</div>
+      ${AID}${rl.aid}</div>
+      <div class="row"><span class="q" style="font-size:24px">${rl.ex}</span>${pbtn(rl.exCode)}</div>
+      ${rl.pair ? `<div class="row pr"><span class="lb">اسمع الفرق:</span><button class="play" data-code="${rl.pair[0]}">① <span class="q">${rl.pair[2]}</span></button><button class="play" data-code="${rl.pair[1]}">② <span class="q">${rl.pair[3]}</span></button></div>` : ''}
+      <div class="mk">مخرج الحرف بالرسم: يُضاف هنا لاحقًا</div>
+      <button class="btn2" id="tolesson">راجع القاعدة في الدرس</button></div>`
+    : s ? `<div class="rule"><div class="rw q">${ayahPair(A, s)}</div>
+      ${AID}استمع إلى الشيخ في هذا الموضع، وانتبه إلى الحرف الأحمر، ثم انطق الحرف الأزرق بعده.</div>
+      <div class="mk">مخرج الحرف بالرسم: يُضاف هنا لاحقًا</div></div>`
+    : `<div class="fb no">استمع إلى الشيخ في «<span class="q">${A.words[v.at]}</span>»، ثم أعد القراءة.</div>`;
+  const more = v.mistakes > 1 ? `<p class="more">وسمع الفاحص بعده ${others(v.mistakes - 1)}، نعود إليه بعد هذا.</p>` : '';
+  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(RD.order.length)}`, `${v.mock ? `<div class="mock">${v.mock}</div>` : ''}<div class="fb no"><b>${v.why || 'سمع الفاحص قراءتك تختلف هنا'}</b></div>
+    <ol class="steps"><li><b>١</b> انظر إلى الحرف الأحمر</li><li><b>٢</b> استمع إلى الشيخ</li><li><b>٣</b> أعد القراءة</li></ol>
+    <div class="ayah tr1">${ayahHTML(A, v)}<span class="src">${A.src}</span></div>
+    ${rule}${more}
+    <div class="row" style="justify-content:center;display:flex;gap:8px;flex-wrap:wrap">${RD.mine ? mineBtn() : ''}${pbtn(A.code, 'استمع للآية')}</div>
+    <p class="note">لم يُفحص هنا مقدار التفخيم، ولا الغنّة والقلقلة.</p>
+    ${RD.tries > 1 ? `<p class="tries">المحاولة ${AR(RD.tries)}</p>` : ''}
+    <div class="acts"><button class="next" id="again">أعد القراءة</button><button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button></div>`, true);
+  wireMine();
+  play(A.code, app.querySelector(`.body > .row .play[data-code="${A.code}"]`));
+  const tl = document.getElementById('tolesson');
+  if (tl) tl.onclick = () => { audio.pause(); backTo = true; i = stepOf(rl.step); render(); scrollTo(0, 0); };
+  document.getElementById('again').onclick = () => { audio.pause(); readStep(); scrollTo(0, 0); };
+  document.getElementById('skip').onclick = () => {
+    try { const l = JSON.parse(localStorage.getItem('tilawa-train-later') || '[]'); if (!l.includes(A.key)) l.push(A.key); localStorage.setItem('tilawa-train-later', JSON.stringify(l)); } catch (e) {}
+    nextAyah();
+  };
+}
+function others(n) { return n === 1 ? 'موضعًا آخر' : n === 2 ? 'موضعين آخرين' : n <= 10 ? `${AR(n)} مواضع أخرى` : `${AR(n)} موضعًا آخر`; }
+// ?test=sheikh: al-Minshawi's own ayah as the take (no microphone), and what the engine saw, for checking the page
+// ?test=view: draws the mistake screen from a made-up verdict (ط heard as ت in ٱلۡبُطُونِ), only to check its layout
+const TEST = new URLSearchParams(location.search).get('test');
+function dev(A, take, r, v) {
+  const m = TilawaQL.model(), map = letterMap(A.words, r.path, r.path_word);
+  const lines = [`model ${m && m.version} ${A.key} context ${take.context}`, `path ${r.path.join(' ')}`, `words ${r.path_word.join(' ')}`,
+    `letters ${map.map(p => p.join(':')).join(' ')}`, `flags ${v.kind === 'diff' ? v.mistakes + ' first ' + v.type + ' ' + v.cls + ' i=' + v.i : 'none'}`];
+  setTimeout(() => { app.querySelector('.body').insertAdjacentHTML('beforeend', `<pre class="dev">${lines.join('\n').replace(/[<>&]/g, '')}</pre>`); }, 0);
+}
+function testButton(A) {
+  if (!TEST) return;
+  const box = document.querySelector('.rec');
+  if (TEST === 'sheikh') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tsh">اختبار: افحص قراءة الشيخ</button>');
+    document.getElementById('tsh').onclick = async () => { const b = await (await fetch('audio/' + A.code + '.mp3')).blob(); RD.mine = URL.createObjectURL(b); check(A, b); };
+  } else if (TEST === 'view') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tvw">اختبار: اعرض شاشة الخطأ</button>');
+    document.getElementById('tvw').onclick = () => {
+      const B = READ[1], W = B.words;   // ٱلۡبُطُونِ: ط is the third letter of the fourth word
+      RD.order = [B].concat(READ.filter(x => x !== B)); RD.k = 0;
+      const r = { path: [17, 33], path_word: [3, 3], sites: [{ i: 0, classes: { cons_sub: { alternative: [4] } } }] };
+      const v = { mock: 'عرض تجريبي لشاشة الخطأ، وليس فحصًا حقيقيًا', kind: 'diff', type: 'site', cls: 'cons_sub', i: 0, word: 3, mistakes: 2, why: 'سمع الفاحص «ت» مكان «ط» في «ٱلۡبُطُونِ».' };
+      v.spot = { rule: swapRule(r, v), red: [[3, 3]], blue: [3, 4] };
+      readStep(); show(B, v);
+    };
+  }
+}
+
+render();
+</script>
+</body>
+</html>
