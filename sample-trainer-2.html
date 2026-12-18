@@ -269,8 +269,8 @@ const RULE3 = { tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر
 const MUARRA = { href: 'lesson-muarra.html', name: 'الحروف المعرّاة' };
 RULE1.lesson = MUARRA; RULE3.lesson = MUARRA;
 // lesson-sakin.html: the book's words on the shaking sakin letters
-const RULEQ = { tag: 'حرف ساكن مهتزّ: «طۡ»', quote: 'الحروف السّاكنة المهتزّة(ق- ط- ب- ج- د): فوقها سكون، أو سُكّنت بالوقف عليها نهاية الكلمات، تهتزّ في مخرجها أثناء لفظها وبزمن= حركة + بعض حركة:',
-  aid: 'اجعل «طۡ» الحمراء تهتزّ في مخرجها، ثم انتقل إلى الحرف الأزرق.', ex: `خَلَ${R('قۡ')}${NX('نَ')}ا`, exCode: 'MN-L3-A1-01-W', beads: 1.5,
+const RULEQ = { tag: 'حرف ساكن مهتزّ: الطاء', quote: 'الحروف السّاكنة المهتزّة(ق- ط- ب- ج- د): فوقها سكون، أو سُكّنت بالوقف عليها نهاية الكلمات، تهتزّ في مخرجها أثناء لفظها وبزمن= حركة + بعض حركة:',
+  aid: 'اجعل الطاء الحمراء تهتزّ في مخرجها، ثم انتقل إلى الحرف الأزرق.', ex: `خَلَ${R('قۡ')}${NX('نَ')}ا`, exCode: 'MN-L3-A1-01-W', beads: 1.5,
   lesson: { href: 'lesson-sakin.html', name: 'الحروف السّاكنة' } };
 // lesson-zaman.html: the book's words on the madd sound with no mark
 const RULEM = { tag: 'صوت مدّيّ: حركتان', quote: 'تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي)',
@@ -289,7 +289,7 @@ const MADD_LONG = 3;   // counts: al-Minshawi 1.3 to 2; flagged from 3
 // MOCKED readings for the examples: what the model would report for a made-up reading
 const MOCKS = {
   madd: { text: REF, x: { madd: { count: 3.6 } }, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ مدّ «جُو» في «جُوعٖ» نحو 4 حركات.' },
-  qalq: { text: REF, x: { qalq: { heard: false } }, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ لفظ «طۡ» دون اهتزاز.' },
+  qalq: { text: REF, x: { qalq: { heard: false } }, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ لفظ الطاء في «أَطۡعَمَهُم» دون اهتزاز.' },
 };
 
 // ---- the comparison ----
@@ -361,7 +361,7 @@ const mineAudio = new Audio();
 function screen(inner, foot) {
   app.innerHTML = `<div class="top"><span>مدرّب التلاوة<span class="beta">تجريبي</span></span><span class="bar"><i style="width:${Math.min(100, 30 + tries * 20)}%"></i></span></div>
     <div class="body"><div class="tag">عيّنة 2 · آية من دروس الكتاب</div>${inner}
-    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات والغنّة، واهتزاز «طۡ»، وزمن المدّ في «جُوعٖ» إذا طال.</p></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
+    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات والغنّة، واهتزاز الطاء في «أَطۡعَمَهُم»، وزمن المدّ في «جُوعٖ» إذا طال.</p></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   wire();
 }
 function start(v) {
@@ -371,7 +371,7 @@ function start(v) {
     <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى. لا يُرسل تسجيلك إلى أي مكان.</p></div>
     ${tries ? `<p class="tries">المحاولة ${AR(tries + 1)}</p>` : ''}
     <div id="out"></div>
-    <div style="text-align:center"><p class="note">لا ميكروفون؟ جرّب مثالًا:</p><button class="demo" id="dm">مدّ أطول</button> · <button class="demo" id="dq">«طۡ» دون اهتزاز</button></div>`);
+    <div style="text-align:center"><p class="note">لا ميكروفون؟ جرّب مثالًا:</p><button class="demo" id="dm">مدّ أطول</button> · <button class="demo" id="dq">طاء دون اهتزاز</button></div>`);
   document.getElementById('dm').onclick = () => show(verdict(MOCKS.madd.text, MOCKS.madd.x), MOCKS.madd.says);
   document.getElementById('dq').onclick = () => show(verdict(MOCKS.qalq.text, MOCKS.qalq.x), MOCKS.qalq.says);
   wireRec();
