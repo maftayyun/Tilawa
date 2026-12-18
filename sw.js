@@ -1,12 +1,12 @@
 // Tilawa offline: every page, image, font and clip the course needs is kept on the phone once downloaded.
 // The page (index.html) fills the cache with progress shown; this worker answers from the cache first.
-const VERSION = '374e8fc4aca8';
+const VERSION = '1f9ebdb0a217';
 const CACHE = 'tilawa-' + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('tilawa-') && k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if ((k.startsWith('tilawa-') && k !== CACHE) || k === 'checker-model-v1') await caches.delete(k);   // checker-model-v1: the old checker's model (gone)
     await self.clients.claim();
   })());
 });
@@ -16,14 +16,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const font = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !font) return;
-  // the checker (batch 3, P7) keeps its own files in its own cache, after consent; they are never part of the course download
-  if (url.origin === location.origin && url.pathname.includes('/checker/')) {
-    e.respondWith((async () => {
-      try { const c = await caches.open('checker-model-v1'); const hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit; } catch (err) {}
-      try { return await fetch(req); } catch (err) { return new Response('', { status: 503, statusText: 'offline' }); }
-    })());
-    return;
-  }
+  // the checker's model (Quran Lab SDK 4) lives in Quran Lab's frame, from Quran Lab's hosts: this worker leaves it alone
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true }) || (url.pathname.endsWith('/') && await cache.match(url.pathname + 'index.html'));

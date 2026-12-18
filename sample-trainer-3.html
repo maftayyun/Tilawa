@@ -224,41 +224,31 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div class="app" id="app"></div>
-<script src="checker/zf.js"></script>
-<script src="checker/checker.js"></script>
+<script src="quranlab-key.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/quranlab.js"></script>
 <script>
 // Sample «مدرّب التلاوة» 2 (sample-trainer-2.html): sample 1 plus two timed checks, linked from no page and not in the offline list.
-// Added (18 Dec): the same free model's own measures, already in checker/zf.js: the qalqalah of «طۡ» in «أَطۡعَمَهُم» (the
-// probability of the letter with its ڇ at its place in a forced alignment: heard ≥ 0.99, not heard < 0.9; Quran Lab: 92% right
-// on qdat_bench) and the time of the madd «جُو» in «جُوعٖ» (forced alignment, counted in the reader's own short syllable;
-// al-Minshawi 1.3 to 2; a copy of his ayah with that madd stretched read 3.6). Book rules from lesson-sakin.html (المهتزّة)
-// and lesson-zaman.html (مدّ طبيعي). A madd read too short is not judged (the measure cannot tell it well), nor the madd of
-// «ٱلَّذِيٓ» (it carries a mark; its rule is not in the site's lessons yet).
 // His idea (18 Dec): the learner reads an ayah; the checker follows, shows where it differs, recalls the lesson's rule
 // (the letter in red, the next letter in blue), plays al-Minshawi's ayah, and the learner reads again until it matches,
 // or picks «تخطَّ الآن، أحتاج إلى تدريب».
 // Ayah: Quraysh 106:4, already a check in lesson-muarra.html, with al-Minshawi's whole ayah (audio/ayah/106004.mp3).
-// Listening is real: Quran Lab's phoneme model already on the site (checker/, NPL-1.3, free, runs on the phone, nothing is sent),
-// loaded through checker.js (same consent, same cache «checker-model-v1»). His ayah's letters (REF) were heard by that same
-// model from 106004.mp3 once, ahead of time, and are kept here, so the phone only hears the learner.
-// The comparison leaves out a madd's length (the model writes it as repeats, and the learner's pace differs) and counts
-// any other sound as short or long (two or more repeats), so ghunnah and shadda still count.
 // Rules and their words: only the book's rules from lesson-muarra.html (rule 1 and rule 3), word for word, with the
 // teacher lines marked «من المعلّم» as there. A difference outside those rules gets no rule: the word is marked and the
 // learner hears the Sheikh and compares. No makharij content yet: a marked place waits for his references.
-// «جرّب مثالًا» is MOCKED: it feeds a made-up reading (ن said clearly in «مِّن جُوعٖ») to the same comparison, and says so.
+// Quran Lab SDK 4 (18 Dec 2026): the old phoneme model in checker/ and its letter-by-letter comparison with al-Minshawi's
+// reading are gone. The SDK (assets/quranlab.js) hears the learner's whole take on the phone; the site's own engine
+// (assets/engine.js, Quran Lab's documented engine, proven by tests/engine.test.js) compares what was heard with what the
+// ayah has, at the strict set, with the model's own calibration: the first place flagged is shown. A madd of «جُو» heard
+// longer brings back the lesson's rule of the madd; the qalqalah check is not validated yet and stays off; the engine has
+// no check for rules 1 and 3 (idgham, ikhfa), so they are not recalled from a recording. No made-up examples.
 const R = s => `<span class="r">${s}</span>`;
 const NX = s => `<span class="nx">${s}</span>`;
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const AID = '<div class="aid"><small>من المعلّم، للتقريب (ليس من الكتاب)</small>';
 const AYAH = 'ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعٖ وَءَامَنَهُم مِّنۡ خَوۡفِۭ'.split(' ');
 const AYAH_CODE = 'ayah/106004';
-// what the model heard in al-Minshawi's 106004.mp3 (zipformer_p_arabic_v3.1, greedy)
-const REF = 'ءَللَذِۦۦۦۦءَطڇعَمَهُممممِںںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووف';
-// each sound of REF (as units(), 49 of them): the word and the letter it belongs to, read by hand against the mushaf text
-const MAP = '0.0 0.0 0.1 0.1 0.1 0.2 0.2 0.3 1.0 1.0 1.1 1.1 1.2 1.2 1.3 1.3 1.4 1.4 1.5 2.0 2.0 2.1 2.1 3.0 3.0 3.1 3.2 3.2 3.2 4.0 4.0 4.1 4.1 4.2 4.3 4.3 4.4 4.4 4.5 4.5 4.6 5.0 5.0 5.1 6.0 6.0 6.1 6.1 6.2'
-  .split(' ').map(s => s.split('.').map(Number));
-// the book's rules found in this ayah (lesson-muarra.html), and the sounds of REF they cover
+// the book's rules found in this ayah (lesson-muarra.html)
 const B_A1 = 'وصلًا؛ جميع الحروف (المعرّاة) لا تُلفظ إذا اتصلت بحرف مشدد(إدغام).';
 const B_C1 = 'وصلًا؛ تُلفظ ن(المعرّاة) بزمن = حركتان* إذا اتصلت بحرف متحرك بحركة إعرابية دون تشديد(إخفاء)، عدا حرفي(واو)أو(يا)المتحركين دون تشديد، كما سبقت الإشارة.';
 const RULE1 = { tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ', quote: B_A1, aid: 'الحرف الأحمر لا يُلفظ وصلًا. انطق الحرف الأزرق المشدّد بعده مباشرة.',
@@ -276,84 +266,8 @@ const RULEQ = { tag: 'حرف ساكن مهتزّ: الطاء', quote: 'الحر�
 const RULEM = { tag: 'صوت مدّيّ: حركتان', quote: 'تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي)',
   aid: 'سمع الفاحص «جُو» أطول من حركتين. اجعلها مثل بَا، ثم انطق الحرف الأزرق.', ex: `صُ${R('دُو')}${NX('رِ')}كُمۡ`, exCode: 'MD-A-02-W', beads: 2,
   lesson: { href: 'lesson-zaman.html', name: 'الحركة: مقياس الزمن' } };
-const SPOTS = [
-  { from: 18, to: 19, rule: RULE1, red: [[1, 5]], blue: [2, 0] },   // أَطۡعَمَهُم مِّن
-  { from: 21, to: 22, rule: RULE3, red: [[2, 1]], blue: [3, 0] },   // مِّن جُوعٖ
-  { from: 40, to: 41, rule: RULE1, red: [[4, 6]], blue: [5, 0] },   // وَءَامَنَهُم مِّنۡ
-];
 const QSPOT = { rule: RULEQ, red: [[1, 1]], blue: [1, 2] };            // أَطۡعَمَهُم
 const MSPOT = { rule: RULEM, red: [[3, 0], [3, 1]], blue: [3, 2] };    // جُوعٖ
-// where the two measures look, in REF (places without spaces, as zf.js counts them)
-const QAT = REF.indexOf('طڇ'), JU = REF.indexOf('جُۥ');
-const MADD_LONG = 3;   // counts: al-Minshawi 1.3 to 2; flagged from 3
-// MOCKED readings for the examples: what the model would report for a made-up reading
-const MOCKS = {
-  madd: { text: REF, x: { madd: { count: 3.6 } }, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ مدّ «جُو» في «جُوعٖ» نحو 4 حركات.' },
-  qalq: { text: REF.replace('طڇ', 'ط'), x: null, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ لفظ الطاء في «أَطۡعَمَهُم» دون اهتزاز.' },
-  ta: { text: REF.replace('طڇ', 'ت'), x: null, says: 'مثال مصنوع، ليس قراءتك: كأنّ القارئ قال «أَتۡعَمَهُم» بتاء مرقّقة.' },
-};
-
-// ---- the comparison ----
-const MADD = 'اۥۦ';
-function units(text) {
-  const a = Array.from(text.replace(/\s+/g, '')), out = [];
-  for (let i = 0; i < a.length;) { let j = i; while (j < a.length && a[j] === a[i]) j++;
-    const k = MADD.includes(a[i]) ? 1 : Math.min(j - i, 2); for (let n = 0; n < k; n++) out.push(a[i]); i = j; }
-  return out;
-}
-function firstDiff(A, B) {   // returns the index in A of the first place B differs (-1: none), and the cost
-  // a letter heard for a letter costs 1; a letter for a mark (haraka, shaking, madd) a little more, so «ت» lines up with «ط», not with its shaking
-  const isL = u => /[ء-ي]/.test(u) && u !== 'ا', sc = (a, b) => a === b ? 0 : isL(a) === isL(b) ? 1 : 1.1;
-  const n = A.length, m = B.length, d = Array.from({ length: n + 1 }, (_, i) => { const r = new Float64Array(m + 1); r[0] = i; return r; });
-  for (let j = 0; j <= m; j++) d[0][j] = j;
-  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + sc(A[i-1], B[j-1]));
-  let i = n, j = m, at = -1, got = null, op = '';
-  while (i || j) {
-    if (i && j && Math.abs(d[i][j] - (d[i-1][j-1] + sc(A[i-1], B[j-1]))) < 1e-9) { if (A[i-1] !== B[j-1]) { at = i - 1; got = B[j-1]; op = 'sub'; } i--; j--; }
-    else if (i && Math.abs(d[i][j] - (d[i-1][j] + 1)) < 1e-9) { at = i - 1; got = null; op = 'del'; i--; }
-    else { at = Math.min(i, n - 1); got = B[j-1]; op = 'ins'; j--; }
-  }
-  return { at, cost: d[n][m], got, op };   // got: what was heard there (null: nothing); op: sub, del or ins
-}
-const REFU = units(REF);
-function verdict(text, x) {   // x: the timed measures, {qalq, madd}, when the letters matched
-  const B = units(text);
-  if (!B.length) return { kind: 'none' };
-  const r = firstDiff(REFU, B);
-  if (r.at < 0) {
-    if (x && x.qalq && x.qalq.heard === false) return { kind: 'diff', spot: QSPOT, timed: true, why: Q_WHY };
-    if (x && x.madd && x.madd.count >= MADD_LONG) return { kind: 'diff', spot: MSPOT, timed: true, why: M_WHY };
-    return { kind: 'same' };
-  }
-  if (r.cost > REFU.length * 0.35) return { kind: 'far' };
-  // the model writes ڇ when it hears the ط shake; no ڇ there means it heard no shaking: that is this ayah's qalqalah rule
-  if (REFU[r.at] === 'ڇ' && r.op !== 'ins') return { kind: 'diff', spot: QSPOT, why: Q_WHY };
-  const spot = SPOTS.find(s => r.at >= s.from && r.at <= s.to);
-  return { kind: 'diff', at: MAP[r.at], spot, why: whyText(r) };
-}
-
-// ---- what was heard differently, in plain words ----
-const Q_WHY = 'لم يسمع الفاحص اهتزاز الطاء في «أَطۡعَمَهُم».';
-const M_WHY = 'سمع الفاحص «جُو» في «جُوعٖ» أطول من حركتين.';
-const LNAME = { 'ء': 'الهمزة', 'ا': 'الألف', 'ب': 'الباء', 'ت': 'التاء', 'ث': 'الثاء', 'ج': 'الجيم', 'ح': 'الحاء', 'خ': 'الخاء', 'د': 'الدال', 'ذ': 'الذال',
-  'ر': 'الراء', 'ز': 'الزاي', 'س': 'السين', 'ش': 'الشين', 'ص': 'الصاد', 'ض': 'الضاد', 'ط': 'الطاء', 'ظ': 'الظاء', 'ع': 'العين', 'غ': 'الغين', 'ف': 'الفاء',
-  'ق': 'القاف', 'ك': 'الكاف', 'ل': 'اللام', 'م': 'الميم', 'ن': 'النون', 'ه': 'الهاء', 'و': 'الواو', 'ي': 'الياء', 'ى': 'الياء' };
-const HNAME = { 'َ': 'فتحة', 'ُ': 'ضمّة', 'ِ': 'كسرة' };
-const MNAME = { 'ا': 'مدّ الألف', 'ۥ': 'مدّ الواو', 'ۦ': 'مدّ الياء' };
-function unitName(u) { return LNAME[u] ? `«${LNAME[u]}»` : HNAME[u] ? HNAME[u] : MNAME[u] ? MNAME[u] : u === 'ں' ? 'الغنّة' : u === 'ڇ' ? 'الاهتزاز' : null; }
-function whyText(r) {
-  const word = `«${AYAH[MAP[r.at][0]]}»`, exp = REFU[r.at], e = unitName(exp), g = r.got ? unitName(r.got) : null;
-  const madd = u => MNAME[u] || (u === 'ا' && r.at && HNAME[REFU[r.at - 1]]);
-  if (r.op === 'del' && LNAME[exp] && (exp === REFU[r.at - 1] || exp === REFU[r.at + 1])) return `لم يسمع الفاحص الشدّة على ${e} في ${word}.`;
-  if (r.op === 'del' && madd(exp)) return `لم يسمع الفاحص ${MNAME[exp]} في ${word}.`;
-  if (r.op === 'del' && e) return `لم يسمع الفاحص ${e} في ${word}.`;
-  if (r.op === 'sub' && LNAME[exp] && LNAME[r.got]) return `سمع الفاحص ${g} مكان ${e} في ${word}.`;
-  if (r.op === 'sub' && HNAME[exp] && HNAME[r.got]) return `سمع الفاحص ${g} مكان ${e} في ${word}.`;
-  if (r.op === 'ins' && g) return `سمع الفاحص ${g} زائدة في ${word}.`;
-  if (g && e) return `سمع الفاحص ${g} مكان ${e} في ${word}.`;
-  return `سمع الفاحص الحرف الأحمر في ${word} مختلفًا.`;
-}
-
 // ---- drawing the ayah ----
 const LETTER = /[ء-يٱۥۦ]/, MARK = /[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/;
 function clusters(word) { const out = []; let cur = null;
@@ -388,20 +302,16 @@ const mineAudio = new Audio();
 function screen(inner, foot) {
   app.innerHTML = `<div class="top"><span>مدرّب التلاوة<span class="beta">تجريبي</span></span><span class="bar"><i style="width:${Math.min(100, 30 + tries * 20)}%"></i></span></div>
     <div class="body"><div class="tag">عيّنة 3 · آية من دروس الكتاب</div>${inner}
-    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات والغنّة، واهتزاز الطاء في «أَطۡعَمَهُم»، وزمن المدّ في «جُوعٖ» إذا طال.</p></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
+    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات وزمن المدّ، ولا يحكم على الغنّة.</p></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   wire();
 }
 function start(v) {
   screen(`<h2>اقرأ الآية وصلًا من أولها إلى آخرها</h2>
     <div class="ayah tr1">${ayahHTML(null)}<span class="src">قريش ٤</span></div>
     <div class="rec"><div class="row"><button class="recb" id="rb">سجّل قراءتك</button><button class="play" id="mn" hidden>اسمع صوتك</button></div>
-    <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى. لا يُرسل تسجيلك إلى أي مكان.</p></div>
+    <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى.</p></div>
     ${tries ? `<p class="tries">المحاولة ${AR(tries + 1)}</p>` : ''}
-    <div id="out"></div>
-    <div style="text-align:center"><p class="note">لا ميكروفون؟ جرّب مثالًا:</p><button class="demo" id="dm">مدّ أطول</button> · <button class="demo" id="dq">طاء دون اهتزاز</button> · <button class="demo" id="dt">تاء مكان الطاء</button></div>`);
-  document.getElementById('dm').onclick = () => show(verdict(MOCKS.madd.text, MOCKS.madd.x), MOCKS.madd.says);
-  document.getElementById('dq').onclick = () => show(verdict(MOCKS.qalq.text, MOCKS.qalq.x), MOCKS.qalq.says);
-  document.getElementById('dt').onclick = () => show(verdict(MOCKS.ta.text, MOCKS.ta.x), MOCKS.ta.says);
+    <div id="out"></div>`);
   wireRec();
 }
 function wireRec() {
@@ -418,18 +328,18 @@ function wireRec() {
         rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = ''; check(blob); };
       rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live'); rn.textContent = 'يسجّل… اقرأ الآية كلها.';
       setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 30000);
-    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. جرّب المثال، أو افتح الصفحة في متصفح يسمح بالميكروفون.'; }
+    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. افتح الصفحة في متصفح يسمح بالميكروفون.'; }
   };
   mn.onclick = () => { audio.pause(); mineAudio.src = mine; mineAudio.play().catch(() => {}); };
 }
 function say(h) { document.getElementById('out').innerHTML = h; }
 async function check(blob) {
-  let ok = false; try { ok = localStorage.getItem('tilawa-checker') === 'yes'; } catch (e) {}
-  if (!ok) {
-    say(`<div class="consent"><b>الفاحص على هاتفك</b><div>برنامج ذكاء اصطناعي يسمع قراءتك على هاتفك، ويقارنها بقراءة الشيخ. لا يُرسل تسجيلك إلى أي مكان.</div>
-      <div>يُنزَّل مرة واحدة، نحو ٧٣ ميغابايت، والأفضل عبر Wi-Fi. بعدها يعمل دون إنترنت.</div>
+  if (!window.TilawaQL || !TilawaQL.available()) { say('<p class="note">الفاحص غير متاح الآن. اسمع صوتك، ثم اسمع الشيخ وقارن.</p>' + pbtn(AYAH_CODE, 'استمع للآية')); wire(); return; }
+  if (!TilawaQL.consented()) {
+    say(`<div class="consent"><b>الفاحص على هاتفك</b><div>برنامج ذكاء اصطناعي من Quran Lab يسمع قراءتك على هاتفك، ويقارن ما سمعه بما في الآية. قد يخطئ، ولا يغني عن معلّم.</div>
+      <div>يُنزَّل مرة واحدة، نحو ٥٦ ميغابايت، والأفضل عبر Wi-Fi.</div>
       <div class="cmp"><button class="pill recb" id="ckyes">نزّله وافحص</button> <button class="pill btn2" id="ckno">ليس الآن</button></div></div>`);
-    document.getElementById('ckyes').onclick = () => { try { localStorage.setItem('tilawa-checker', 'yes'); } catch (e) {} hear(blob); };
+    document.getElementById('ckyes').onclick = () => { TilawaQL.consent(); hear(blob); };
     document.getElementById('ckno').onclick = () => say('<p class="note">لم يُفحص. اسمع صوتك، ثم اسمع الشيخ وقارن.</p>' + pbtn(AYAH_CODE, 'استمع للآية')) || wire();
     return;
   }
@@ -437,31 +347,39 @@ async function check(blob) {
 }
 async function hear(blob) {
   say('<p class="note">يُحمَّل الفاحص…</p>');
-  try {
-    model = model || await TCheck.load((got, total) => say(`<p class="note">يُنزَّل الفاحص: ${AR(total ? Math.round(got / total * 100) : Math.round(got / 1e6))}${total ? '٪' : ' ميغابايت'}</p>`));
-  } catch (e) { say('<p class="note">تعذّر تنزيل الفاحص. حاول مرة أخرى وأنت متصل بالإنترنت.</p>'); return; }
+  const progress = (got, total) => say(`<p class="note">يُنزَّل الفاحص: ${AR(total ? Math.round(got / total * 100) : Math.round(got / 1e6))}${total ? '٪' : ' ميغابايت'}</p>`);
+  try { await TilawaQL.open(progress); } catch (e) { say('<p class="note">تعذّر تنزيل الفاحص. اتصل بالإنترنت وحاول مرة أخرى.</p>'); return; }
   say('<p class="note">يسمع…</p>');
   try {
-    const h = await model.hear(await ZF.samples(blob));
-    let x = null;
-    if (units(h.text).join('') === REFU.join('')) {   // the same letters: now the timed measures, on the expected form
-      x = {};
-      try { x.qalq = model.qalqala(h.lp, REF, QAT, QAT + 2); } catch (e) {}
-      try { x.madd = model.maddTime(h.lp, REF, JU, null, JU + 6); } catch (e) {}
+    const take = await TilawaQL.hear(blob);
+    if (!take.text.trim()) { show({ kind: 'none' }); return; }
+    // the whole ayah, once the take has ended: Quran Lab's documented engine (assets/engine.js), strict, validated checks only
+    const r = await TilawaQL.judge(take, 106, 4);
+    if (!r) { take.session.reportRecited(106, 4, 4); show({ kind: 'heard', text: TilawaQL.arabic(take.decoded) }); return; }
+    const v = TilawaQL.verdict(r, AYAH);
+    take.session.reportRecited(106, 4, 4, { outcome: v.kind === 'same' ? { correct: true } : { correct: false, mistakes: v.mistakes, rules: v.rules } });
+    // the lesson's rule shows only where the engine's check is the rule's own place and sound: the madd of «جُو», the shaking of «طۡ»
+    if (v.kind === 'diff') {
+      if (v.type === 'madd' && v.word === 3 && typeof MSPOT !== 'undefined') v.spot = MSPOT;
+      else if (v.type === 'qalqalah' && v.word === 1 && typeof QSPOT !== 'undefined') v.spot = QSPOT;
+      else v.at = [v.word, -1];
     }
-    show(verdict(h.text, x), false);
-  }
-  catch (e) { say('<p class="note">تعذّر الفحص في هذا المتصفح.</p>'); }
+    show(v, false);
+  } catch (e) { say('<p class="note">تعذّر الفحص في هذا المتصفح. حاول لاحقًا.</p>'); }
 }
 function show(v, mocked) {
   const head = mocked ? `<div class="mock">${mocked}</div>` : '';
+  if (v.kind === 'heard') {
+    say(`<div class="fb"><b>هذا ما سمعه الفاحص</b><span class="q">${v.text.replace(/[<>&]/g, '')}</span></div>` + pbtn(AYAH_CODE, 'استمع للآية')); wire();
+    return;
+  }
   if (v.kind === 'none' || v.kind === 'far') {
     say(`${head}<div class="fb no"><b>${v.kind === 'none' ? 'لم يسمع الفاحص قراءة' : 'لم يسمع الفاحص الآية كما هي'}</b>اقرأ الآية كلها من أولها، بصوت واضح، ثم سجّل مرة أخرى.</div>`);
     return;
   }
   if (v.kind === 'same') {
     tries = 0;
-    screen(`${head}<div class="fb ok"><b>أحسنت</b>سمع الفاحص قراءتك مثل قراءة الشيخ المنشاوي.</div>
+    screen(`${head}<div class="fb ok"><b>لم يجد الفاحص فرقًا</b>لم يسمع الفاحص في قراءتك شيئًا غير ما في الآية. فاحص آلي قد يخطئ، ولا يغني عن المعلّم.</div>
       <div class="ayah tr1">${ayahHTML(null)}<span class="src">قريش ٤</span></div>${pbtn(AYAH_CODE, 'استمع للآية')}
       <div class="acts"><button class="next" id="go">تابع</button></div>`);
     document.getElementById('go').onclick = () => screen('<h2>انتهت العيّنة</h2><p class="lead">في المدرّب الكامل تأتي هنا الآية التالية.</p><div class="acts"><button class="next" id="again">ابدأ من جديد</button></div>') || (document.getElementById('again').onclick = () => start());
@@ -476,7 +394,7 @@ function show(v, mocked) {
       <div class="row"><span class="q" style="font-size:24px">${s.rule.ex}</span>${pbtn(s.rule.exCode)}</div>
       <div class="mk">مخرج الحرف بالرسم: يُضاف هنا لاحقًا</div>
       <a class="lk2" href="${s.rule.lesson.href}">راجع الدرس: ${s.rule.lesson.name} ←</a></div>`
-    : `<div class="fb no">استمع إلى الشيخ في «<span class="q">${w}</span>»، وانتبه إلى الحرف الأحمر، ثم أعد القراءة.</div>`;
+    : `<div class="fb no">استمع إلى الشيخ في «<span class="q">${w}</span>»، ثم أعد القراءة.</div>`;
   screen(`${head}<div class="fb no"><b>${v.why || 'سمع الفاحص قراءتك تختلف هنا'}</b></div>
     <div class="ayah tr1">${ayahHTML(v)}<span class="src">قريش ٤</span></div>
     ${rule}

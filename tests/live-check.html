@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tilawa: Quran Lab live check (development only)</title>
+<meta name="robots" content="noindex"></head>
+<body>
+<p>Development only: plays the model's sample clips with no microphone, prints what the model heard and the SDK's
+diagnosis, then runs the feedback engine on each sample clip on the CPU engine and compares it with Quran Lab's engine
+vectors (https://sdk.quranlab.ai/docs/engine, "The live check"). Open at http://localhost with the development key.</p>
+<pre id="out">running…</pre>
+<script src="../quranlab-key.js"></script>
+<script src="../assets/engine.js"></script>
+<script src="../assets/quranlab.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out'), lines = [], log = (s) => { lines.push(s); out.textContent = lines.join('\n'); console.log(s); };
+  const R = window.RESULT = { heard: null, diagnose: null, engine: null, errors: [] };
+  try {
+    const QL = window.TilawaQL, client = await QL.client(), model = await QL.open();
+    log(`model ${model.version} build ${model.build}; contexts ${model.contexts.join(', ')}; default ${model.defaultContext}`);
+    log(`tokens: ${Array.from({ length: model.tokens.count }, (_, i) => i + ':' + model.tokens.name(i)).join(' ')}`);
+    log(`sample clips: ${model.sampleClips.map((c) => c.name).join(', ')}`);
+    const cal = model.calibration;
+    log(`calibration: ${cal ? cal.sha256 : 'none'}`);
+
+    // the first sample clip through listen, read until isFinal: real model output with no microphone
+    const s = await model.listen({ from: model.sampleClips[0] });
+    let last = null; for await (const ch of s.chunks) { last = ch.decoded; if (last.isFinal) break; }
+    R.heard = { clip: model.sampleClips[0].name, text: last && last.text, isFinal: !!(last && last.isFinal) };
+    log(`heard (${R.heard.clip}): ${R.heard.text}`);
+    R.diagnose = await client.diagnose();
+    log('diagnose: ' + JSON.stringify(R.diagnose));
+
+    // the live check
+    if (!cal) { log('no model.calibration: the engine does not run (what was heard is shown)'); R.engine = { skipped: 'no calibration' }; return; }
+    const res = await fetch(`fixtures/engine-vectors-${cal.sha256}.json`);
+    if (!res.ok) { log(`No engine vectors for calibration ${cal.sha256} yet.`); R.engine = { skipped: 'no vectors' }; return; }
+    const file = await res.json(), tol = file.tolerance;
+    const E = { cases: 0, failures: [], refMismatch: [] };
+    const near = (a, b, t) => (a === null || b === null) ? a === b : Math.abs(a - b) <= t;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const clips = new Map(model.sampleClips.map((c) => [c.name, c]));
+    for (const context of file.model.contexts) {
+      if (!model.contexts.includes(context)) { log(`context ${context}: not offered by this model, skipped`); continue; }
+      const byClip = new Map();
+      for (const c of file.cases) if (c.context === context) { if (!byClip.has(c.clip)) byClip.set(c.clip, []); byClip.get(c.clip).push(c); }
+      for (const [name, cases] of byClip) {
+        const clip = clips.get(name);
+        if (!clip) { log(`${context} ${name}: not among this build's sample clips, skipped`); continue; }
+        const ses = await model.listen({ from: clip, heads: QL.HEADS, backend: 'cpu', pace: 'fast', context });
+        for await (const ch of ses.chunks) { if (ch.decoded.isFinal) break; }
+        const heads = await ses.finish(), take = { heads, context };
+        for (const c of cases) {
+          const x = await QL.expected(c.ayah[0], c.ayah[1]);
+          let input = { units: x.units, words: x.words, lengthening: x.lengthening, geminate: x.geminate };
+          if (c.kind === 'clean' && !same(input, c.input)) E.refMismatch.push({ id: c.id, ours: input, theirs: c.input });
+          if (c.kind === 'mutated') {
+            const units = input.units.slice(); let k = -1;
+            for (let j = 0; j < units.length; j++) if (units[j] !== 1 && ++k === c.mutation.unit) { units[j] = c.mutation.to; break; }
+            input = { units, words: input.words, lengthening: input.lengthening.filter((e) => e.unit !== c.mutation.unit),
+              geminate: input.geminate.filter((g) => g !== c.mutation.unit) };
+          }
+          if (c.kind === 'probe') input = c.input;
+          const calJson = JSON.parse(cal.text);
+          for (const [p, v] of Object.entries(c.calibration_changes || {})) { const ks = p.split('.'); let o = calJson; for (const kk of ks.slice(0, -1)) o = o[kk]; o[ks[ks.length - 1]] = v; }
+          const hs = {}; for (const n of QL.HEADS) { const h = heads.get(n); hs[n] = { frames: h.frames, classes: h.classes, values: h.values }; }
+          const got = TilawaEngine.run({ heads: hs, calibration: calJson, context, units: input.units, words: input.words,
+            lengthening: input.lengthening, geminate: input.geminate, optIn: c.opt_in || [] });
+          E.cases++;
+          const bad = (w) => E.failures.push(`${c.id}: ${w}`);
+          if (!same(got.spans, c.spans)) bad('spans');
+          c.sites.forEach((st, k) => { const g = got.sites[k]; if (!g) return bad('site ' + st.i);
+            for (const [cls, v] of Object.entries(st.classes)) if (!g.classes[cls] || !near(g.classes[cls].fused, v.fused, tol.llr)) bad(`site ${st.i} ${cls}`);
+            for (const set of Object.keys(st.flagged)) if (!same(g.flagged[set], st.flagged[set])) bad(`site ${st.i} flagged ${set}`); });
+          (c.words || []).forEach((w, k) => { const g = got.words[k]; if (!g || !near(g.fused, w.fused, tol.llr)) bad('word ' + w.word);
+            else for (const set of Object.keys(w.flagged)) if (g.flagged[set] !== w.flagged[set]) bad(`word ${w.word} ${set}`); });
+          c.madd.items.forEach((it, k) => { const g = got.madd.items[k]; if (!g || g.i !== it.i || !near(g.ratio, it.ratio, tol.ratio)) return bad('madd ' + it.i);
+            for (const set of Object.keys(it.flagged)) if (g.flagged[set] !== it.flagged[set]) bad(`madd ${it.i} ${set}`); });
+          if (got.madd.items.length !== c.madd.items.length) bad('madd count');
+          for (const [key, list, val] of [['qalqalah', c.qalqalah, 'p_burst'], ['gemination', c.gemination, 'p_held']]) {
+            if (got[key].length !== list.length) bad(key + ' count');
+            list.forEach((it, k) => { const g = got[key][k]; if (!g || !near(g[val], it[val], tol.probability)) bad(`${key} ${it.i}`);
+              else for (const set of Object.keys(it.flagged)) if (g.flagged[set] !== it.flagged[set]) bad(`${key} ${it.i} ${set}`); });
+          }
+          for (const set of Object.keys(c.must_flag)) if (!same(got.must_flag[set], c.must_flag[set])) bad('must_flag ' + set);
+        }
+      }
+    }
+    R.engine = E;
+    log(`engine live check: ${E.cases} cases, ${E.failures.length} failures, ${E.refMismatch.length} reference inputs that differ`);
+    E.failures.slice(0, 30).forEach((f) => log('  FAIL ' + f));
+    E.refMismatch.slice(0, 3).forEach((m) => log('  REF ' + m.id + ' ours ' + JSON.stringify(m.ours) + ' theirs ' + JSON.stringify(m.theirs)));
+  } catch (e) {
+    R.errors.push(String(e && (e.code || e.message) || e) + (e && e.fix ? ' | fix: ' + e.fix : ''));
+    log('ERROR ' + R.errors[R.errors.length - 1]);
+    try { R.diagnose = R.diagnose || await (await TilawaQL.client()).diagnose(); log('diagnose: ' + JSON.stringify(R.diagnose)); } catch (e2) {}
+  } finally { R.done = true; }
+})();
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+# Deploys this branch to GitHub Pages with the Quran Lab web key written in at deploy time, so the key is never committed.
+# Needs: Settings > Pages > Source "GitHub Actions", and Settings > Secrets and variables > Actions > Variables: QURANLAB_KEY
+# (the production web key; a web key is public by design and works only from the origins it lists).
+name: Deploy Pages
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the Quran Lab web key
+        env:
+          QURANLAB_KEY: ${{ vars.QURANLAB_KEY }}
+        run: printf "window.QURANLAB_KEY = '%s';\n" "$QURANLAB_KEY" > quranlab-key.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
