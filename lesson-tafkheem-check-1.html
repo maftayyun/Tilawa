@@ -243,7 +243,7 @@ let onLeave = null;
 function shell(tag, inner, canNext) {
   app.innerHTML = `<div class="top"><span>الخطوة ${i + 1} من ${N}</span><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div>
     <div class="body"><div class="tag">${tag}</div>${inner}</div>
-    <div class="foot">${backTo && STEPS[i].t !== 'read' ? '<button class="btn2" id="bk">عُد إلى «اقرأ أنت»</button>' : ''}<button class="next" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : 'التالي')}</button></div>`;
+    <div class="foot">${backTo && STEPS[i].t !== 'read' ? '<button class="btn2" id="bk">عُد إلى «اقرأ أنت»</button>' : ''}<button class="${STEPS[i].t === 'read' ? 'btn2' : 'next'}" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : STEPS[i].t === 'read' ? 'أنهِ «اقرأ أنت» الآن' : 'التالي')}</button></div>`;
   wire();
   const bk = document.getElementById('bk');
   if (bk) bk.onclick = () => { audio.pause(); if (onLeave) { onLeave(); onLeave = null; } backTo = false; i = stepOf('read'); render(); scrollTo(0, 0); };
