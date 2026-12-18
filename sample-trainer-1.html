@@ -215,6 +215,8 @@ button{font:inherit;cursor:pointer}
 .lk2{color:var(--gold2);font-weight:600;font-size:14px}
 .tries{font-size:13px;color:var(--soft);text-align:center}
 .consent{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.play[hidden]{display:none}
+.foot .btn2{width:100%;margin-top:8px}
 .demo{border:0;background:none;color:var(--gold2);text-decoration:underline;font-size:14px;padding:2px}
 </style>
 </head>
@@ -253,7 +255,8 @@ const B_A1 = 'وصلًا؛ جميع الحروف (المعرّاة) لا تُل�
 const B_C1 = 'وصلًا؛ تُلفظ ن(المعرّاة) بزمن = حركتان* إذا اتصلت بحرف متحرك بحركة إعرابية دون تشديد(إخفاء)، عدا حرفي(واو)أو(يا)المتحركين دون تشديد، كما سبقت الإشارة.';
 const RULE1 = { tag: 'القاعدة 1 · قبل حرف مشدّد: لا يُلفظ', quote: B_A1, aid: 'الحرف الأحمر لا يُلفظ وصلًا. انطق الحرف الأزرق المشدّد بعده مباشرة.',
   ex: `كُنتُ${R('م')} ${NX('مُّ')}ؤۡمِنِينَ`, exCode: 'MN-L4-A-02-W', beads: 0 };
-const RULE3 = { tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر: حركتان', quote: B_C1, aid: 'انطق «ن» الحمراء بزمن حركتين. ثم انطق الحرف الأزرق.',
+const B_C_STAR = '* ويراعى أثناء لفظ ن(المعرّاة) بزمن= حركتان أن يكون القارئ في وضعية الاستعداد للفظ الحرف الذي ستتصل به.';
+const RULE3 = { tag: 'القاعدة 3 · «ن» قبل حرف متحرك آخر: حركتان', quote: B_C1 + '<br>' + B_C_STAR, aid: 'انطق «ن» الحمراء بزمن حركتين. ثم انطق الحرف الأزرق.',
   ex: `مِ${R('ن')} ${NX('قَ')}بۡلِنَاۚ`, exCode: 'MN-L4-C-04-W', beads: 2 };
 const SPOTS = [
   { from: 18, to: 19, rule: RULE1, red: [1, 5], blue: [2, 0] },   // أَطۡعَمَهُم مِّن
@@ -324,10 +327,10 @@ const bd = n => { let s = ''; for (let k = 0; k < Math.floor(n); k++) s += '<i><
 // ---- the screen ----
 let tries = 0, rec = null, mine = null, model = null;
 const mineAudio = new Audio();
-function screen(inner) {
+function screen(inner, foot) {
   app.innerHTML = `<div class="top"><span>مدرّب التلاوة<span class="beta">تجريبي</span></span><span class="bar"><i style="width:${Math.min(100, 30 + tries * 20)}%"></i></span></div>
     <div class="body"><div class="tag">عيّنة · آية من درس «الحروف المعرّاة»</div>${inner}
-    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات والغنّة، ولا يقيس زمن المدّ.</p></div>`;
+    <p class="note">فاحص آلي على هاتفك، قد يخطئ، ولا يغني عن المعلّم. يسمع الحروف والحركات والغنّة، ولا يقيس زمن المدّ.</p></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   wire();
 }
 function start(v) {
@@ -402,15 +405,15 @@ function show(v, mocked) {
       <div class="quote"><small>من الكتاب</small>${s.rule.quote}</div>
       ${AID}${s.rule.aid}</div>
       <div class="row"><span class="q" style="font-size:24px">${s.rule.ex}</span>${pbtn(s.rule.exCode)}</div>
-      <div class="mk">مخرج الحرف بالرسم: مكانه هنا، ويُضاف بعد وصول مراجعك</div>
+      <div class="mk">مخرج الحرف بالرسم: يُضاف هنا لاحقًا</div>
       <a class="lk2" href="lesson-muarra.html">راجع الدرس: الحروف المعرّاة ←</a></div>`
     : `<div class="fb no">هذا الموضع ليس من قواعد هذا الدرس. استمع إلى الشيخ في «<span class="q">${w}</span>» وقارن.</div>`;
   screen(`${head}<div class="fb no"><b>سمع الفاحص قراءتك تختلف هنا</b></div>
     <div class="ayah tr1">${ayahHTML(v)}<span class="src">قريش ٤</span></div>
     ${rule}
     <div class="row" style="text-align:center">${pbtn(AYAH_CODE, 'استمع للآية')}</div>
-    ${tries > 1 ? `<p class="tries">المحاولة ${AR(tries)}</p>` : ''}
-    <div class="acts"><button class="next" id="again">أعد القراءة</button><button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button></div>`);
+    ${tries > 1 ? `<p class="tries">المحاولة ${AR(tries)}</p>` : ''}`,
+    '<button class="next" id="again">أعد القراءة</button><button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button>');
   play(AYAH_CODE, app.querySelector('.row .play[data-code="' + AYAH_CODE + '"]'));
   document.getElementById('again').onclick = () => { audio.pause(); start(); scrollTo(0, 0); };
   document.getElementById('skip').onclick = () => {
