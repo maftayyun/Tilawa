@@ -829,7 +829,7 @@ function show(A, v) {
     <div class="ayah tr1">${ayahHTML(A, v)}<span class="src">${A.src}</span></div>
     ${rule}${more}
     <div class="row" style="justify-content:center;display:flex;gap:8px;flex-wrap:wrap">${RD.mine ? mineBtn() : ''}${pbtn(A.code, 'استمع للآية')}</div>
-    <p class="note">${v.type === 'tafkheem' ? 'لم تُفحص هنا الغنّة والقلقلة.' : 'لم يُفحص هنا مقدار التفخيم، ولا الغنّة والقلقلة.'}</p>
+    <p class="note">لم تُفحص هنا الغنّة والقلقلة.</p>
     ${RD.tries > 1 ? `<p class="tries">المحاولة ${AR(RD.tries)}</p>` : ''}
     <div class="acts">${v.total > v.pos + 1 ? '<button class="next" id="nextm">الخطأ التالي</button><button class="btn2" id="again">أعد القراءة</button>' : '<button class="next" id="again">أعد القراءة</button>'}<button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button></div>`, true);
   wireMine();
