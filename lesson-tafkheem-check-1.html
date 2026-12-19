@@ -614,7 +614,7 @@ function check(A, blob) {
 async function hear(A, blob) {
   out('<p class="note">يُحمَّل الفاحص…</p>');
   const progress = (got, total) => out(`<p class="note">يُنزَّل الفاحص: ${AR(total ? Math.round(got / total * 100) : Math.round(got / 1e6))}${total ? '٪' : ' ميغابايت'}</p>`);
-  try { await TilawaQL.open(progress); } catch (e) { out(`<p class="note">تعذّر تنزيل الفاحص. اتصل بالإنترنت وحاول مرة أخرى.</p>${why(e)}`); return; }
+  try { await TilawaQL.open(progress); } catch (e) { out(`<p class="note">تعذّر تنزيل الفاحص. اتصل بالإنترنت وحاول مرة أخرى.</p>${sdkWhy(e)}`); return; }
   out('<p class="note">يسمع…</p>');
   try {
     const take = await TilawaQL.hear(blob);
@@ -626,10 +626,10 @@ async function hear(A, blob) {
     if (v.kind === 'diff') { v.spot = spotOf(A.words, v, r); if (!v.spot) v.at = v.word; }
     if (TEST) dev(A, take, r, v);
     show(A, v);
-  } catch (e) { out(`<p class="note">تعذّر الفحص في هذا المتصفح. حاول لاحقًا.</p>${why(e)}`); }
+  } catch (e) { out(`<p class="note">تعذّر الفحص في هذا المتصفح. حاول لاحقًا.</p>${sdkWhy(e)}`); }
 }
 // what Quran Lab's SDK said, in small grey type, so a screenshot shows the cause
-function why(e) {
+function sdkWhy(e) {
   const t = [e && e.code, e && e.message].filter(Boolean).join(': ').slice(0, 300).replace(/[<>&]/g, '');
   try { console.warn('checker', e); } catch (x) {}
   return t ? `<p class="dev" dir="ltr">${t}</p>` : '';
