@@ -1,0 +1,63 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تلاوة · قياس رأس التفخيم (أداة اختبار)</title><meta name="robots" content="noindex">
+<style>body{font:14px/1.5 system-ui;margin:12px;background:#FAF6EC}pre{direction:ltr;text-align:left;white-space:pre-wrap;font:12px/1.4 monospace;background:#fff;padding:8px;border:1px dashed #bbb}button{font-size:16px;padding:8px 14px}</style></head>
+<body><h3>أداة اختبار: ماذا يقول رأس attr_tafkheem في نموذج Quran Lab V4 عن تسجيلات الشيخ</h3>
+<p>صفحة قياس فقط، لا تحكم على أحد. تقرأ الرأس الخام (بلا عتبات معتمدة من Quran Lab).</p>
+<button id="go">ابدأ القياس</button><pre id="out"></pre>
+<script src="quranlab-key.js"></script><script src="assets/engine.js"></script><script src="assets/quranlab.js"></script>
+<script>
+// Measurement only: the raw attr_tafkheem head of TajweedFormer V4 on al-Minshawi's clips, averaged per decoded token.
+// Nothing here is shown to learners or judges anyone (Quran Lab: "no validated thresholds in this release: raw signals").
+const CLIPS = [
+  ['PR-TA', 'طَلَعَت (ط heavy)'], ['PR-TAA', 'تَجِدَ (ت light)'],
+  ['PR-SAD', 'ص heavy'], ['PR-SIN', 'س light'], ['PR-DAD', 'ض heavy'], ['PR-DAL', 'د light'], ['PR-ZA', 'ظ heavy'], ['PR-THAL', 'ذ light'],
+  ['TR-B-01-W', 'ق heavy (pair)'], ['TR-K-70-W', 'ك light (pair)'],
+  ['MN-TR-D-01-W', 'أُجُورَهُنَّ raa heavy'], ['MN-TR-G-01-W', 'تَجۡرِي raa light'],
+  ['MN-TR-J-03-W', 'يَأۡتِيَ ٱللَّهُ jalala heavy'], ['TR-J-07-W', 'قُلِ ٱللَّهُمَّ jalala light (other voice?)'],
+  ['ayah/044045', 'كَٱلۡمُهۡلِ يَغۡلِي فِي ٱلۡبُطُونِ'], ['ayah/036002', 'وَٱلۡقُرۡءَانِ ٱلۡحَكِيمِ']
+];
+const out = document.getElementById('out'), log = (s) => { out.textContent += s + '\n'; };
+async function samples(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const n = Math.max(1, Math.ceil(buf.duration * 16000)), off = new OfflineAudioContext(1, n, 16000);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    return (await off.startRendering()).getChannelData(0);
+  } finally { ctx.close && ctx.close(); }
+}
+const tnum = (t, ks) => { for (const k of ks) if (typeof t[k] === 'number') return t[k]; return null; };
+document.getElementById('go').onclick = async () => {
+  out.textContent = '';
+  if (!TilawaQL.consented()) TilawaQL.consent();
+  log('loading model…');
+  const m = await TilawaQL.open((a, b) => {});
+  log('model ' + m.version + ' heads ' + JSON.stringify(m.heads || m.headNames || null));
+  for (const [code, label] of CLIPS) {
+    try {
+      const blob = await (await fetch('audio/' + code + '.mp3')).blob();
+      const s = m.session({ sampleRate: 16000, heads: ['log_probs', 'attr_tafkheem'], context: m.defaultContext });
+      s.push(await samples(blob));
+      const h = await s.finish(), A = h.get('attr_tafkheem'), d = h.decoded();
+      const names = A.classNames || A.labels || null;
+      const sm = (f) => { const o = f * A.classes, ex = []; let z = 0; for (let c = 0; c < A.classes; c++) { const e = Math.exp(A.values[o + c]); ex.push(e); z += e; } return ex.map(e => e / z); };
+      log(`\n${code}  ${label}  frames=${A.frames} classes=${A.classes} ${names ? JSON.stringify(names) : ''}  heard: ${d.text}`);
+      const toks = d.words.flatMap(w => w.tokens), first = toks[0] || {};
+      if (code === CLIPS[0][0]) log('token keys: ' + Object.keys(first).join(','));
+      const dur = s && h.duration || null;
+      for (const t of toks) {
+        let a = tnum(t, ['start', 'begin', 't0', 'startTime', 'from']), b = tnum(t, ['end', 't1', 'endTime', 'to']);
+        if (a === null) continue;
+        if (b === null || b <= a) b = a + 0.06;
+        // seconds or ms? if larger than clip, assume ms
+        if (a > 60) { a /= 1000; b /= 1000; }
+        const f0 = Math.max(0, Math.floor(a / 0.02)), f1 = Math.min(A.frames - 1, Math.max(f0, Math.ceil(b / 0.02)));
+        const acc = new Array(A.classes).fill(0); let n = 0;
+        for (let f = f0; f <= f1; f++) { sm(f).forEach((p, c) => acc[c] += p); n++; }
+        log(`  ${String(t.name).padEnd(4)} ${a.toFixed(2)}-${b.toFixed(2)}s  ` + acc.map(x => (x / n).toFixed(2)).join(' '));
+      }
+    } catch (e) { log(code + ' failed: ' + (e && (e.code || '') + ' ' + e.message)); }
+  }
+  log('\ndone');
+};
+</script></body></html>
