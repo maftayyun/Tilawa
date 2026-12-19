@@ -585,9 +585,9 @@ function tafkheemCheck(A, take, r) {
       if (light) flags.push({ k, e, read: 'light' });
     } else {
       let near = false; for (let j = k - 2; j <= k + 2; j++) if (j !== k && E[j] && E[j].heavy) near = true;
-      if (near) return;
+      if (near && TEST !== 'thick') return;
       const sp = span(toks[k].firstMs - 60, toks[k].lastMs);
-      const heavy = TEST === 'thick' ? e.kind !== 'letter' || k === E.findIndex(x => x && !x.heavy) : sp.n >= 2 && sp.h === sp.n;
+      const heavy = TEST === 'thick' ? e.kind !== 'letter' : sp.n >= 2 && sp.h === sp.n;   // thick: test only, as if a light ر or لفظ الجلالة were read heavy
       checked.push({ k, e, h: sp.h, n: sp.n });
       if (heavy) flags.push({ k, e, read: 'heavy' });
     }
