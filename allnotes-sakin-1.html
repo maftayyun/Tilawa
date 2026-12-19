@@ -147,7 +147,7 @@ STEPS.splice(3, 0, { t: 'sum', early: 1 }); STEPS.splice(STEPS.length - 1, 0, { 
 const MINSH = ["L3-A1-02-W", "L3-A1-04-W", "L3-B1-03-W", "MN-L3-A1-01-W", "MN-L3-A2-01-Q", "MN-L3-B1-01-W"];
 const SHAKE = "ق ط ب ج د", SAY_SHAKE = "تهتزّ في مخرجها", SAY_STILL = "تثبت في مخرجها", O_SHAKE = "يهتزّ في مخرجه", O_STILL = "يثبت في مخرجه";
 if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
-  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + '"></iframe></div>';
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
   throw 0;
 }
 const app = document.getElementById('app');
