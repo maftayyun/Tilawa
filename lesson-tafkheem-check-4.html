@@ -715,7 +715,11 @@ function missedHTML() {
 // ---- the «اقرأ أنت» step ----
 let RD = null, backTo = false;
 function readOrder() { const m = missed(); return READ.filter(A => m[A.key]).concat(READ.filter(A => !m[A.key])); }
-function newRead() { RD = { order: readOrder(), k: 0, tries: 0, done: 0, v: null, mine: null }; }
+function newRead() {
+  RD = { order: readOrder(), k: 0, tries: 0, done: 0, v: null, mine: null };
+  const at = new URLSearchParams(location.search).get('ayah');   // test links: start on one ayah, e.g. ?test=thick&ayah=89:5
+  if (at && new URLSearchParams(location.search).get('test')) { const j = RD.order.findIndex(x => x.key === at); if (j > 0) RD.k = j; }
+}
 let rec = null; const mineAudio = new Audio();
 function readStep() {
   if (!RD) newRead();
