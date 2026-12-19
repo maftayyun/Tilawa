@@ -192,8 +192,8 @@ const Q_MADD = 'تُلفظ الأصوات المدّيّة الخالية من �
 const Q_NM = 'وصلًا؛ يُلفظ الحرف الأول الساكن في كل من نّ أو مّ زمن= حركتان، ويُلفظ الحرف الثاني المتحرك منهما بـــ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة؛ أي حركتان + حركة.';
 const BK = {
 "one": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب · القاعدة 1 · الحركة الواحدة</small><p class=\"bp\"><span class=\"b\">الحركة الواحدة= زمن نطق حرف واحد متحرك بالفتح،</span><br><span class=\"b\"> أو الضمّ،</span><br><span class=\"b\"> أو الكسر.</span></p></div></div>",
-"madd": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب · القاعدة 2 · الأصوات المدّيّة الخالية من الإشارات</small><p class=\"bp\"><span class=\"b\">ا- تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي):</span></p></div></div>",
-"nm": "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br> <span class=\"b\">يُلفظ</span> الحرف الأول الساكن في كل من <span class=\"br\">نّ</span> أو <span class=\"br\">مّ </span>زمن= حركتان،<br> و<span class=\"b\">يُلفظ</span> الحرف الثاني المتحرك منهما بـــ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة؛<br> أي حركتان + حركة.</p></div></div>"
+"madd": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب · القاعدة 2 · الأصوات المدّيّة الخالية من الإشارات</small><p class=\"bp\"><span class=\"b\">ا- تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي):</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">1- </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>بحرف متحرك(بالفتحة أو الضمة أو الكسرة)في نفس الكلمة أو في الكلمة التالية بزمن= حركتان.</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">2-أو </span><span class=\"b lq\">وقفًا</span><span class=\"b\"> عليها؛</span><br><span class=\"b\"> </span>في آخر الكلمات بزمن= حركتان:</p></div></div>",
+"nm": "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br> <span class=\"b\">يُلفظ</span> الحرف الأول الساكن في كل من <span class=\"br\">نّ</span> أو <span class=\"br\">مّ </span>زمن= حركتان،<br> و<span class=\"b\">يُلفظ</span> الحرف الثاني المتحرك منهما بـــ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة؛<br> أي حركتان + حركة.</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">- أمّا </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>على الحرف المشدد(<span class=\"br\">نّ</span> أو <span class=\"br\">مّ</span>) في نهاية الكلمات،<br> <span class=\"b\">يبقى</span> زمن لفظ الأول= حركتان،<br> ويسكّن الحرف الثاني <span class=\"b\">ويُلفظ</span> بزمن= حركة + بعض حركة :</p></div></div>"
 };
 const NAME = {"1": "الحركة الواحدة", "2": "الأصوات المدّيّة الخالية من الإشارات", "3": "(نّ - مّ المشددة)"};
 const TG = n => `القاعدة ${n} · ${NAME[n]}`;
@@ -381,9 +381,9 @@ function render() {
     ask(it, true);
   } else if (st.t === 'sum') {
     const rows = [
-      { w: 'بَ', t: 'القاعدة 1 · حرف متحرك: حركة', ex: `${R('صُ')}دُورِكُمۡ`, n: 1, code: 'MD-A-02-W' },
-      { w: 'بَا', t: 'القاعدة 2 · صوت مدّيّ: حركتان', ex: `صُ${R('دُو')}رِكُمۡ`, n: 2, code: 'MD-A-02-W' },
-      { w: 'بَا + بَ', t: 'القاعدة 3 · نّ أو مّ: 3 حركات', ex: `ٱلۡجَ${R('نَّ')}ةَ`, n: 3, code: 'MN-L3-D-01-W' },
+      { w: 'بَ', t: `${TG(1)}: حرف متحرك، حركة`, ex: `${R('صُ')}دُورِكُمۡ`, n: 1, code: 'MD-A-02-W' },
+      { w: 'بَا', t: `${TG(2)}: صوت مدّيّ، حركتان`, ex: `صُ${R('دُو')}رِكُمۡ`, n: 2, code: 'MD-A-02-W' },
+      { w: 'بَا + بَ', t: `${TG(3)}: نّ أو مّ، 3 حركات`, ex: `ٱلۡجَ${R('نَّ')}ةَ`, n: 3, code: 'MN-L3-D-01-W' },
     ];
     shell(st.early ? 'خلاصة الدرس قبل التفصيل' : 'الخلاصة', `<small class="sl">من المعلّم: تلخيص قواعد الكتاب، ونصّ كل قاعدة في خطوتها</small><h2>ثلاثة أطوال تقيسها بصوتك</h2>
       <div class="sum">${rows.map(r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t}</div>
