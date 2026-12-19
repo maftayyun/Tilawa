@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · الأصوات المدّيّة (كل الملاحظات)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KFGQPC Hafs';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+:root{--nx:#1565C0;--paper:#FBF3E2;--card:#FFFDF7;--ink:#2B2118;--soft:#6B5D4C;--line:#E6D8BC;--red:#A8231D;--gold:#C9A24A;--gold2:#8A6A1E;--ok:#2F6B3A;--okbg:#E5F0E2;--no:#8A5A12;--nobg:#F6E7C8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+.top{padding:12px 18px 6px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.top .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.top .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.body{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.2px}
+h1{font-size:26px;line-height:1.35}
+h2{font-size:19px;line-height:1.45;font-weight:600}
+p.lead{color:var(--soft)}
+.q{font-family:'KFGQPC Hafs',serif;font-weight:400}
+.r{color:var(--red);text-shadow:0 0 3px rgba(168,35,29,.55),0 0 9px rgba(168,35,29,.35),0 0 16px rgba(168,35,29,.18)}
+.hit{border-bottom:2px solid var(--gold);padding-bottom:1px}
+.quote{background:var(--card);border-right:4px solid var(--gold);border-radius:6px;padding:10px 12px;font-size:15px}
+.quote small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.cards.two{flex-direction:row}
+.cards.two .card{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card .w{font-size:44px;line-height:1.5}
+.card .lab{font-size:13px;color:var(--soft)}
+.card .form{font-size:15px;color:var(--soft)}
+.card .form .q{font-size:30px;color:var(--ink)}
+.glyphs{font-size:40px;letter-spacing:10px;text-align:center;font-family:'KFGQPC Hafs',serif}
+button{font:inherit;cursor:pointer}
+.play{border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:6px 16px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.play.on{background:var(--gold);color:#3A2306}
+.play::before{content:'';width:0;height:0;border-right:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.opts{display:flex;gap:10px}
+.opt{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--nobg)}
+.fb b{display:block;font-size:16px}
+.said{font-size:28px;line-height:2;text-align:center}
+.ayah.said{font-size:30px}
+.fb .q,.ol .q,.note .q,.quote .q{font-size:1.45em;line-height:1.3}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;line-height:2.4}
+.ayah button{border:0;background:none;font-family:'KFGQPC Hafs',serif;font-size:27px;color:var(--ink);padding:0 3px;border-radius:6px}
+.ayah button.ok{background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}
+.ayah button.no{background:var(--nobg);box-shadow:0 0 0 2px var(--no)}
+.ayah button:disabled{cursor:default}
+.ol{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none;counter-reset:s}
+.ol li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:none}
+.ol li.in{display:block}
+.ol li b{color:var(--gold2)}
+.rec{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.rec .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.recb{border:0;background:var(--ink);color:var(--paper);border-radius:22px;padding:8px 18px;font-weight:600}
+.recb.live{background:#5B4A35}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tr .tw{font-size:28px;line-height:1.7;min-width:30%}
+.tr .tf{flex:1;font-size:13px;color:var(--soft)}
+.tr .tf .q{font-size:22px;color:var(--ink)}
+.tr .play{padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--soft)}
+.foot{position:sticky;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 75%,rgba(251,243,226,0))}
+.next{width:100%;border:0;border-radius:12px;background:var(--gold);color:#3A2306;font-size:18px;font-weight:700;padding:14px}
+.next:disabled{opacity:.4}
+.end .score{font-size:40px;font-weight:700;text-align:center}
+.fr{display:flex;justify-content:center;padding:20px;background:#555;min-height:100vh}
+.fr iframe{width:360px;height:640px;border:0;background:#fff}
+.said-p[hidden]{display:none}
+
+.opt.gone{display:none}
+.bd i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .08s}
+.bd i.on{background:var(--gold)}
+.bd i.gap{margin-inline-start:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rl{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.rl .sy{font-family:'KFGQPC Hafs',serif;font-size:30px;min-width:96px;text-align:center}
+.rl .mid{flex:1;display:flex;flex-direction:column;gap:2px;align-items:center}
+.rl .lab{font-size:13px;color:var(--soft)}
+.rl .recb{padding:6px 12px;font-size:14px}
+.tgt{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:40px}
+.opts.three{flex-direction:column}
+.cards.two .card .play{margin-top:2px}
+.rl .bd{gap:4px;flex-wrap:nowrap}
+.rl .bd i{width:13px;height:13px;flex:none}
+.rl .bd i.gap{margin-inline-start:8px}
+.rl .sy{min-width:76px;font-size:27px}
+.rl .recb{flex:none}
+.said-p{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.said-p{scroll-margin-bottom:88px} /* sample-mushaddad-1: keep the replay button above the sticky التالي */
+/* sample-mushaddad-2: both letters of the shadda, each with its time, on full-width lines under the word */
+.tr.fl{flex-wrap:wrap}
+.tr.fl .tw{flex:1}
+.tr.fl .tf{order:3;flex-basis:100%;padding-bottom:4px}
+.tr.fl .tf .ln{display:block;white-space:nowrap}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum .sr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sum .sr .w{font-family:'KFGQPC Hafs',serif;font-size:28px;grid-row:span 2;min-width:92px;text-align:center}
+.sum .sr .t{font-size:15px;font-weight:700}
+.sum .sr .x{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sum .sr .x .q{font-size:24px}
+.sum .sr .play{padding:4px 10px;font-size:13px}
+.opt.gone{display:none}
+.opts .opt{font-size:16px;padding:12px 4px}
+.aid{background:#F3EBDA;border:1px dashed var(--gold);border-radius:6px;padding:8px 12px;font-size:14px}
+.sum .sl{display:block;font-size:12px;color:var(--gold2);font-weight:600}
+.aid small{display:block;font-size:12px;color:var(--gold2);font-weight:600;margin-bottom:2px}
+.cards.two .card .lab{font-weight:600}
+.tr .tf{font-size:13px}
+.sum{gap:6px}
+.sum .sr{padding:5px 8px;gap:0 8px}
+.sum .sr .w{font-size:20px;min-width:66px}
+/* sample-raa-2: summary rows stack (label, rule, then example) so the rule text never runs into the example */
+.sum .sr{grid-template-columns:1fr}
+.sum .sr .w{grid-row:auto;min-width:0;text-align:right;font-family:inherit;font-size:15px;font-weight:700;color:var(--gold2)}
+.sum .sr .x .q{font-size:22px;line-height:1.5}
+.sum .sr .t{font-size:13px;line-height:1.5}
+.cards.two .play{white-space:nowrap;font-size:13px;padding:6px 8px}
+/* the pairs step (added in sample 3) */
+.prs{display:flex;flex-direction:column;gap:5px}
+.pbx{border:1.5px solid var(--gold);border-radius:12px;background:var(--card);padding:4px 6px 5px;display:flex;flex-direction:column;gap:4px}
+.pbx .two{display:flex;align-items:stretch;gap:4px}
+.pbx .hf{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:1px 6px 3px;transition:background .2s}
+.pbx .hf.now{background:#F3E2B8}
+.pbx .lb{display:block;font-size:12px;font-weight:600;color:var(--soft);line-height:1.2;margin-bottom:7px}
+.pbx .row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pbx .w{font-size:26px;line-height:1.3;white-space:nowrap}
+.pbx .ar{align-self:center;color:var(--gold2);font-size:18px}
+.pbx .play.ic{padding:2px 9px;font-size:15px;gap:5px}
+.pbx.stk .row{flex-direction:column;align-items:center;gap:3px}
+.pbx.stk .w{font-size:24px}
+.pbx.stk .lb{text-align:center}
+.pbx .both{align-self:stretch;justify-content:center;padding:1px 10px;font-size:13px}
+/* raa lesson (sample-raa-1) */
+.tr.s{flex-wrap:wrap;justify-content:space-between;padding:4px 10px 6px;row-gap:0}
+.tr.s .tw{flex-basis:100%;text-align:center;font-size:24px;line-height:1.7;min-width:0}
+.tr.s .tf{text-align:right}
+.play.tmp{border-style:dashed}
+.nc{font-size:12px;color:var(--soft);border:1px dashed var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.quote ul{margin:2px 0 0;padding-inline-start:18px;font-size:14px}
+.opts.l2 .opt{font-size:17px}
+.opt .q{font-size:1.4em;line-height:1}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lk{display:grid;place-items:center;min-height:48px;border-radius:24px;text-decoration:none;font:600 15px 'IBM Plex Sans Arabic',sans-serif;border:1.5px solid #C9A24A;color:inherit}
+.lk.main{background:#2E2A1A;color:#F6EAD0;border-color:#2E2A1A}
+/* sample-mushaddad-1: static time beads (a half bead for «بعض حركة») and the split of a shadda letter */
+.bd{display:flex;gap:5px;justify-content:center;align-items:center;min-height:18px;direction:rtl}
+.bd i{width:16px;height:16px;border-radius:50%;background:var(--gold);flex:none}
+.bd i.h{width:8px;border-radius:8px 0 0 8px}
+.bd i.gap{margin-inline-start:12px}
+.bd.sm i{width:12px;height:12px}
+.bd.sm i.h{width:6px;border-radius:6px 0 0 6px}
+.bd.sm i.gap{margin-inline-start:8px}
+.tm{display:flex;justify-content:center;gap:18px;align-items:flex-start}
+.tm .seg{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tm .seg .q{font-size:34px;line-height:1.5}
+.tm .seg small{font-size:12px;color:var(--soft)}
+.tm .pl{align-self:center;font-size:20px;color:var(--gold2)}
+.mid2{font-size:14px;color:var(--soft);text-align:center}
+.pbx .bd{margin-top:2px}
+/* sample-muarra-1: a book row with its وصلًا and وقفًا lines under the word */
+.tr.r2{flex-direction:column;align-items:stretch;gap:0;padding:4px 10px 6px}
+.tr.r2 .tw{text-align:center;font-size:27px;line-height:1.7;min-width:0}
+.r2 .l2{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:2px}
+.r2 .l2 .k{font-size:12px;color:var(--soft);width:36px;flex:none}
+.r2 .l2 .f{flex:1;min-width:0;font-size:20px;line-height:1.7;white-space:nowrap}
+.r2 .l2 .f.tx{font-family:inherit;font-size:13px;color:var(--soft)}
+.r2 .l2 .play{padding:3px 9px;font-size:12px;flex:none;white-space:nowrap}
+.r2 .l2 .nc{flex:none}
+.opts.three .opt{text-align:center}
+.mk{display:flex;gap:10px}
+.mk .card{flex:1}
+.mk .card .w{font-size:40px}
+.quote ol{margin:4px 0 0;padding-inline-start:20px;font-size:14px}
+.quote ol li{margin-bottom:2px}
+.quote ol li{margin-bottom:8px}
+.ex1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.ex1 .q{font-size:1.6em;line-height:1.3}
+.ex1 .play{flex:none}
+.sum .sh{font-size:16px;margin:4px 0 0;color:var(--gold2)}
+.nx{color:var(--nx);text-shadow:0 0 3px rgba(21,101,192,.55),0 0 9px rgba(21,101,192,.35),0 0 16px rgba(21,101,192,.18)}
+.r2.lw .l2 .k{width:62px;font-size:11.5px;line-height:1.3}
+.foot{display:flex;gap:8px}
+.foot .next{flex:1;width:auto}
+.prev{flex:none;width:28%;border:1px solid var(--gold);background:var(--paper);color:var(--gold2);border-radius:12px;font-size:15px;font-weight:700;padding:14px 6px}
+.r2.lw .l2 .k{width:54px;font-size:11px}
+.r2.lw .l2 .f{font-size:18px}
+.r2.lw .l2{gap:4px}
+.r2.lw .l2 .f.tx{font-size:13px}
+
+/* allnotes: the book's text in cards (way 3 of sample-munawwana-format-2): text unchanged, a new line at each comma,
+   «وصلًا» green, «وقفًا» brown, the book's bold and red kept */
+:root{--bred:#C00000;--waqf:#9A4A0E;--wasl:#2F6B3A;--nx:#1565C0}
+.bk{display:flex;flex-direction:column;gap:8px}
+.bc{background:var(--card);border-radius:8px;padding:7px 11px 8px;border:1px solid var(--line);border-right-width:5px;font-size:15px;line-height:1.85}
+.bc .bl{display:block;font-size:12px;color:var(--soft);font-weight:600;line-height:1.5}
+.bc.c-def{border-right-color:var(--gold)}
+.bc.c-wasl{border-right-color:var(--wasl)}
+.bc.c-wasl .bl{color:var(--wasl)}
+.bc.c-waqf{border-right-color:var(--waqf)}
+.bc.c-waqf .bl{color:var(--waqf)}
+.bc.c-foot{border-style:dashed;border-right-style:solid;border-right-color:var(--line);font-size:14px}
+.bc.c-tbl{border-right-color:var(--line);font-size:14px}
+.bc .bp{margin:0}
+.bc .bp+.bp{margin-top:6px}
+.bc .bp.h{font-size:16px}
+.bc .bp.sep{border-top:1px dashed var(--line);padding-top:4px}
+.bk .b{font-weight:700}
+.bk .br{color:var(--bred)}
+.bk .lw{color:var(--wasl)}
+.bk .lq{color:var(--waqf)}
+.bk .wh{color:transparent}
+.nx{color:var(--nx);text-shadow:0 0 3px rgba(21,101,192,.55),0 0 9px rgba(21,101,192,.35),0 0 16px rgba(21,101,192,.18)}
+/* allnotes-madd-1: rows whose joined form is long wrap; a word line with its clip; 2 or 4 or 6; four answers */
+.tr.r2.mx .l2 .f{white-space:normal}
+.tr.r2.mx .l2 .k{width:54px;font-size:11px;line-height:1.3}
+.tp{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tp .tw{flex:1}
+.alt{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.opts.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tr .tf .p{font-family:'KFGQPC Hafs',serif;font-size:22px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// allnotes-madd-1.html (preview, linked from no page): the book chapter «الأصوات المدّيّة» (book paragraphs 1270-1554), in the
+// new-lesson pattern of allnotes-muarra-1.html, with every note he accepted (Dec 19): the book's rule text exactly as in the docx,
+// in the card layout he chose (definition / الوصل / الوقف / حاشية); each rule's tag = its number (the book's order) + its full name:
+// the book's own name for it where it gives one (مدّ طبيعي، الصِّلة الصغرى ...), else its heading, else its own sentence, word for word;
+// the book's table heads «من جدول الكتاب» cell by cell; red = the صوت مدّي, blue = the next letter only where the rule looks at it
+// (rules 1, 3, 4, 5, 9, 10, 11, 12); a short rules summary early (steps 4-5) and again at the end, under «في الوصل» / «في الوقف»;
+// teacher lines labelled «من المعلّم، للتقريب»; no "not from the book" label anywhere (his edit); no done mark is set from this preview.
+// Clips: the course data's codes for each book word (lesson.html, chapter madd). Al-Minshawi's cuts play as «المنشاوي»; every other
+// voice (the author's stop forms and a few joined forms) as «تسجيل مؤقّت»; «بلا تسجيل» where the course has no clip.
+// Exercises (guess, find, checks): words not in the book, each a whole ayah of al-Minshawi (audio/ayah/SSSAAA.mp3), its text from the
+// repo's AYAT data; each answer follows from the book's rules alone. Built by /home/claude/scripts/build_madd.py.
+const R = s => `<span class="r">${s}</span>`;
+const NX = s => `<span class="nx">${s}</span>`;   // the letter after the red one, where the rule looks at it
+const H = s => `<span class="hit">${s}</span>`;
+const AID = '<div class="aid"><small>من المعلّم، للتقريب</small>';
+const BK = {
+"def": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\">ٱ<span class=\"b\">لأصوات المدّيّة</span></p><p class=\"bp\"><span class=\"b\">الأصوات المدية هي:</span></p><p class=\"bp\"><span class=\"b\">- الألف:</span><br> (<span class=\"b\">ـا - ا - ـَي</span> ) يسبقها حرف متحرك بالفتحة.</p><p class=\"bp\"><span class=\"b\">- الواو :</span><br> (<span class=\"b\">ـُو- و - و</span>) يسبقها حرف متحرك بالضمة.</p><p class=\"bp\"><span class=\"b\">- اليا:</span><br> (<span class=\"b\">ـِيـ - ۦ - ـِي</span>) يسبقها حرف متحرك بالكسرة.</p></div></div>",
+"rasm": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp\"><span class=\"b\">رسمًا:</span><br><span class=\"b\"> تأتي الأصوات المدّيّة  (الألف - الواو - اليا )إمّا :</span></p><p class=\"bp\"><span class=\"b\">خالية من الإشارات</span></p><p class=\"bp\"><span class=\"b\">أو فوقها إحدى الإشارات:</span></p><p class=\"bp\"><span class=\"b\">الألف :</span><br><span class=\"b\"> (</span><span class=\"b br\"> ْ</span><span class=\"b\">) (</span><span class=\"b br\"> ۠</span><span class=\"b\">) ( ۬) (</span><span class=\"b br\"> ٓ</span><span class=\"b\">)</span></p><p class=\"bp\"><span class=\"b\">الواو :</span><br><span class=\"b\"> (</span><span class=\"b br\"> ْ</span><span class=\"b\">)  (</span><span class=\"b br\"> ٓ</span><span class=\"b\">)</span></p><p class=\"bp\"><span class=\"b\">اليا :</span><br><span class=\"b\"> (</span><span class=\"b br\"> ْ</span><span class=\"b\">)  (</span><span class=\"b br\"> ٓ</span><span class=\"b\">)</span></p><p class=\"bp\">ولكل واحدة من هذه الإشارات دلالة ودور في ضبط اللفظ،<br> وزمن اللفظ عند الوصل،<br> أو الوقف<span class=\"b\">.</span></p></div></div>",
+"r1": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">أولا - الأصوات المدّيّة الخالية من الإشارات</span></p><p class=\"bp\"><span class=\"b\">ا- تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(وصلًا أو وقفًا)(مدّ طبيعي):</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">1- </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>بحرف متحرك(بالفتحة أو الضمة أو الكسرة)في نفس الكلمة أو في الكلمة التالية بزمن= حركتان.</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">2-أو </span><span class=\"b lq\">وقفًا</span><span class=\"b\"> عليها؛</span><br><span class=\"b\"> </span>في آخر الكلمات بزمن= حركتان:</p></div></div>",
+"r2": "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">ب- تُلفظ الأصوات المدّيّة الخالية من الإشارات بزمن= حركتان(الصِّلة الصغرى) </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> فتُلفظ</span> <span class=\"b br\">ۥ – ۦ </span>الخالية من الإشارات بعد حرف(ـه)بزمن= حركتان</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">- أما </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> على حرف(ـه)؛</span><br><span class=\"b\"> تُحذف</span> <span class=\"b br\">ۥ – ۦ</span><span class=\"br\"> </span><span class=\"b\">ويُلفظ</span> حرف(ـه)بالتّسكين بزمن= حركة + بعض حركة:</p></div></div>",
+"r3": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">ج- </span><span class=\"b lq\">وقفًا</span></p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">- تُلفظ</span> الأصوات المدّيّة الخالية من الإشارات الرسم قبل الأخير في الكلمات- بزمن= 2 أو 4 أو 6 حركة (مدّ العارض للسكون) -جوازًا حسب اختيار القارئ- عند الوقف على الحرف الذي يليها بالتّسكين:</p></div></div>",
+"r4": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">ج- </span><span class=\"b lq\">وقفًا</span></p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\">2- <span class=\"b\">يلفظ</span> الحرف(واو)أو الحرف(يا)الساكنين الرسم قبل الأخير في الكلمات بزمن=2 أو 4 أو 6 حركة – جوازًا حسب اختيار القارئ- عند الوقف على الحرف الذي يليها بالتّسكين:</p></div></div>",
+"r5": "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">د- </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> لا تُلفظ الأصوات المدّيّة الخالية من الإشارات إذا اتصلت بهمزة الوصل(ٱ)</span>.</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">أمّا </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> تُلفظ</span> <span class=\"b\">الأصوات المدّيّة الخالية من الإشارات </span>بزمن= حركتان(مدّ طبيعي) عند الوقف عليها<span class=\"b\"> </span>نهاية الكلمات<span class=\"b\">:</span></p></div></div>",
+"r6": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">ثانيا- الأصوات المدّيّة فوقها إحدى الإشارات:</span> <span class=\"b\">(</span><span class=\"b br\"> ْ</span><span class=\"b\">)(</span><span class=\"b br\"> ۠</span><span class=\"b\">)( ۬)(</span><span class=\"b br\"> ٓ</span><span class=\"b\">)</span></p><p class=\"bp h\"><span class=\"b\">ا- إشارة الصفر المستدير (</span><span class=\"b br\">ْ </span><span class=\"b\">) للألف - الواو - اليا</span></p><p class=\"bp\">- <span class=\"b\">لا تُلفظ</span> الأصوات المدّيّة وفوقها الصفر المستدير<span class=\"b\">(</span><span class=\"b br\"> ْ</span><span class=\"b\">) </span>وصلًا أو وقفًا:</p></div></div>",
+"r7": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">ب- إشارة الصفر المستطيل (</span><span class=\"b br\">ا۠</span><span class=\"b\">) للألف فقط</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">- </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> لا تُلفظ</span> الألف وفوقها إشارة الصفر المستطيل<span class=\"b\">(</span><span class=\"b br\">ا۠</span><span class=\"b\">)</span></p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">أما </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br> <span class=\"b\">تُلفظ</span> الألف خالية من إشارة الصفر المستطيل بزمن= حركتان (مدّ طبيعي) :</p></div></div>",
+"r8": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">ج- إشارة (ا۬)  للألف فقط</span></p><p class=\"bp\"><span class=\"b\">- يلفظ</span> بزمن=حركة؛<br> صوت بين الهمزة والهاء(التسهيل)موضع<span class=\"b\">(ا</span><span class=\"b br\">۬</span><span class=\"b\">) </span>في{ءَا۬عۡجَمِيّٞ }،<br><span class=\"b\"> </span>وهي الكلمة الوحيدة التي وردت على هذه الحال في رواية حفص عن عاصم.</p></div></div>",
+"r9": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">د- إشارة المدّ (</span><span class=\"b br\">ٓ </span><span class=\"b\">) للألف- الواو- اليا</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> تُلفظ</span> الأصوات المدّيّة فوقها إشارة المدّ <span class=\"b\">(</span><span class=\"b br\">ٓ </span><span class=\"b\">) </span>بزمن=4 حركات في الحالات التالية:</p><p class=\"bp\"><span class=\"b\">1- </span>في وسط الكلمة <span class=\"lw\">وصلًا</span> بحرف الهمزة (مدّ واجب متصل).</p></div></div>",
+"r10": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">د- إشارة المدّ (</span><span class=\"b br\">ٓ </span><span class=\"b\">) للألف- الواو- اليا</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> تُلفظ</span> الأصوات المدّيّة فوقها إشارة المدّ <span class=\"b\">(</span><span class=\"b br\">ٓ </span><span class=\"b\">) </span>بزمن=4 حركات في الحالات التالية:</p><p class=\"bp\"><span class=\"b\">2- </span>إذا جاءت مرسومة نهاية كلمة،<br> واتصلت بما بعدها من كلمات تبتدئ بحرف الهمزة(مدّ جائز منفصل).</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">-أمّا </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>على أحد الأصوات المدّيّة التي فوقها إشارة المدّ <span class=\"b\">(</span><span class=\"b br\">ٓ </span><span class=\"b\">) </span>في نهاية الكلمات،<br> <span class=\"b\">تُلغى</span> إشارة المدّ،<br> <span class=\"b\">وتُلفظ</span> الأصوات المدّيّة خالية بزمن= حركتان(مدّ طبيعي):</p></div></div>",
+"r11": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">د- إشارة المدّ (</span><span class=\"b br\">ٓ </span><span class=\"b\">) للألف- الواو- اليا</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">- تُلفظ </span><span class=\"br\">ۥٓ - ۦٓ</span><span class=\"b\"> بزمن=4 حركات </span>(صلة كبرى)<span class=\"b\"> </span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>إذا اتصلت(ـه)التي تسبق <span class=\"br\">ۥٓ - ۦٓ</span><span class=\"b\"> </span>بحرف الهمزة في الكلمة التي تليها.</p></div><div class=\"bc c-waqf\"><small class=\"bl\">الوقف</small><p class=\"bp\"><span class=\"b\">-أمّا </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>على حرف(ـه)<span class=\"b\">تُحذف</span> الأصوات المدّيّة مع إشارة المدّ،<br> <span class=\"b\">ويُلفظ</span> حرف(ـه)بالتّسكين،<br> وبزمن= حركة+ بعض حركة،<br> وتراعى صفة حرف(ـه) بالثبات:</p></div></div>",
+"r12": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">د- إشارة المدّ (</span><span class=\"b br\">ٓ </span><span class=\"b\">) للألف- الواو- اليا</span></p></div><div class=\"bc c-wasl\"><small class=\"bl\">الوصل</small><p class=\"bp\"><span class=\"b\">- تُلفظ الأصوات المدّيّة التي</span><span class=\"b br\"> </span><span class=\"b\">فوقها إشارة المدّ(</span><span class=\"b br\">ٓ </span><span class=\"b\">)في الكلمات(وسطها) بزمن=6 حركات(مدّ لازم كلمي) </span><span class=\"b lw\">وصلًا</span> بحرف مشدد(مدّ لازم كلمي مُثقل)،<br> <span class=\"b\">أو </span>إذا اتصلت بحرف فوقه السكون(مدّ لازم كلمي مخفف)<span class=\"b\">.</span></p></div><div class=\"bc c-foot\"><small class=\"bl\">حاشية</small><p class=\"bp\"><span class=\"b\">* {ءَ</span><span class=\"b br\">آ</span><span class=\"b\">لذَّكَرَيۡنِ}</span>(لـ)الخالية من الحركات(المعرّاة)لا تُلفظ لاتصالها بـ (ذَّ)<span class=\"br\"> </span>وهكذا تكون(<span class=\"br\">آ</span>)متصلةً بالحرف المشدد(لفظًا)،<br> وتُلفظ(<span class=\"br\">آ</span>) بزمن=6 حركات .</p></div></div>",
+"r13": "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">د- إشارة المدّ (</span><span class=\"b br\">ٓ </span><span class=\"b\">) للألف- الواو- اليا</span></p><p class=\"bp\"><span class=\"b\">- الحروف في بدايات السور (بأسمائها التي يتوسطها صوت مدّيّ)،</span><br><span class=\"b\"> والتي فوقها إشارة المدّ(</span><span class=\"b br\">ٓ</span><span class=\"b\">) حصرًا،</span><br><span class=\"b\"> تُلفظ بزمن= 6 حركات:</span></p></div><div class=\"bc c-foot\"><small class=\"bl\">حاشية</small><p class=\"bp\"><span class=\"b\">*</span><span class=\"b br\">ا</span><span class=\"b\">لٓمٓ :</span><br><span class=\"b\"> </span><span class=\"b br\">ا</span><span class=\"b\"> </span>(أَلِفۡ) لا مدّ فيها.</p><p class=\"bp\"><span class=\"br\">*</span> تُلفظ(<span class=\"br\">ن</span>)في ع<span class=\"br\">َيـ</span>ٓ<span class=\"br\">ن </span>وفي  سِـ<span class=\"br\">يـ</span>ٓ<span class=\"br\">ن</span>  بزمن= حركتان(وصلًا)</p><p class=\"bp\"><span class=\"br\">*</span> تُلفظ(<span class=\"br\">م</span>) في ل<span class=\"br\">ـا</span>ٓ<span class=\"br\">م  </span>بزمن= حركتان(وصلًا)</p></div></div>",
+"h1": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span> في نفس الكلمة<br>تُلفظ بزمن= حركتان</p><p class=\"bp sep\"><span class=\"lw\">وصلًا</span> مع الكلمة التالية<br>تُلفظ بزمن= حركتان</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span> عليها<br>تُلفظ بزمن= حركتان</p></div></div>",
+"h2": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>  تُلفظ <span class=\"br\"> </span><span class=\"b br\">ۥ – ۦ</span><br>بزمن= حركتان</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span>  بالتّسكين<br>بزمن= حركة + بعض حركة</p></div></div>",
+"h3": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span><br>تُلفظ بزمن= حركتان</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span> بالتّسكين للحرف الذي يليها<br>تلفظ بزمن=( 2 أو 4 أو 6) حركات</p></div></div>",
+"h4": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span> تُلفظ (ـيۡـ) أو (وۡ)<br>بزمن= حركة + بعض حركة</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span><br>بزمن = ( 2 أو 4 أو 6) حركة</p></div></div>",
+"h5": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>  بهمزة الوصل <span class=\"b\">ٱ</span><br>لا تُلفظ</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span> عليها<br>تُلفظ بزمن= حركتان</p></div></div>",
+"h6": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\">لا تُلفظ   <span class=\"br\">اْ</span><br>لا تُلفظ   <span class=\"br\">وْ</span><br>لا تُلفظ  <span class=\"br\">يْـ  ـيْـ</span></p></div></div>",
+"h7": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span><br>لا تُلفظ (<span class=\"br\">ا۠</span>)</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span><br>تُلفظ <span class=\"br\">ـا</span> بزمن= حركتان</p></div></div>",
+"h9": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span> وسط الكلمة<br>بزمن= 4 حركات</p></div></div>",
+"h10": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span> بين كلمتين<br>بزمن= 4 حركات</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span></p></div></div>",
+"h11": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>  تُلفظ <span class=\"br\">  ۥٓ - ۦٓ</span><br>بزمن=4 حركات</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span> بالتّسكين<br>بزمن= حركة + بعض حركة</p></div></div>",
+"h12": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span><br>تُلفظ بزمن=6 حركات</p></div></div>",
+"h13": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\">تُلفظ بزمن= حركتان</p><p class=\"bp sep\">تُلفظ  بزمن= 6 حركات</p></div></div>"
+};
+const NAME = {"1": "مدّ طبيعي", "2": "الصِّلة الصغرى", "3": "مدّ العارض للسكون", "4": "يلفظ الحرف(واو)أو الحرف(يا)الساكنين الرسم قبل الأخير في الكلمات بزمن=2 أو 4 أو 6 حركة – جوازًا حسب اختيار القارئ- عند الوقف على الحرف الذي يليها بالتّسكين", "5": "وصلًا؛ لا تُلفظ الأصوات المدّيّة الخالية من الإشارات إذا اتصلت بهمزة الوصل(ٱ)", "6": "إشارة الصفر المستدير (ْ ) للألف - الواو - اليا", "7": "إشارة الصفر المستطيل (ا۠) للألف فقط", "8": "إشارة (ا۬) للألف فقط", "9": "مدّ واجب متصل", "10": "مدّ جائز منفصل", "11": "صلة كبرى", "12": "مدّ لازم كلمي", "13": "الحروف في بدايات السور (بأسمائها التي يتوسطها صوت مدّيّ)، والتي فوقها إشارة المدّ(ٓ) حصرًا، تُلفظ بزمن= 6 حركات"};   // each rule's full name, from the book
+const TG = (n, part) => `القاعدة ${n} · ${NAME[n]}${part ? ` (${part})` : ''}`;
+const ROWS = {"A": [{"w": "صُدُ<span class=\"r\">و</span><span class=\"nx\">رِ</span>كُمۡ", "t": "وصلًا في نفس الكلمة", "c": "MD-A-01-W"}, {"w": "ءَ<span class=\"r\">ا</span><span class=\"nx\">دَ</span>مَ", "t": "وصلًا في نفس الكلمة", "c": "MD-A-04-W"}, {"w": "مَ<span class=\"r\">ا</span> <span class=\"nx\">فِ</span><span class=\"r\">ي</span> <span class=\"nx\">صُ</span>دُورِكُمۡ", "L": [{"k": "وصلًا", "f": "مَ<span class=\"r\">ا</span>فـِ<span class=\"r\">ي</span>صُدُورِكُمۡ", "c": "MD-A-02-W", "tx": false}, {"k": "وقفًا", "f": "مَا", "c": "P:MD-A-02-Q", "tx": false}, {"k": "وقفًا", "f": "فـِي", "c": null, "tx": false}]}, {"w": "وَٱسۡجُدِ<span class=\"r\">ي</span> <span class=\"nx\">وَ</span>ٱرۡكَعِ<span class=\"r\">ي</span> <span class=\"nx\">مَ</span>عَ", "L": [{"k": "وصلًا", "f": "وَٱسۡجُدِ<span class=\"r\">ي</span>وَٱرۡكَعـِ<span class=\"r\">ي</span>مَعَ", "c": "MD-A-05-W", "tx": false}, {"k": "وقفًا", "f": "وَٱسۡجُدِي", "c": "P:MD-A-05-Q", "tx": false}, {"k": "وقفًا", "f": "وَٱرۡكَعـِي", "c": "P:MD-A-06-Q", "tx": false}]}], "B": [{"w": "عِندَهُ<span class=\"r\">ۥ</span> مِن", "L": [{"k": "وصلًا", "f": "عِندَهُ<span class=\"r\">و</span>مِنَ", "c": "MD-B-01-W", "tx": false}, {"k": "وقفًا", "f": "عِندَهُ ← هۡ ثبات", "c": "P:MD-B-01-Q", "tx": false}]}, {"w": "بِهِ<span class=\"r\">ۦ</span> جَمۡعًا", "L": [{"k": "وصلًا", "f": "بِهِ<span class=\"r\">ي</span>جَمۡعًا", "c": "MD-B-02-W", "tx": false}, {"k": "وقفًا", "f": "بِهِ ← ـهۡ ثبات", "c": "P:MD-B-02-Q", "tx": false}]}], "C": [{"w": "قَ<span class=\"r\">ا</span><span class=\"nx\">لَ</span> أَسَٰطِيرُ", "L": [{"k": "وصلًا", "f": "قَ<span class=\"r\">ا</span>لَأَسَٰطِيرُ", "c": "MD-C-01-W", "tx": false}, {"k": "وقفًا", "f": "قَ<span class=\"r\">ا</span>لۡ", "c": "P:MD-C-01-Q", "tx": false}]}, {"w": "أَسَٰطِ<span class=\"r\">ي</span><span class=\"nx\">رُ</span> ٱلۡأَوَّلِينَ١٥", "L": [{"k": "وصلًا", "f": "أَسَٰطِ<span class=\"r\">ي</span>رُلۡأَوَّلِينَ١٥", "c": "MN-MD-C-02-W", "tx": false}, {"k": "وقفًا", "f": "أَسَٰطِ<span class=\"r\">ي</span>رۡ", "c": "P:MD-C-02-Q", "tx": false}]}, {"w": "وَلَا يَسۡتَثۡنُ<span class=\"r\">و</span><span class=\"nx\">نَ</span> فَطَافَ", "L": [{"k": "وصلًا", "f": "وَلَا يَسۡتَثۡنُ<span class=\"r\">و</span>نَفَطَافَ", "c": "P:MD-C-03-W", "tx": false}, {"k": "وقفًا", "f": "يَسۡتَثۡنُ<span class=\"r\">و</span>نۡ١٨", "c": "MN-MD-C-03-Q", "tx": false}]}, {"w": "وَقَتَلَ دَاوُۥدُ جَالُ<span class=\"r\">و</span><span class=\"nx\">تَ</span>", "L": [{"k": "وصلًا", "f": "وَقَتَلَ دَاوُۥدُجَالُ<span class=\"r\">و</span>تَ", "c": "MN-MD-C-04-W", "tx": false}, {"k": "وقفًا", "f": "جَالُ<span class=\"r\">و</span>تۡ", "c": "P:MD-C-04-Q", "tx": false}]}], "D": [{"w": "وَٱلصَّ<span class=\"r\">يۡ</span><span class=\"nx\">فِ</span> ٢ فَلۡيَعۡبُدُواْ", "L": [{"k": "وصلًا", "f": "وَٱلصَّ<span class=\"r\">يۡ</span>فِفَلۡيَعۡبُدُواْ", "c": "P:MD-D-01-W", "tx": false}, {"k": "وقفًا", "f": "وَٱلصَّ<span class=\"r\">يۡ</span>فۡ ثبات", "c": "MN-MD-D-01-Q", "tx": false}]}, {"w": "خَ<span class=\"r\">وۡ</span><span class=\"nx\">فِۭ</span> ٤ بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ", "L": [{"k": "وصلًا", "f": "خَ<span class=\"r\">وۡ</span>فِمبِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ", "c": "P:MD-D-02-W", "tx": false}, {"k": "وقفًا", "f": "خَ<span class=\"r\">وۡ</span>فۡ ثبات", "c": "MN-MD-D-02-Q", "tx": false}]}], "E": [{"w": "ذَاقَ<span class=\"r\">ا</span> <span class=\"nx\">ٱ</span>لشَّجَرَةَ", "L": [{"k": "وصلًا", "f": "ذَاقَشَّجَرَةَ", "c": "MD-E-01-W", "tx": false}, {"k": "وقفًا", "f": "ذَاقَا - <span class=\"r\">ـا</span>", "c": "P:MD-E-01-Q", "tx": false}]}, {"w": "نَجۡزِ<span class=\"r\">ي</span> <span class=\"nx\">ٱ</span>لۡمُجۡرِمِيـنَ", "L": [{"k": "وصلًا", "f": "نَجۡزِلۡمُجۡرِمِيـنَ", "c": "MD-E-02-W", "tx": false}, {"k": "وقفًا", "f": "نَجۡزِي - <span class=\"r\">ـِي</span>", "c": "P:MD-E-02-Q", "tx": false}]}, {"w": "وَقَالُ<span class=\"r\">و</span>اْ <span class=\"nx\">ٱ</span>لۡحَمۡدُ", "L": [{"k": "وصلًا", "f": "وَقَالُلۡحَمۡدُ", "c": "P:MD-E-03-W", "tx": false}, {"k": "وقفًا", "f": "وَقَالُواْ - <span class=\"r\">ـُو</span>", "c": "P:MD-E-03-Q", "tx": false}]}, {"w": "عِيسـَ<span class=\"r\">ى</span> <span class=\"nx\">ٱ</span>بۡنَ", "L": [{"k": "وصلًا", "f": "عِيسَبۡنَ", "c": "MD-E-04-W", "tx": false}, {"k": "وقفًا", "f": "عِيسـَى - <span class=\"r\">ـَى</span>", "c": "P:MD-E-04-Q", "tx": false}]}, {"w": "قُلۡنَ<span class=\"r\">ا</span> <span class=\"nx\">ٱ</span>حۡمِلۡ", "L": [{"k": "وصلًا", "f": "قُلۡنَحۡمِلۡ", "c": null, "tx": false}, {"k": "وقفًا", "f": "قُلۡنَا - <span class=\"r\">ـا</span>", "c": "P:MD-E-05-Q", "tx": false}]}], "F": [{"w": "يَ<span class=\"r\">اْ</span>يۡـَٔسِ", "p": "يَيۡـَٔسِ", "c": null}, {"w": "أُ<span class=\"r\">وْ</span>لَـٰٓئِكَ", "p": "أُلَـٰٓئِكَ", "c": "MD-F-05-W"}, {"w": "أَفَإِ<span class=\"r\">يْ</span>ن", "p": "أَفَإِن", "c": null}, {"w": "مِ<span class=\"r\">اْ</span>ئَةَ", "p": "مِئَةَ", "c": "MN-MD-F-02-W"}, {"w": "يَـٰٓأُ<span class=\"r\">وْ</span>لِي", "p": "يَـٰٓأُلِي", "c": "MN-MD-F-06-W"}, {"w": "بِأَيۡ<span class=\"r\">يْ</span>دٖ", "p": "بِأَيۡدٖ", "c": "MD-F-08-W"}, {"w": "وُقِفُو<span class=\"r\">اْ</span>", "p": "وُقِفُو", "c": "MD-F-03-W"}, {"w": "لَأَ<span class=\"r\">اْ</span>ذۡبَحَنَّهُ", "p": "لَأَذۡبَحَنَّهُ", "c": "MD-F-04-W"}], "G": [{"w": "أَنَ<span class=\"r\">ا۠</span> رَبُّكُمُ", "L": [{"k": "وصلًا", "f": "أَنَرَبُّكُمُ", "c": "MD-G-01-W", "tx": false}, {"k": "وقفًا", "f": "أَنَ<span class=\"r\">ا</span>", "c": "P:MD-G-01-Q", "tx": false}]}, {"w": "وَأَنَ<span class=\"r\">ا۠</span> عَجُوزٞ", "L": [{"k": "وصلًا", "f": "وَأَنَعَجُوزٞ", "c": "MD-G-02-W", "tx": false}, {"k": "وقفًا", "f": "وَأَنَ<span class=\"r\">ا</span>", "c": "P:MD-G-02-Q", "tx": false}]}], "H": [{"w": "ءَ<span class=\"r\">ا۬</span>عۡجَمِيّٞ", "t": "", "c": "MN-MD-H-01-W"}], "I": [{"w": "سُ<span class=\"r\">وٓ</span><span class=\"nx\">ءٖ</span>", "L": [{"k": "وصلًا", "f": "سُ<span class=\"r\">وٓ</span>ءٖ", "c": "MD-I-01-W", "tx": false}, {"k": "وقفًا", "f": "لا وقف وسط الكلمة", "c": null, "tx": true}]}, {"w": "وَٱلۡمَلَ<span class=\"r\">ـٰٓ</span><span class=\"nx\">ئِ</span>كَةُ", "L": [{"k": "وصلًا", "f": "وَٱلۡمَلَ<span class=\"r\">ـٰٓ</span>ئِكَةُ", "c": "MD-I-02-W", "tx": false}, {"k": "وقفًا", "f": "لا وقف وسط الكلمة", "c": null, "tx": true}]}, {"w": "سِ<span class=\"r\">يٓ</span><span class=\"nx\">ـَٔ</span>تۡ", "L": [{"k": "وصلًا", "f": "سِ<span class=\"r\">يٓ</span>ـَٔتۡ", "c": null, "tx": false}, {"k": "وقفًا", "f": "لا وقف وسط الكلمة", "c": null, "tx": true}]}], "J": [{"w": "وَيَهۡدِ<span class=\"r\">يٓ</span> <span class=\"nx\">إِ</span>لَيۡهِ", "L": [{"k": "وصلًا", "f": "وَيَهۡدِ<span class=\"r\">يٓ</span>ئِلَيۡهِ", "c": "MD-I-04-W", "tx": false}, {"k": "وقفًا", "f": "وَيَهۡدِيٓ ← <span class=\"r\">ـِي</span>", "c": "P:MD-I-04-Q", "tx": false}]}, {"w": "تَفَرَّقُ<span class=\"r\">وٓ</span>اْ <span class=\"nx\">إِ</span>لَّا", "L": [{"k": "وصلًا", "f": "تَفَرَّقُ<span class=\"r\">وٓ</span>ئِلَّا", "c": "MN-MD-I-05-W", "tx": false}, {"k": "وقفًا", "f": "تَفَرَّقُوٓاْ ← <span class=\"r\">ـو</span>", "c": "P:MD-I-05-Q", "tx": false}]}, {"w": "بِهَ<span class=\"r\">آ</span> <span class=\"nx\">إِ</span>بۡرَٰهِـۧمُ", "L": [{"k": "وصلًا", "f": "بِهَ<span class=\"r\">آ</span>إِبۡرَٰهِـۧمُ", "c": "MD-I-06-W", "tx": false}, {"k": "وقفًا", "f": "بِهَآ ← <span class=\"r\">ـا</span>", "c": "P:MD-I-06-Q", "tx": false}]}], "K": [{"w": "بِهِ<span class=\"r\">ۦٓ</span>ۚ <span class=\"nx\">إِ</span>نِ", "L": [{"k": "وصلًا", "f": "بِهِ<span class=\"r\">يٓ</span>ئِنِ", "c": "MN-MD-J-01-W", "tx": false}, {"k": "وقفًا", "f": "بِهِ ← ـهۡ ثبات", "c": "P:MD-J-01-Q", "tx": false}]}, {"w": "فَحُكۡمُهُ<span class=\"r\">ۥٓ</span> <span class=\"nx\">إِ</span>لَى", "L": [{"k": "وصلًا", "f": "فَحُكۡمُهُـ<span class=\"r\">وٓ</span>ئِلَى", "c": "MD-J-02-W", "tx": false}, {"k": "وقفًا", "f": "فَحُكۡمُهُ ← ـهۡ ثبات", "c": "P:MD-J-02-Q", "tx": false}]}], "M": [{"w": "ٱلۡحَ<span class=\"r\">آ</span><span class=\"nx\">قَّ</span>ةُ", "p": "آقَّـ", "c": "MD-K-01-W"}, {"w": "ءَ<span class=\"r\">آ</span>ل<span class=\"nx\">ذَّ</span>كَرَيۡنِ*", "p": "آذَّ*", "c": null}, {"w": "ءَ<span class=\"r\">آ</span><span class=\"nx\">لۡ</span>ـَٰٔنَ", "p": "آ لۡـ", "c": null}, {"w": "أَتُحَ<span class=\"r\">ـٰٓ</span><span class=\"nx\">جُّ</span><span class=\"r\">وٓ</span><span class=\"nx\">نِّ</span>ي", "p": "آجُّـ  وٓنِّـ", "c": "MD-K-04-W"}], "N": [{"w": "ح<span class=\"r\">مٓ</span>", "c": "MD-L-01-W", "L": [{"k": "حركتان", "f": "حَـا <span class=\"r\">ـا</span>", "c": 0, "tx": false}, {"k": "6 حركات", "f": "مِـيـٓمۡ <span class=\"r\">ـيـٓ</span>", "c": 0, "tx": false}]}, {"w": "<span class=\"r\">عٓسٓقٓ</span>", "c": null, "L": [{"k": "6 حركات", "f": "عَيـٓن* <span class=\"r\">ـيـٓ</span>", "c": 0, "tx": false}, {"k": "6 حركات", "f": "سِـيـٓن* <span class=\"r\">ـيـٓ</span>", "c": 0, "tx": false}, {"k": "6 حركات", "f": "قَـآفۡ <span class=\"r\">ـآ</span>", "c": 0, "tx": false}]}, {"w": "<span class=\"r\">نٓ</span>ۚ", "c": "MD-L-03-W", "L": [{"k": "6 حركات", "f": "نُوٓنۡ <span class=\"r\">وٓ</span>", "c": 0, "tx": false}]}, {"w": "طه", "c": null, "L": [{"k": "حركتان", "f": "طَـا <span class=\"r\">ـا</span>", "c": 0, "tx": false}, {"k": "حركتان", "f": "هَـا <span class=\"r\">ـا</span>", "c": 0, "tx": false}]}, {"w": "*ا<span class=\"r\">لٓمٓ</span>", "c": null, "L": [{"k": "6 حركات", "f": "لـآم* <span class=\"r\">ـآ</span>", "c": 0, "tx": false}, {"k": "6 حركات", "f": "مِـيـٓمۡ <span class=\"r\">ـيـٓ</span>", "c": 0, "tx": false}]}]};
+const SUMW = [[1, "قبل حرف متحرك: حركتان", "ءَ<span class=\"r\">ا</span><span class=\"nx\">دَ</span>مَ", "MD-A-04-W", [2]], [2, "<span class=\"q\">ۥ</span> أو <span class=\"q\">ۦ</span> بعد «ـه»، بلا إشارة: حركتان", "عِندَهُ<span class=\"r\">ۥ</span> مِن", "MD-B-01-W", [2]], [5, "قبل همزة الوصل «ٱ»: لا يُلفظ", "ذَاقَ<span class=\"r\">ا</span> <span class=\"nx\">ٱ</span>لشَّجَرَةَ", "MD-E-01-W", null], [6, "فوقه صفر مستدير «ْ»: لا يُلفظ", "مِ<span class=\"r\">اْ</span>ئَةَ", "MN-MD-F-02-W", null], [7, "ألف فوقها صفر مستطيل «۠»: لا تُلفظ", "أَنَ<span class=\"r\">ا۠</span> رَبُّكُمُ", "MD-G-01-W", null], [8, "<span class=\"q\">ا۬</span> في «ءَا۬عۡجَمِيّٞ»: صوت بين الهمزة والهاء، بزمن حركة", "ءَ<span class=\"r\">ا۬</span>عۡجَمِيّٞ", "MN-MD-H-01-W", [1]], [9, "فوقه «ٓ» وبعده همزة في الكلمة نفسها: 4 حركات", "سُ<span class=\"r\">وٓ</span><span class=\"nx\">ءٖ</span>", "MD-I-01-W", [4]], [10, "فوقه «ٓ» آخر الكلمة، والكلمة التالية تبدأ بالهمزة: 4 حركات", "بِهَ<span class=\"r\">آ</span> <span class=\"nx\">إِ</span>بۡرَٰهِـۧمُ", "MD-I-06-W", [4]], [11, "<span class=\"q\">ۥٓ</span> أو <span class=\"q\">ۦٓ</span> بعد «ـه»، والكلمة التالية تبدأ بالهمزة: 4 حركات", "بِهِ<span class=\"r\">ۦٓ</span>ۚ <span class=\"nx\">إِ</span>نِ", "MN-MD-J-01-W", [4]], [12, "فوقه «ٓ» وبعده حرف مشدّد أو ساكن في الكلمة نفسها: 6 حركات", "ٱلۡحَ<span class=\"r\">آ</span><span class=\"nx\">قَّ</span>ةُ", "MD-K-01-W", [6]], [13, "حرف في بداية سورة، فوقه «ٓ»: 6 حركات", "<span class=\"r\">نٓ</span>ۚ", "MD-L-03-W", [6]]], SUMQ = [[1, "آخر الكلمة، بلا إشارة: حركتان", "مَ<span class=\"r\">ا</span>", "P:MD-A-02-Q", [2]], [2, "تُحذف <span class=\"q\">ۥ</span> أو <span class=\"q\">ۦ</span>، وتُلفظ «ـه» ساكنة: حركة + بعض حركة", "بِهِۦ ← بِ<span class=\"r\">هۡ</span>", "P:MD-B-02-Q", [1.5]], [3, "قبل الحرف الأخير، وتقف عليه ساكنًا: 2 أو 4 أو 6، كما تختار", "يَسۡتَثۡنُ<span class=\"r\">و</span><span class=\"nx\">نۡ</span>", "MN-MD-C-03-Q", "alt"], [4, "«وۡ» أو «يۡ» قبل الحرف الأخير، وتقف عليه ساكنًا: 2 أو 4 أو 6، كما تختار", "خَ<span class=\"r\">وۡ</span><span class=\"nx\">فۡ</span>", "MN-MD-D-02-Q", "alt"], [5, "إذا وقفتَ عليه نفسه: حركتان", "نَجۡزِ<span class=\"r\">ي</span>", "P:MD-E-02-Q", [2]], [6, "فوقه صفر مستدير «ْ»: لا يُلفظ وقفًا أيضًا", "وُقِفُو<span class=\"r\">اْ</span>", "MD-F-03-W", null], [7, "ألف فوقها صفر مستطيل: تُلفظ حركتين", "وَأَنَ<span class=\"r\">ا</span>", "P:MD-G-02-Q", [2]], [10, "فوقه «ٓ» آخر الكلمة: تُلغى الإشارة، حركتان", "تَفَرَّقُوٓاْ ← تَفَرَّقُ<span class=\"r\">و</span>", "P:MD-I-05-Q", [2]], [11, "تُحذف <span class=\"q\">ۥٓ</span> أو <span class=\"q\">ۦٓ</span>، وتُلفظ «ـه» ساكنة: حركة + بعض حركة", "فَحُكۡمُهُۥٓ ← فَحُكۡمُ<span class=\"r\">هۡ</span>", "P:MD-J-02-Q", [1.5]]];
+const PAIRS = [["عِيسـَ<span class=\"r\">ى</span> <span class=\"nx\">ٱ</span>بۡنَ", "MD-E-04-W", "ءَ<span class=\"r\">ا</span><span class=\"nx\">دَ</span>مَ", "MD-A-04-W", "القاعدة 5: لا يُلفظ", "القاعدة 1: حركتان", 0, 2], ["بِهِ<span class=\"r\">ۦ</span> جَمۡعًا", "MD-B-02-W", "بِهِ<span class=\"r\">ۦٓ</span>ۚ <span class=\"nx\">إِ</span>نِ", "MN-MD-J-01-W", "القاعدة 2: حركتان", "القاعدة 11: 4 حركات", 2, 4], ["سُ<span class=\"r\">وٓ</span><span class=\"nx\">ءٖ</span>", "MD-I-01-W", "ٱلۡحَ<span class=\"r\">آ</span><span class=\"nx\">قَّ</span>ةُ", "MD-K-01-W", "القاعدة 9: 4 حركات", "القاعدة 12: 6 حركات", 4, 6]];
+const OPT = { '0': 'لا يُلفظ', '2': 'حركتان', '4': '4 حركات', '6': '6 حركات' };
+
+const STEPS = [
+  { t: 'intro' },
+  { t: 'mark' },
+  { t: 'rasm' },
+  { t: 'list', part: 'w' },
+  { t: 'list', part: 'q' },
+  { t: 'rule', tag: TG(1), bk: BK.r1, head: BK.h1, b: [2], rows: ROWS.A,
+    aid: 'الصوت المدّيّ الأحمر بلا إشارة، وبعده حرف أزرق متحرك: امدده حركتين. وإذا وقفتَ عليه آخر الكلمة فحركتين أيضًا.' },
+  { t: 'rule', tag: TG(2), bk: BK.r2, head: BK.h2, b: [2], rows: ROWS.B },
+  { t: 'rule', tag: TG(3), bk: BK.r3, head: BK.h3, b: 'alt', rows: ROWS.C,
+    aid: 'وصلًا: حركتان. فإذا وقفتَ على الحرف الأزرق ساكنًا، فلك أن تمدّ الحرف الأحمر قبله حركتين أو 4 أو 6.' },
+  { t: 'rule', tag: TG(4), bk: BK.r4, head: BK.h4, b: 'alt', rows: ROWS.D,
+    aid: 'إذا وقفتَ على الحرف الأزرق ساكنًا، فلك أن تمدّ «وۡ» أو «يۡ» الحمراء قبله حركتين أو 4 أو 6.' },
+  { t: 'rule', tag: TG(5, '1 من 2'), bk: BK.r5, head: BK.h5, rows: ROWS.E.slice(0, 3),
+    aid: 'بعد الحرف الأحمر «ٱ» زرقاء: لا تلفظ الأحمر وصلًا، كما في «ذَاقَشَّجَرَةَ». وإذا وقفتَ عليه فحركتان.' },
+  { t: 'rule', tag: TG(5, '2 من 2'), bk: BK.r5, head: BK.h5, rows: ROWS.E.slice(3) },
+  { t: 'rule', tag: TG(6), bk: BK.r6, head: BK.h6, rows: ROWS.F },
+  { t: 'rule', tag: TG(7), bk: BK.r7, head: BK.h7, rows: ROWS.G },
+  { t: 'rule', tag: TG(8), bk: BK.r8, b: [1], rows: ROWS.H },
+  { t: 'rule', tag: TG(9), bk: BK.r9, head: BK.h9, b: [4], rows: ROWS.I,
+    aid: 'فوق الحرف الأحمر «ٓ»، وبعده همزة زرقاء في الكلمة نفسها: امدده 4 حركات. إن شئت، فعُدّها على أصابعك، إصبعًا لكل حركة. هذا اختياري.' },
+  { t: 'rule', tag: TG(10), bk: BK.r10, head: BK.h10, b: [4], rows: ROWS.J },
+  { t: 'rule', tag: TG(11), bk: BK.r11, head: BK.h11, b: [4], rows: ROWS.K },
+  { t: 'rule', tag: TG(12), bk: BK.r12, head: BK.h12, b: [6], rows: ROWS.M,
+    aid: 'بعد الحرف الأحمر حرف أزرق مشدّد أو ساكن: امدد الأحمر 6 حركات. إن شئت، فعُدّها على أصابعك، إصبعًا لكل حركة. هذا اختياري.' },
+  { t: 'rule', tag: TG(13), bk: BK.r13, head: BK.h13, rows: ROWS.N,
+    aid: 'انطق الحرف باسمه، كما في السطر تحته. الصوت المدّيّ الأحمر في وسط الاسم: 6 حركات إذا كان فوق الحرف «ٓ»، وإلا فحركتان.' },
+  { t: 'pairs' },
+  { t: 'worked' },
+  { t: 'guess', it: {"a": "0", "word": "ٱشۡتَرَوُ<span class=\"r\">اْ</span>", "code": "ayah/002016", "why": "فوق «<span class=\"q r\">اْ</span>» صفر مستدير: لا تُلفظ وصلًا أو وقفًا (القاعدة 6).", "said": "أُوْلَـٰٓئِكَ ٱلَّذِينَ <span class=\"hit\">ٱشۡتَرَوُاْ</span> ٱلضَّلَٰلَةَ", "mid": 0} },
+  { t: 'find', it: {"words": ["وَإِذَا", "قِيلَ", "لَهُمۡ", "لَا", "تُفۡسِدُواْ", "فِي", "ٱلۡأَرۡضِ", "قَالُوٓاْ", "إِنَّمَا", "نَحۡنُ", "مُصۡلِحُونَ"], "answer": 7, "code": "ayah/002011", "why": "في «<span class=\"q\">قَالُوٓاْ</span>» فوق «<span class=\"q r\">وٓ</span>» إشارة المدّ، والكلمة التالية «<span class=\"q\">إِنَّمَا</span>» تبدأ بالهمزة: 4 حركات (القاعدة 10). و«<span class=\"q\">اْ</span>» بعدها فوقها صفر مستدير: لا تُلفظ (القاعدة 6). أما «<span class=\"q\">فِي</span>» فقبل همزة الوصل: لا تُلفظ «ي» وصلًا (القاعدة 5)."} },
+  { t: 'say' },
+  { t: 'q', it: {"a": "0", "word": "فِ<span class=\"r\">ي</span> ٱلدِّينِۖ", "code": "ayah/002256", "why": "بعد «<span class=\"q r\">ي</span>» همزة الوصل «<span class=\"q\">ٱ</span>»: لا تُلفظ وصلًا (القاعدة 5).", "said": "لَآ إِكۡرَاهَ <span class=\"hit\">فِي ٱلدِّينِۖ</span>", "mid": 0} },
+  { t: 'q', it: {"a": "4", "word": "شُهَدَ<span class=\"r\">آ</span>ءَ", "code": "ayah/002133", "why": "فوق «<span class=\"q r\">آ</span>» إشارة المدّ، وبعدها الهمزة «<span class=\"q\">ءَ</span>» في الكلمة نفسها: 4 حركات (القاعدة 9).", "said": "أَمۡ كُنتُمۡ <span class=\"hit\">شُهَدَآءَ</span> إِذۡ", "mid": 1} },
+  { t: 'q', it: {"a": "2", "word": "نَّبَذَهُ<span class=\"r\">ۥ</span> فَرِيقٞ", "code": "ayah/002100", "why": "«<span class=\"q r\">ۥ</span>» بعد «<span class=\"q\">ـهُ</span>»، ولا إشارة فوقها: حركتان (القاعدة 2).", "said": "عَٰهَدُواْ عَهۡدٗا <span class=\"hit\">نَّبَذَهُۥ فَرِيقٞ</span>", "mid": 0} },
+  { t: 'q', it: {"a": "6", "word": "ٱلضَّ<span class=\"r\">آ</span>لِّينَ", "code": "ayah/001007", "why": "فوق «<span class=\"q r\">آ</span>» إشارة المدّ، وبعدها «<span class=\"q\">لِّـ</span>» مشدّدة في الكلمة نفسها: 6 حركات (القاعدة 12).", "said": "عَلَيۡهِمۡ وَلَا <span class=\"hit\">ٱلضَّآلِّينَ</span>", "mid": 1} },
+  { t: 'q', it: {"a": "4", "word": "لَهُ<span class=\"r\">ۥٓ</span> أَضۡعَافٗا", "code": "ayah/002245", "why": "«<span class=\"q r\">ۥٓ</span>» بعد «<span class=\"q\">ـهُ</span>»، والكلمة التالية تبدأ بالهمزة «<span class=\"q\">أَ</span>»: 4 حركات (القاعدة 11).", "said": "فَيُضَٰعِفَهُۥ <span class=\"hit\">لَهُۥٓ أَضۡعَافٗا</span> كَثِيرَةٗۚ", "mid": 0} },
+  { t: 'q', it: {"a": "2", "word": "يَقُ<span class=\"r\">و</span>لُ", "code": "ayah/002071", "why": "«<span class=\"q r\">و</span>» لا إشارة فوقها، وبعدها «<span class=\"q\">لُ</span>» متحركة: حركتان (القاعدة 1).", "said": "قَالَ إِنَّهُۥ <span class=\"hit\">يَقُولُ</span> إِنَّهَا", "mid": 1} },
+  { t: 'sum' },
+  { t: 'end' },
+];
+const NQ = STEPS.filter(s => s.t === 'q').length;
+if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
+  throw 0;
+}
+const app = document.getElementById('app');
+const N = STEPS.length;
+let i = Math.max(0, Math.min(STEPS.length, +new URLSearchParams(location.search).get('step') || 1) - 1),   // ?step=N opens step N (preview only)
+  score = 0; let got = {};   // got[step] = the last answer on that check was right
+const audio = new Audio();
+let playing = null, seqT = null;
+const endH = () => { if (playing) playing.classList.remove('on'); playing = null; };
+function play(code, btn) {
+  clearTimeout(seqT); audio.onended = endH; app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now'));
+  if (playing) playing.classList.remove('on');
+  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  playing = btn || null; if (btn) btn.classList.add('on');
+  audio.play().catch(() => {});
+}
+audio.onended = endH;
+// a code starting «P:» is a temporary placeholder recording already on the site (not al-Minshawi's voice)
+const pbtn = (code, label) => !code ? '<span class="nc">بلا تسجيل</span>'
+  : code.startsWith('P:') ? `<button class="play tmp" data-code="${code.slice(2)}">${label || 'استمع'} · تسجيل مؤقّت</button>`
+  : `<button class="play" data-code="${code}">${label || 'استمع'} · المنشاوي</button>`;
+// short row buttons, so a form and its button stay on one line at 360px
+const rb = code => !code ? '<span class="nc">بلا تسجيل</span>'
+  : code.startsWith('P:') ? `<button class="play tmp" data-code="${code.slice(2)}">تسجيل مؤقّت</button>`
+  : `<button class="play" data-code="${code}">المنشاوي</button>`;
+function wire() { app.querySelectorAll('.play[data-code]').forEach(b => b.onclick = () => play(b.dataset.code, b)); }
+let onLeave = null;
+function shell(tag, inner, canNext) {
+  app.innerHTML = `<div class="top"><span>الخطوة ${i + 1} من ${N}</span><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div>
+    <div class="body"><div class="tag">${tag}</div>${inner}</div>
+    <div class="foot">${i > 0 ? '<button class="prev" id="pv">→ السابق</button>' : ''}<button class="next" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : 'التالي')}</button></div>`;
+  wire();
+  document.getElementById('nx').onclick = () => {
+    audio.pause(); if (onLeave) { onLeave(); onLeave = null; }
+    if (i === N - 1) { i = 0; score = 0; got = {}; } else i++; render(); scrollTo(0, 0);
+  };
+  const pv = document.getElementById('pv');
+  if (pv) pv.onclick = () => { audio.pause(); if (onLeave) { onLeave(); onLeave = null; } i--; render(); scrollTo(0, 0); };
+}
+const enableNext = () => { document.getElementById('nx').disabled = false; };
+const QF = s => `<span class="q">${s}</span>`;
+
+// time beads: one per حركة, a half bead for «بعض حركة»; b = the second letter, after a gap
+const units = (n, first) => { let s = ''; const f = Math.floor(n);
+  for (let k = 0; k < f; k++) s += `<i${first && k === 0 ? ' class="gap"' : ''}></i>`;
+  if (n % 1) s += `<i class="h${first && f === 0 ? ' gap' : ''}"></i>`; return s; };
+const bd = (a, b, sm) => `<div class="bd${sm ? ' sm' : ''}">${units(a)}${b ? units(b, true) : ''}</div>`;
+// «2 أو 4 أو 6»: the book's three choices when stopping
+const ALT = sm => `<div class="alt">${bd(2, 0, sm)}<span>أو</span>${bd(4, 0, sm)}<span>أو</span>${bd(6, 0, sm)}</div>`;
+const bdo = (b, sm) => !b ? '' : b === 'alt' ? ALT(sm) : bd(b[0], 0, sm);
+
+// a book row: the words, then each line (its label, the form as the book writes it, its clip);
+// a row with no lines: the words, the book's own short form, the clip
+const ln = l => `<div class="l2"><span class="k">${l.k}</span>${l.tx ? `<span class="f tx">${l.f}</span>` : `<span class="q f">${l.f}</span>${l.c === 0 ? '' : rb(l.c)}`}</div>`;
+const rw = r => r.L ? `<div class="tr r2 mx">${'c' in r ? `<div class="tp"><span class="q tw">${r.w}</span>${rb(r.c)}</div>` : `<span class="q tw">${r.w}</span>`}${r.L.map(ln).join('')}</div>`
+  : `<div class="tr"><span class="q tw">${r.w}</span><span class="tf">${r.p ? `<span class="p">${r.p}</span>` : (r.t || '')}</span>${rb(r.c)}</div>`;
+
+// four answers; after a tap the answer, its beads and the ayah stay on one phone screen
+function ask(it, scored) {
+  const box = app.querySelector('.opts');
+  box.innerHTML = ['0', '2', '4', '6'].map(v => `<button class="opt" data-v="${v}">${OPT[v]}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = b.dataset.v === it.a; if (scored) got[i] = right;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === it.a) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
+    if (!right) b.classList.add('no');
+    if (it.a !== '0') app.querySelector('.cards .card').insertAdjacentHTML('beforeend', bd(+it.a));
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${it.why}</div>
+      <div class="said-p"><div class="said q">${it.said}</div>${pbtn(it.code, 'أعد الاستماع')}</div>`;
+    wire(); play(it.code, fb.querySelector('.play'));
+    const sp = fb.querySelector('.said-p'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'nearest' });
+    enableNext();
+  });
+}
+
+// the summary: one row per rule (its full name, a short line, one book example and its clip), under «في الوصل» / «في الوقف»
+const sr = r => `<div class="sr"><div class="w">${TG(r[0])}</div><div class="t">${r[1]}</div>
+    <div class="x"><span class="q">${r[2]}</span>${bdo(r[4], 1)}${pbtn(r[3])}</div></div>`;
+
+function render() {
+  const st = STEPS[i], it = st.it;
+  if (st.t === 'intro') {
+    shell('الدرس التاسع', `<h1>الأصوات المدّيّة</h1>
+      <p class="lead">بعد هذا الدرس تعرف الأصوات المدّيّة في المصحف، وتقرّر من الإشارة فوقها، ومن الحرف الذي بعدها: هل تلفظها، وبأيّ زمن: حركتين، أو 4، أو 6، وكيف تلفظها إذا وقفت.</p>
+      <p class="note">نحو 25 دقيقة. شغّل الصوت. القواعد والأمثلة من كتاب «السنية في التلاوة العملية»، والتسجيلات بصوت الشيخ المنشاوي، إلا ما كُتب عنده «تسجيل مؤقّت»: صوت آخر مؤقّت حتى يوضع تسجيل الشيخ. وما كُتب عنده «بلا تسجيل» لم يُسجَّل بعد.</p>`, true);
+  } else if (st.t === 'mark') {
+    shell('ما الأصوات المدّيّة', `${BK.def}
+      <div class="tbl">${[[`ءَ${R('ا')}دَمَ`, 'الألف', 'MD-A-04-W'], [`صُدُ${R('و')}رِكُمۡ`, 'الواو', 'MD-A-01-W'], [`وَٱسۡجُدِ${R('ي')}`, 'اليا', 'P:MD-A-05-Q']]
+        .map(r => `<div class="tr"><span class="q tw">${r[0]}</span><span class="tf">${r[1]}</span>${rb(r[2])}</div>`).join('')}</div>`, true);
+  } else if (st.t === 'rasm') {
+    shell('خالية من الإشارات، أو فوقها إشارة', `${BK.rasm}
+      ${AID}لكل إشارة خطوة في هذا الدرس. انظر أولًا إلى الإشارة فوق الصوت المدّيّ، ثم إلى الحرف الذي بعده.</div>`, true);
+  } else if (st.t === 'list') {
+    const w = st.part === 'w';
+    shell(w ? 'في الوصل' : 'في الوقف', `<div class="sum"><small class="sl">من المعلّم: تلخيص قواعد الكتاب، ونصّ كل قاعدة في خطوتها</small>${(w ? SUMW : SUMQ).map(sr).join('')}</div>
+      ${w ? `${AID}الصوت المدّيّ باللون الأحمر، والحرف الذي بعده باللون الأزرق حين تنظر إليه القاعدة.</div>` : ''}`, true);
+  } else if (st.t === 'rule') {
+    shell(st.tag, `${st.bk}
+      ${st.head || ''}${bdo(st.b)}
+      <div class="tbl">${st.rows.map(rw).join('')}</div>
+      ${st.aid ? `${AID}${st.aid}</div>` : ''}`, true);
+  } else if (st.t === 'pairs') {
+    const half = (n, lab, w, c, b) => `<div class="hf" data-h="${c}"><span class="lb">${lab}</span>
+      <div class="row"><span class="w q">${w}</span><button class="play ic" data-code="${c}" aria-label="استمع · المنشاوي">${n}</button></div>${b}</div>`;
+    shell('اسمع الفرق: أزواج', `<h2>في كل مربع اضغط بالترتيب: ① ثم ② ثم ③</h2>
+      <div class="prs">${PAIRS.map(p => `<div class="pbx stk"><div class="two">${half('①', p[4], p[0], p[1], p[6] ? bd(p[6], 0, 1) : '')}<span class="ar">←</span>${half('②', p[5], p[2], p[3], bd(p[7], 0, 1))}</div>
+        <button class="play both" data-a="${p[1]}" data-b="${p[3]}">③ اسمعهما متتاليين · المنشاوي</button></div>`).join('')}</div>`, true);
+    const mark = c => { app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now')); const h = app.querySelector(`.hf[data-h="${c}"]`); if (h) h.classList.add('now'); };
+    app.querySelectorAll('.both').forEach(btn => btn.onclick = () => {
+      const { a, b } = btn.dataset;
+      play(a, btn); mark(a);
+      audio.onended = () => {
+        audio.onended = endH;
+        seqT = setTimeout(() => { play(b, btn); mark(b); audio.onended = () => { endH(); mark(''); }; }, 700);
+      };
+    });
+    onLeave = () => { clearTimeout(seqT); audio.onended = endH; };
+  } else if (st.t === 'worked') {
+    const lines = [
+      `<b>1.</b> فوق «${QF(R('وٓ'))}» في «${QF('تَفَرَّقُوٓاْ')}» إشارة المدّ «${QF('ٓ')}»، وهي آخر الكلمة.`,
+      `<b>2.</b> والكلمة التالية «${QF('إِلَّا')}» تبدأ بالهمزة.`,
+      `<b>3.</b> فتُلفظ «${QF(R('وٓ'))}» وصلًا بزمن 4 حركات (القاعدة 10). و«${QF('اْ')}» بعدها فوقها صفر مستدير: لا تُلفظ (القاعدة 6).`,
+    ];
+    shell('مثال محلول · القاعدة 10', `<div class="cards"><div class="card"><div class="w q">تَفَرَّقُ${R('وٓ')}اْ ${NX('إِ')}لَّا</div></div></div>
+      <ol class="ol">${lines.map(l => `<li>${l}</li>`).join('')}</ol>
+      <button class="recb" id="more" style="align-self:center">اكشف الخطوة الأولى</button>
+      <div class="said-p" id="sp" hidden>${bd(4)}<div class="said q">وَمَا <span class="hit">تَفَرَّقُوٓاْ إِلَّا</span> مِنۢ بَعۡدِ</div>${pbtn('MN-MD-I-05-W', 'استمع')}</div>`, false);
+    const more = document.getElementById('more'); let k = 0;
+    more.onclick = () => {
+      app.querySelectorAll('.ol li')[k++].classList.add('in');
+      if (k < 3) more.textContent = 'اكشف الخطوة التالية';
+      else { more.remove(); const sp = document.getElementById('sp'); sp.hidden = false; play('MN-MD-I-05-W', sp.querySelector('.play')); enableNext(); }
+    };
+  } else if (st.t === 'guess') {
+    shell('خمّن أولًا، ثم اسمع', `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>الصوت المدّيّ الأحمر${it.mid ? '' : ' وصلًا'}:</h2><div class="opts four"></div><div id="fb"></div>`, false);
+    ask(it, false);
+  } else if (st.t === 'find') {
+    shell('استمع، ثم اختر', `<h2>استمع إلى الآية، ثم اضغط الكلمة التي يُلفظ صوتها المدّيّ الأخير وصلًا بزمن 4 حركات</h2>
+      <div style="text-align:center;margin-bottom:8px">${pbtn(it.code)}</div>
+      <div class="ayah">${it.words.map((w, k) => `<button data-k="${k}">${w}</button>`).join(' ')}</div><div id="fb"></div>`, false);
+    app.querySelectorAll('.ayah button').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, right = k === it.answer;
+      app.querySelectorAll('.ayah button').forEach(x => { x.disabled = true; if (+x.dataset.k === it.answer) x.classList.add('ok'); });
+      if (!right) b.classList.add('no');
+      document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليست هذه'}</b>${it.why}</div>
+        <div style="text-align:center;margin-top:10px">${pbtn(it.code)}</div>`;
+      wire(); play(it.code, app.querySelector('#fb .play'));
+      enableNext();
+    });
+  } else if (st.t === 'say') {
+    shell('دورك', `<h2>قل «ٱلۡحَآقَّةُ» بصوتك</h2>
+      <div class="cards"><div class="card"><div class="w q">ٱلۡحَ${R('آ')}${NX('قَّ')}ةُ</div>${bd(6)}<div class="lab">القاعدة 12: «آ» بزمن 6 حركات</div>${pbtn('MD-K-01-W')}</div></div>
+      <div class="rec"><div class="row"><button class="recb" id="rb">سجّل صوتك</button><button class="play" id="mine" hidden>اسمع صوتك</button></div>
+      <p class="note" id="rn">سجّل صوتك وأنت تقرؤها، ثم قارنه بتسجيل الشيخ. لا يُرسل تسجيلك إلى أي مكان.</p></div>`, true);
+    const rbt = document.getElementById('rb'), mine = document.getElementById('mine'), rn = document.getElementById('rn');
+    let rec = null, url = null; const mineAudio = new Audio();
+    rbt.onclick = async () => {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = []; rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => chunks.push(e.data);
+        rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); mine.hidden = false;
+          rbt.textContent = 'سجّل مرة أخرى'; rbt.classList.remove('live'); rn.textContent = 'قارن: اسمع صوتك، ثم اسمع التسجيل.'; };
+        rec.start(); rbt.textContent = 'أوقف التسجيل'; rbt.classList.add('live');
+        setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 6000);
+      } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأها بصوت عالٍ، ثم استمع إلى التسجيل وقارن.'; }
+    };
+    mine.onclick = () => { audio.pause(); mineAudio.src = url; mineAudio.play().catch(() => {}); };
+    onLeave = () => { mineAudio.pause(); if (rec && rec.state === 'recording') rec.stop(); };
+  } else if (st.t === 'q') {
+    const k = STEPS.slice(0, i + 1).filter(s => s.t === 'q').length;
+    shell(`تحقّق ${k} من ${NQ}: كلمة لم ترها`, `<div class="cards"><div class="card"><div class="w q">${it.word}</div></div></div>
+      <h2>الصوت المدّيّ الأحمر${it.mid ? '' : ' وصلًا'}:</h2><div class="opts four"></div><div id="fb"></div>`, false);
+    ask(it, true);
+  } else if (st.t === 'sum') {
+    shell('الخلاصة (من المعلّم، تلخيص لقواعد الكتاب)', `<div class="sum"><h2 class="sh">في الوصل</h2>${SUMW.map(sr).join('')}
+      <h2 class="sh">في الوقف</h2>${SUMQ.map(sr).join('')}</div>`, true);
+  } else if (st.t === 'end') {
+    shell('انتهى الدرس', `<div class="end"><div class="score">${Object.values(got).filter(Boolean).length} من ${NQ}</div></div>
+      <p class="lead" style="text-align:center">في الكلمات التي لم ترها من قبل.</p>
+      <div class="links"><a class="lk main" href="lesson.html#waqf">الدرس التالي: الوقف والسّكت ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
+  }
+}
+render();
+</script>
+</body>
+</html>
