@@ -264,8 +264,8 @@ const BK = {
 "r2": "<div class=\"bk\"><div class=\"bc c-waqf\"><small class=\"bl\">من الكتاب · الوقف</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b br\"> </span><span class=\"b\">تُلفظ</span> الحروف المتحركة بـ(فتحة، أو ضمة، أو كسرة)<span class=\"b\"> </span>نهاية الكلمات بالتّسكين بزمن= حركة واحدة + بعض حركة:</p></div><div class=\"bc c-foot\"><small class=\"bl\">حاشية</small><p class=\"bp\">*تُلفظ(التا المربوطة)(هـا) بالتّسكين عند الوقف عليها.</p></div></div>",
 "foot": "<div class=\"bk\"><div class=\"bc c-foot\"><small class=\"bl\">من الكتاب · حاشية</small><p class=\"bp\">*تُلفظ(التا المربوطة)(هـا) بالتّسكين عند الوقف عليها.</p></div></div>",
 "h1": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>؛ يُلفظ الحرف مع حركته بزمن= حركة واحدة</p></div></div>",
-"h2": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lq\">وقفًا</span>؛ بالتّسكين للحرف بزمن= حركة + بعض حركة</p></div></div>",
-"h": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>؛ يُلفظ الحرف مع حركته بزمن= حركة واحدة</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span>؛ بالتّسكين للحرف بزمن= حركة + بعض حركة</p></div></div>"
+"h2": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lq\">وقفًا</span>؛ بالتّسكين للحرف<br>بزمن= حركة + بعض حركة</p></div></div>",
+"h": "<div class=\"bk\"><div class=\"bc c-tbl\"><small class=\"bl\">من جدول الكتاب</small><p class=\"bp\"><span class=\"lw\">وصلًا</span>؛ يُلفظ الحرف مع حركته بزمن= حركة واحدة</p><p class=\"bp sep\"><span class=\"lq\">وقفًا</span>؛ بالتّسكين للحرف<br>بزمن= حركة + بعض حركة</p></div></div>"
 };
 const NAME = "الحروف المتحركة بحركة إعرابية (فتحة، أو ضمة، أو كسرة)";   // the chapter's heading in the book (¶209–210)
 const ROWS = [{"w": "وَكَيۡ<span class=\"r\">فَ</span> <span class=\"nx\">تَ</span>كۡفُرُونَ", "l": [["وصلًا", "وَكَيۡ<span class=\"r\">فَ</span><span class=\"nx\">تَ</span>كۡفُرُونَ", "MN-L2-A-01-W"], ["وقفًا", "وَكَيۡفَ&ensp;&ensp;وَكَيۡ<span class=\"r\">فۡ</span>", "P:L2-A-01-Q"]], "moving": true}, {"w": "تَكۡفُرُو<span class=\"r\">نَ</span> <span class=\"nx\">وَ</span>أَنتُمۡ", "l": [["وصلًا", "تَكۡفُرُو<span class=\"r\">نَ</span><span class=\"nx\">وَ</span>أَنتُمۡ", "MN-L2-A-02-W"], ["وقفًا", "تَكۡفُرُونَ&ensp;&ensp;تَكۡفُرُو<span class=\"r\">نۡ</span>", "P:L2-A-02-Q"]], "moving": true}, {"w": "وَأَنتُ<span class=\"r\">مۡ</span> تُتۡلَىٰ عَلَيۡكُمۡ", "l": [["وصلًا", "وَأَنتُ<span class=\"r\">مۡ</span>تُتۡلَىٰعَلَيۡكُمۡ", null], ["وقفًا", "وَأَنتُمۡ&ensp;&ensp;وَأَنتُ<span class=\"r\">مۡ</span>", null]], "moving": false}, {"w": "كُنتُ<span class=\"r\">مۡ</span> خَيۡرَ", "l": [["وصلًا", "كُنتُ<span class=\"r\">مۡ</span>خَيۡرَ", null], ["وقفًا", "كُنتُمۡ&ensp;&ensp;كُنتُ<span class=\"r\">مۡ</span>", null]], "moving": false}, {"w": "خَيۡ<span class=\"r\">رَ</span> <span class=\"nx\">أُ</span>مَّةٍ", "l": [["وصلًا", "خَيۡ<span class=\"r\">رَ</span><span class=\"nx\">أُ</span>مَّةٍ", null], ["وقفًا", "خَيۡرَ&ensp;&ensp;خَيۡ<span class=\"r\">رۡ</span>", null]], "moving": true}, {"w": "أُمَّ<span class=\"r\">ةٍ</span> <span class=\"nx\">أُ</span>خۡرِجَتۡ", "l": [["وصلًا", "أُمَّ<span class=\"r\">تٍ</span><span class=\"nx\">أُ</span>خۡرِجَتۡ", null], ["وقفًا", "أُمَّةٍ*&ensp;&ensp;أُمَّ<span class=\"r\">هۡ</span>", null]], "moving": true}];   // the book's table, row by row (¶218–235)
@@ -284,8 +284,6 @@ function sumRows() {
 }
 const sumHTML = () => { const r = sumRows(); return `<h2 class="sh">في الوصل</h2>${sr(r[0])}<h2 class="sh">في الوقف</h2>${r.slice(1).map(sr).join('')}`; };
 const CHECKS = [
-  { a: 0, word: `ٱلصَّلَوٰ${R('ةَ')}`, nx: `${NX('وَ')}مِمَّا`, f: R('ةَ'), code: 'MN-L2-A-08-W',
-    said: `بِٱلۡغَيۡبِ وَيُقِيمُونَ ${H('ٱلصَّلَوٰةَ وَمِمَّا')} رَزَقۡنَٰهُمۡ` },
   { a: 1, word: `ٱلۡكِتَٰ${R('بِ')}`, f: R('بۡ'), form: `ٱلۡكِتَٰ${R('بۡ')}`, code: 'MN-HR-03-Q',
     said: `عِلۡمُ ${H('ٱلۡكِتَٰبِ')}` },
   { a: 0, word: `كُتِ${R('بَ')}`, nx: `${NX('عَ')}لَيۡكُمۡ`, f: R('بَ'), code: 'MN-HR-01-W',
@@ -327,7 +325,7 @@ const endH = () => { if (playing) playing.classList.remove('on'); playing = null
 function play(code, btn) {
   audio.onended = endH;
   if (playing) playing.classList.remove('on');
-  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  audio.pause(); audio.src = 'audio/' + String(code).replace(/^P:/, '') + '.mp3'; audio.currentTime = 0;
   playing = btn || null; if (btn) btn.classList.add('on');
   audio.play().catch(() => {});
 }

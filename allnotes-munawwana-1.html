@@ -433,7 +433,7 @@ const endH = () => { if (playing) playing.classList.remove('on'); playing = null
 function play(code, btn) {
   clearTimeout(seqT); audio.onended = endH; app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now'));
   if (playing) playing.classList.remove('on');
-  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  audio.pause(); audio.src = 'audio/' + String(code).replace(/^P:/, '') + '.mp3'; audio.currentTime = 0;
   playing = btn || null; if (btn) btn.classList.add('on');
   audio.play().catch(() => {});
 }
@@ -622,7 +622,7 @@ function render() {
   } else if (st.t === 'end') {
     shell('انتهى الدرس', `<div class="end"><div class="score">${Object.values(got).filter(Boolean).length} من ${NQ}</div></div>
       <p class="lead" style="text-align:center">في الكلمات التي لم ترها من قبل.</p>
-      <div class="links"><a class="lk" href="./">إلى الفهرس</a></div>`, true);
+      <div class="links"><a class="lk main" href="lesson.html#madd">الدرس التالي: الأصوات المدّيّة ←</a><a class="lk" href="./">إلى الفهرس</a></div>`, true);
   }
 }
 render();

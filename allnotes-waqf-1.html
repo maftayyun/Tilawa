@@ -335,7 +335,7 @@ const endH = () => { if (playing) playing.classList.remove('on'); playing = null
 function play(code, btn) {
   audio.onended = endH;
   if (playing) playing.classList.remove('on');
-  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  audio.pause(); audio.src = 'audio/' + String(code).replace(/^P:/, '') + '.mp3'; audio.currentTime = 0;
   playing = btn || null; if (btn) btn.classList.add('on');
   audio.play().catch(() => {});
 }
