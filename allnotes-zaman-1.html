@@ -402,7 +402,8 @@ if (location.hash === '#phone' && window.top === window) {   // for walking the 
 }
 const app = document.getElementById('app');
 const N = STEPS.length;
-let i = 0, score = 0; let got = {};   // got[step] = the last answer on that check was right (score: only the unused helpers below)
+let i = Math.max(0, Math.min(STEPS.length, +new URLSearchParams(location.search).get('step') || 1) - 1),   // ?step=N opens step N (preview only)
+  score = 0; let got = {};   // got[step] = the last answer on that check was right (score: only the unused helpers below)
 const audio = new Audio();
 let playing = null;
 function play(code, btn) {
