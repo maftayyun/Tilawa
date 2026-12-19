@@ -528,6 +528,7 @@ function expectations(A, r) {
     // لفظ الجلالة: the ل units right before its ه
     if (id === 24 && /لله/.test(bare(w))) {
       let j = k; while (P[j] === 24 && PW[j] === PW[k]) j++;
+      if (isV(P[j]) && P[j + 1] === 27) j++;   // ل aa ه
       if (P[j] === 27) {
         let f = k; while (f > 0 && P[f - 1] === 24 && PW[f - 1] === PW[k]) f--;
         let pv = null; for (let t = f - 1; t >= 0; t--) if (isV(P[t])) { pv = P[t]; break; } else break;
@@ -560,16 +561,23 @@ function expectations(A, r) {
   });
   return out;
 }
+function matchTokens(path, dec) {   // path unit k -> the decoded token with the same id in the longest common subsequence, or null
+  const n = path.length, m = dec.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = path[i] === dec[j].id ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = new Array(n).fill(null); let i = 0, j = 0;
+  while (i < n && j < m) { if (path[i] === dec[j].id) { out[i] = dec[j]; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return out;
+}
 function tafkheemCheck(A, take, r) {
   const T = take.heads.get('attr_tafkheem');
   if (!T || T.classes < 2) return null;
-  const toks = take.decoded.words.flatMap(w => w.tokens);
-  if (toks.length !== r.path.length || toks.some((t, k) => t.id !== r.path[k])) return null;   // only on a take the engine read as the ayah
+  const dec = take.decoded.words.flatMap(w => w.tokens), toks = matchTokens(r.path, dec);
+  if (toks.filter(Boolean).length < r.path.length * 0.9) return null;   // too far from the engine's path to place the letters
   const map = letterMap(A.words, r.path, r.path_word), E = expectations(A, r), checked = [], flags = [];
   const heavyAt = f => { let best = 0; for (let c = 1; c < T.classes; c++) if (T.values[f * T.classes + c] > T.values[f * T.classes + best]) best = c; return best !== 0; };
   const span = (a, b) => { const f0 = Math.max(0, Math.floor(a / 20)), f1 = Math.min(T.frames - 1, Math.ceil(b / 20)); let h = 0, n = 0; for (let f = f0; f <= f1; f++) { n++; if (heavyAt(f)) h++; } return { h, n }; };
   E.forEach((e, k) => {
-    if (!e || !map[k]) return;
+    if (!e || !map[k] || !toks[k]) return;
     if (e.heavy) {
       const sp = span((toks[k - 1] || toks[k]).firstMs, (toks[k + 1] || toks[k]).lastMs);
       const light = TEST === 'thin' ? true : sp.h === 0;
