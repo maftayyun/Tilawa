@@ -508,7 +508,7 @@ function tafkheemVerdict(A, r, tk) {
   const rule = { tag: `«${h.name}» ${nis ? 'تفخيم نسبي' : 'تُفخّم'}`, quote: use.quote, step: use.step,
     aid: nis ? `سمع الفاحص «${h.name}» مرقّقة. فخّمها تفخيمًا نسبيًا، دون امتلاء «${h.name}» المفتوحة، ثم انتقل إلى الحرف الأزرق.`
              : `سمع الفاحص «${h.name}» مرقّقة. اجعل صوتها ممتلئًا غليظًا، ثم انتقل إلى الحرف الأزرق.`,
-    ex: use.ex, exCode: use.exCode, pair: h.pair };
+    ex: use.ex, exCode: use.exCode, pair: null };   // the pairs are letter swaps (ق/ك…), not a heavy and a light ق
   return { kind: 'diff', type: 'tafkheem', i: k, word: at[0], mistakes: tk.flags.length,
     why: `سمع الفاحص «${h.name}» مرقّقة في «${A.words[at[0]]}».`, spot: { rule, red: [at], blue: nextLetter(A.words, at[0], at[1]) }, tk };
 }
@@ -718,7 +718,7 @@ function show(A, v) {
     <div class="ayah tr1">${ayahHTML(A, v)}<span class="src">${A.src}</span></div>
     ${rule}${more}
     <div class="row" style="justify-content:center;display:flex;gap:8px;flex-wrap:wrap">${RD.mine ? mineBtn() : ''}${pbtn(A.code, 'استمع للآية')}</div>
-    <p class="note">${v.type === 'tafkheem' ? 'ولم تُفحص هنا الغنّة والقلقلة.' : 'لم يُفحص هنا مقدار التفخيم، ولا الغنّة والقلقلة.'}</p>
+    <p class="note">${v.type === 'tafkheem' ? 'لم تُفحص هنا الغنّة والقلقلة.' : 'لم يُفحص هنا مقدار التفخيم، ولا الغنّة والقلقلة.'}</p>
     ${RD.tries > 1 ? `<p class="tries">المحاولة ${AR(RD.tries)}</p>` : ''}
     <div class="acts"><button class="next" id="again">أعد القراءة</button><button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button></div>`, true);
   wireMine();
