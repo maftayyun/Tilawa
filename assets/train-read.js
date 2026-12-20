@@ -517,5 +517,9 @@ function testButton(A) {
     };
   }
 }
-if (TEST) readStep(); else intro();
+if (TEST) {   // test links may open on one ayah: &ayah=73:3
+  const at = new URLSearchParams(location.search).get('ayah'), j = at ? AYAT.findIndex(x => x.ayahKey === at) : -1;
+  if (j > 0) RD.k = j;
+  readStep();
+} else intro();
 })();
