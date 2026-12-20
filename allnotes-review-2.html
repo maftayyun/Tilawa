@@ -56,7 +56,7 @@ body.v #view{display:flex}
 <script>
 // the site's offline worker answers from its cache first and keeps the first copy it saw, so this page clears its own
 // copy and the lessons' copies on each visit and, if the site has a newer one, loads it (the worker and the published pages are not changed)
-const BUILD = '2026-12-20a';
+const BUILD = '2026-12-20b';
 (async () => {
   try {
     if (!('caches' in window)) return;
@@ -152,8 +152,11 @@ function show() {
 }
 const NCSS = `
 #rvn{position:absolute;top:0;left:0;width:100%;height:0;z-index:9000;pointer-events:none;font-family:'IBM Plex Sans Arabic',sans-serif}
-#rvn .nt{position:absolute;pointer-events:auto;width:210px}
-#rvn .ar{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #B23A2E;pointer-events:none}
+#rvn .nt{position:absolute;pointer-events:auto;width:210px;touch-action:none;cursor:grab}
+#rvn .nt.ed{touch-action:auto;cursor:auto}
+#rvn .nt:not(.ed) .bx{background:rgba(255,248,214,.45);border-color:rgba(178,58,46,.6);box-shadow:none}
+#rvn .nt.drag .bx{background:#FFF8D6}
+#rvn svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #rvn .dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#B23A2E;box-shadow:0 0 0 3px rgba(178,58,46,.25);pointer-events:none}
 #rvn .bx{background:#FFF8D6;border:2px solid #B23A2E;border-radius:8px;padding:6px 8px;font-size:14px;line-height:1.5;color:#2B2116;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:pre-wrap;word-break:break-word;min-height:34px;direction:rtl;text-align:right}
 #rvn .bx textarea{width:100%;min-height:70px;font:inherit;font-size:15px;border:1px solid #D9C27A;border-radius:6px;padding:4px;direction:rtl;background:#fff}
@@ -167,25 +170,56 @@ const curKey = () => location.hash.slice(1);
 function stepNo(d) { const t = d.querySelector('.top span'); const m = t && t.textContent.match(/الخطوة\s+(\d+)/); return m ? +m[1] : 0; }
 function notesFor(k, s) { const d = loadN(); return ((d[k] || {})[s]) || []; }
 function setNotes(k, s, arr) { const d = loadN(); d[k] = d[k] || {}; if (arr.length) d[k][s] = arr; else delete d[k][s]; if (!Object.keys(d[k]).length) delete d[k]; saveN(d); }
+function saveEdit(k, s) {   // keep what is typed in the open box, then close it (an empty note is removed)
+  if (!editing || !ND) return; const ta = ND.querySelector('#rvn .nt.ed textarea'); if (!ta) { editing = null; return; }
+  const arr = notesFor(k, s), n = arr.find(x => x.id === editing);
+  if (n) { n.t = ta.value; setNotes(k, s, n.t.trim() ? arr : arr.filter(x => x.id !== editing)); } editing = null;
+}
 function drawNotes() {
   const d = ND; if (!d || !d.body) return;
   let ly = d.getElementById('rvn'); if (!ly) { ly = d.createElement('div'); ly.id = 'rvn'; d.body.appendChild(ly); }
   const k = curKey(), s = stepNo(d), W = d.documentElement.clientWidth, esc = x => x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  ly.innerHTML = notesFor(k, s).map(n => {
-    const px = Math.round(n.x * W), bl = Math.max(6, Math.min(W - 216, px - 105)), ed = editing === n.id;
-    return `<div class="dot" style="left:${px - 5}px;top:${n.y - 5}px"></div><div class="ar" style="left:${px - 9}px;top:${n.y + 6}px"></div>
-      <div class="nt" data-id="${n.id}" style="left:${bl}px;top:${n.y + 21}px"><div class="bx">${ed
-        ? `<textarea placeholder="اكتب ملاحظتك">${esc(n.t)}</textarea><div class="bt"><button class="sv">حفظ</button><button class="dl">حذف</button></div>`
-        : (esc(n.t) || '<span style="color:#9A8A6A">اضغط لتكتب</span>')}</div></div>`; }).join('');
+  const NS = notesFor(k, s), pos = n => { const px = Math.round(n.x * W);
+    return { px, bl: n.bx != null ? Math.max(0, Math.min(W - 210, Math.round(n.bx * W))) : Math.max(6, Math.min(W - 216, px - 105)), bt: n.by != null ? n.by : n.y + 26 }; };
+  ly.innerHTML = '<svg id="rvs"></svg>' + NS.map(n => { const p = pos(n), ed = editing === n.id;
+    return `<div class="dot" style="left:${p.px - 5}px;top:${n.y - 5}px"></div>
+      <div class="nt${ed ? ' ed' : ''}" data-id="${n.id}" style="left:${p.bl}px;top:${p.bt}px"><div class="bx">${ed
+        ? `<textarea placeholder="اكتبي ملاحظتك">${esc(n.t)}</textarea><div class="bt"><button class="sv">تم</button><button class="dl">حذف</button></div>`
+        : (esc(n.t) || '<span style="color:#9A8A6A">اضغطي لتكتبي</span>')}</div></div>`; }).join('');
+  const lines = () => {   // an arrow from the edge of each box to the spot it points at
+    const sv = ly.querySelector('#rvs'); if (!sv) return;
+    sv.innerHTML = '<defs><marker id="rvh" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B23A2E"/></marker></defs>' +
+      [...ly.querySelectorAll('.nt')].map(el => { const n = NS.find(x => x.id === el.dataset.id); if (!n) return '';
+        const px = n.x * W, py = n.y, x0 = el.offsetLeft, y0 = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight, cx = x0 + w / 2, cy = y0 + h / 2;
+        const dx = px - cx, dy = py - cy; if (Math.abs(dx) <= w / 2 && Math.abs(dy) <= h / 2) return '';
+        const t = Math.min(dx ? (w / 2) / Math.abs(dx) : 1e9, dy ? (h / 2) / Math.abs(dy) : 1e9), sx = cx + dx * t, sy = cy + dy * t;
+        const L2 = Math.hypot(px - sx, py - sy); if (L2 < 8) return '';
+        const ex = px - (px - sx) / L2 * 6, ey = py - (py - sy) / L2 * 6;
+        return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#B23A2E" stroke-width="2.5" marker-end="url(#rvh)"/>`; }).join('');
+  };
+  lines();
   ly.querySelectorAll('.nt').forEach(el => {
     const id = el.dataset.id;
     if (editing === id) {
       const ta = el.querySelector('textarea');
-      el.querySelector('.sv').onclick = e => { e.stopPropagation(); const arr = notesFor(k, s), n = arr.find(x => x.id === id);
-        if (n) { n.t = ta.value; setNotes(k, s, n.t.trim() ? arr : arr.filter(x => x.id !== id)); } editing = null; drawNotes(); };
+      el.querySelector('.sv').onclick = e => { e.stopPropagation(); saveEdit(k, s); drawNotes(); };
       el.querySelector('.dl').onclick = e => { e.stopPropagation(); setNotes(k, s, notesFor(k, s).filter(x => x.id !== id)); editing = null; drawNotes(); };
+      ta.addEventListener('input', lines);
       setTimeout(() => ta.focus(), 30);
-    } else el.onclick = e => { e.stopPropagation(); editing = id; drawNotes(); };
+      return;
+    }
+    // a closed box: drag it to move it (the arrow keeps pointing at its spot), or tap it to write
+    let st = null;
+    el.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop, moved: false };
+      try { el.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); e.stopPropagation(); });
+    el.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st.moved && Math.hypot(dx, dy) < 6) return; st.moved = true; el.classList.add('drag');
+      el.style.left = Math.max(0, Math.min(W - el.offsetWidth, st.l + dx)) + 'px'; el.style.top = Math.max(0, st.t + dy) + 'px'; lines(); });
+    const end = e => { if (!st) return; const moved = st.moved; st = null; el.classList.remove('drag'); e.stopPropagation();
+      if (moved) { const arr = notesFor(k, s), n = arr.find(x => x.id === id); if (n) { n.bx = el.offsetLeft / W; n.by = el.offsetTop; setNotes(k, s, arr); } }
+      else if (e.type === 'pointerup') { editing = id; drawNotes(); } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('click', e => e.stopPropagation());
   });
 }
 function placing(on) {
@@ -206,10 +240,12 @@ function setupNotes(d) {
     const k = curKey(), s = stepNo(d), n = { id: 'n' + Date.now(), x: (x + w.scrollX) / d.documentElement.clientWidth, y: y + w.scrollY, t: '', at };
     setNotes(k, s, notesFor(k, s).concat([n])); editing = n.id; placing(false); drawNotes();
   });
+  d.addEventListener('pointerdown', e => { if (!editing) return; const t = e.target;
+    if (t.closest && t.closest('#rvn .nt.ed')) return; saveEdit(curKey(), stepNo(d)); drawNotes(); }, true);
   if (NO) NO.disconnect();
   let last = stepNo(d);
   const app = d.getElementById('app') || d.body;
-  NO = new d.defaultView.MutationObserver(() => { const s = stepNo(d); if (s !== last) { last = s; editing = null; } if (!d.getElementById('rvn') || !d.getElementById('rvn').contains(d.activeElement)) drawNotes(); });
+  NO = new d.defaultView.MutationObserver(() => { const s = stepNo(d); if (s !== last) { saveEdit(curKey(), last); last = s; } if (!d.getElementById('rvn') || !d.getElementById('rvn').contains(d.activeElement)) drawNotes(); });
   NO.observe(app, { childList: true });
   d.defaultView.addEventListener('resize', () => { if (!editing) drawNotes(); });
   drawNotes();
