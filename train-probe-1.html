@@ -3,7 +3,7 @@
 <title>تلاوة · فحص تقني لتمارين «اقرأ أنت» (للمطوّر)</title>
 <style>body{font:12px/1.4 monospace;direction:ltr;padding:8px}button{font-size:16px;padding:8px}pre{white-space:pre-wrap;word-break:break-all}</style></head>
 <body><p>Developer probe for the training-text exercises (20 Dec). Not for learners.</p>
-<button id="go">probe</button> <button id="txt">quran.com text</button><pre id="o"></pre>
+<button id="go">probe</button> <button id="txt">quran.com text</button> <button id="qpc">qpc hafs</button><pre id="o"></pre>
 <script src="quranlab-key.js"></script><script src="assets/engine.js"></script><script src="assets/quranlab.js"></script>
 <script>
 const o = document.getElementById('o'), say = t => { o.textContent += t + '\n'; };
@@ -44,5 +44,15 @@ document.getElementById('txt').onclick = async () => {
       for (const v of j.verses || []) { const n = +v.verse_key.split(':')[1]; if (n >= want[0] && n <= want[1]) say(v.verse_key + '\t' + v.text_uthmani); }
     } catch (e) { say('fetch ' + ch + ' failed ' + e.message); }
   }
+};
+document.getElementById('qpc').onclick = async () => {
+  for (const [ch, a0, a1] of [[73, 1, 12], [5, 38, 41], [12, 15, 22], [6, 91, 94]]) {
+    try {
+      const r = await fetch(`https://api.quran.com/api/v4/quran/verses/qpc_hafs?chapter_number=${ch}`);
+      const j = await r.json(); say(ch + ' ' + r.status + ' ' + (j.verses || []).length);
+      for (const v of j.verses || []) { const n = +v.verse_key.split(':')[1]; if (n >= a0 && n <= a1) say('QPC ' + v.verse_key + ' ' + JSON.stringify(v.text_qpc_hafs)); }
+    } catch (e) { say('fetch ' + ch + ' failed ' + e.message); }
+  }
+  say('qpc done');
 };
 </script></body></html>
