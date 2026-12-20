@@ -1,5 +1,5 @@
 /* Shared look of the «اقرأ أنت» exercises from the book's training texts (train-*.html, 20 Dec 2026): copied from lesson-tafkheem-check-5.html, plus the book-card layout of the lesson drafts (allnotes-*.html). */
-@font-face{font-family:'KFGQPC Hafs';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+@font-face{font-family:'KFGQPC Hafs';src:url(UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
 :root{--nx:#1565C0;--paper:#FBF3E2;--card:#FFFDF7;--ink:#2B2118;--soft:#6B5D4C;--line:#E6D8BC;--red:#A8231D;--gold:#C9A24A;--gold2:#8A6A1E;--ok:#2F6B3A;--okbg:#E5F0E2;--no:#8A5A12;--nobg:#F6E7C8}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
