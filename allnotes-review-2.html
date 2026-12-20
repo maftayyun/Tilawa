@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · مراجعة الدروس (كل الملاحظات)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* allnotes-review-2.html (preview for review, linked from no page): one link with a simple index of the eleven
+   allnotes lessons, in the site's lesson order. A lesson opens below a small bar with «الفهرس»; the lesson files
+   themselves are not changed. The browser's back button also returns to the index (#lesson in the address). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:#2B2116;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+#idx{max-width:520px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:21px;margin-bottom:4px}
+.lead{font-size:14px;color:#6B5A43;margin-bottom:14px}
+ol{list-style:none;display:flex;flex-direction:column;gap:8px}
+ol a{display:flex;align-items:center;gap:12px;background:#FFFDF7;border:1px solid #E2D3B3;border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none;font-weight:600;font-size:17px}
+ol a:active{background:#F6EBD3}
+ol .n{flex:none;width:30px;height:30px;border-radius:50%;background:#C9A24B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+ol small{display:block;font-weight:400;font-size:12px;color:#8A7657}
+#view{display:none;flex-direction:column;height:100%}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#FFFDF7;border-bottom:1px solid #E2D3B3}
+#bar a{flex:none;background:#C9A24B;color:#fff;text-decoration:none;font-weight:700;font-size:15px;border-radius:9px;padding:6px 14px}
+#bar span{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fr{flex:1;width:100%;border:0;background:#EFE3C8}
+#bar .nb{flex:none;margin-inline-start:auto;background:#FFFDF7;color:#8A5A12;border:1.5px solid #C9A24B;font:inherit;font-weight:700;font-size:15px;border-radius:9px;padding:5px 12px;cursor:pointer}
+#bar #sb{margin-inline-start:0}
+#bar .nb.on{background:#B23A2E;border-color:#B23A2E;color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 4px}
+#cpmsg{margin-bottom:8px}
+.tools button{font:inherit;font-weight:700;font-size:15px;border-radius:10px;padding:9px 14px;border:1.5px solid #C9A24B;background:#C9A24B;color:#fff;cursor:pointer}
+.tools button.lt{background:#FFFDF7;color:#8A5A12}
+#cpmsg{font-size:13px;color:#2E7D32;min-height:20px}
+#cpbox{display:none;width:100%;height:160px;margin-top:6px;font:inherit;font-size:13px;border:1px solid #E2D3B3;border-radius:8px;padding:6px}
+ol .c{margin-inline-start:auto;font-size:12px;font-weight:700;color:#fff;background:#B23A2E;border-radius:10px;padding:1px 8px}
+body.v #idx{display:none}
+body.v #view{display:flex}
+</style>
+</head>
+<body>
+<div id="idx">
+  <h1>مراجعة الدروس</h1>
+  <p class="lead">افتحي الدرس، واضغطي «+ ملاحظة» ثم المكان في الصفحة واكتبي ملاحظتك. وعند الانتهاء اضغطي «أرسل الملاحظات».</p>
+    <div class="tools"><button id="snd">أرسل الملاحظات</button><button id="dl" class="lt">نزّل ملف الملاحظات</button><button id="cp" class="lt">انسخ كل الملاحظات</button><button id="clr" class="lt">امسح كل الملاحظات</button></div>
+  <div id="cpmsg"></div>
+  <textarea id="cpbox" readonly></textarea>
+  <ol id="list"></ol>
+</div>
+<div id="view">
+  <div id="bar"><a href="#">→ الفهرس</a><span id="tt"></span><button class="nb" id="nb">+ ملاحظة</button><button class="nb" id="sb">أرسل</button></div>
+  <iframe id="fr" title="الدرس"></iframe>
+</div>
+<script>
+// the site's offline worker answers from its cache first and keeps the first copy it saw, so this page clears its own
+// copy and the lessons' copies on each visit and, if the site has a newer one, loads it (the worker and the published pages are not changed)
+const BUILD = '2026-12-20a';
+(async () => {
+  try {
+    if (!('caches' in window)) return;
+    const me = location.pathname;
+    for (const k of await caches.keys()) { if (!k.startsWith('tilawa-')) continue;
+      const c = await caches.open(k); for (const r of await c.keys()) { const pn = new URL(r.url).pathname; if (pn === me || /\/allnotes-[a-z]+-\d\.html$/.test(pn)) await c.delete(r); } }
+    const res = await fetch(me + '?fresh=' + Date.now(), { cache: 'no-store' });
+    const txt = await res.text(), m = txt.match(/const BUILD = '([^']+)'/);
+    if (m && m[1] !== BUILD && !sessionStorage.getItem('rv-reloaded-' + m[1])) { sessionStorage.setItem('rv-reloaded-' + m[1], '1'); location.reload(); }
+  } catch (e) {}
+})();
+const L = [
+  ['zaman', 'allnotes-zaman-2.html', 'الحركة: مقياس الزمن'],
+  ['haraka', 'allnotes-haraka-1.html', 'الحروف المتحرّكة'],
+  ['sakin', 'allnotes-sakin-1.html', 'الحروف السّاكنة'],
+  ['tafkheem', 'allnotes-tafkheem-2.html', 'التفخيم والترقيق'],
+  ['raa', 'allnotes-raa-1.html', 'الراء ولفظ الجلالة'],
+  ['mushaddad', 'allnotes-mushaddad-1.html', 'الحروف المشدّدة'],
+  ['muarra', 'allnotes-muarra-1.html', 'الحروف المعرّاة'],
+  ['munawwana', 'allnotes-munawwana-1.html', 'الحروف المنوّنة'],
+  ['madd', 'allnotes-madd-1.html', 'الأصوات المدّيّة'],
+  ['waqf', 'allnotes-waqf-1.html', 'الوقف والسّكت'],
+  ['ibtida', 'allnotes-ibtida-1.html', 'الابتداء'],
+];
+const nums = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// ---- notes (review only): kept on this device (localStorage), per lesson and step ----
+const NK = 'tilawa-allnotes-review-notes';
+let MEM = null;   // if this browser blocks storage, notes still work until the page closes
+const loadN = () => { try { return JSON.parse(localStorage.getItem(NK)) || {}; } catch (e) { return MEM ? JSON.parse(JSON.stringify(MEM)) : {}; } };
+const saveN = d => { try { localStorage.setItem(NK, JSON.stringify(d)); } catch (e) { MEM = JSON.parse(JSON.stringify(d)); } };
+const countN = k => Object.values(loadN()[k] || {}).reduce((a, x) => a + x.filter(n => n.t.trim()).length, 0);
+function drawList() {
+  document.getElementById('list').innerHTML = L.map(([k, f, t], n) => { const c = countN(k);
+    return `<li><a href="#${k}"><span class="n">${nums(n + 1)}</span><span>${t}</span>${c ? `<span class="c">${nums(c)} ملاحظة</span>` : ''}</a></li>`; }).join('');
+}
+drawList();
+function allText() {
+  const d = loadN(), out = [];
+  L.forEach(([k, f, t]) => {
+    const st = d[k] || {}, steps = Object.keys(st).map(Number).sort((a, b) => a - b), lines = [];
+    steps.forEach(s => st[s].filter(n => n.t.trim()).sort((a, b) => a.y - b.y).forEach(n =>
+      lines.push(`- الخطوة ${s}${n.at ? ` (عند: «${n.at}»)` : ''}: ${n.t.trim()}`)));
+    if (lines.length) out.push(`درس ${t}:\n` + lines.join('\n'));
+  });
+  return out.join('\n\n');
+}
+document.getElementById('cp').onclick = async () => {
+  const txt = allText(), msg = document.getElementById('cpmsg'), box = document.getElementById('cpbox');
+  if (!txt) { msg.textContent = 'لا توجد ملاحظات بعد.'; box.style.display = 'none'; return; }
+  box.value = txt; box.style.display = 'block';
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+  msg.textContent = ok ? 'نُسخت. الصقيها في رسالة.' : 'لم يتم النسخ تلقائيًا: اضغطي مطوّلًا على النص أدناه وانسخيه.';
+};
+// sending: the reviewer's mail app (mailto) to the address he gave; a long text goes as a downloaded file to attach
+const MAILTO = 'draymanfatih@gmail.com', SUBJ = 'ملاحظات مراجعة دروس التلاوة';
+function downloadNotes(txt) {
+  const d = new Date(), f = `tilawa-notes-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' }));
+  a.download = f; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  return f;
+}
+function sendNotes() {
+  const txt = allText(), msg = document.getElementById('cpmsg');
+  if (!txt) { location.hash = ''; setTimeout(() => { document.getElementById('cpmsg').textContent = 'لا توجد ملاحظات بعد.'; }, 50); return; }
+  let body = 'ملاحظات المراجعة:\n\n' + txt;
+  if (encodeURIComponent(body).length > 6000) {
+    const f = downloadNotes(txt);
+    body = `الملاحظات طويلة، فنزلت في ملف اسمه ${f}. أرفقيه بهذه الرسالة قبل الإرسال، من مجلد التنزيلات.`;
+    msg.textContent = 'نزل ملف الملاحظات. أرفقيه بالرسالة قبل الإرسال.';
+  }
+  location.href = `mailto:${MAILTO}?subject=${encodeURIComponent(SUBJ)}&body=${encodeURIComponent(body)}`;
+}
+document.getElementById('snd').onclick = sendNotes;
+document.getElementById('sb').onclick = () => { placing(false); sendNotes(); };
+document.getElementById('dl').onclick = () => { const txt = allText(), msg = document.getElementById('cpmsg');
+  if (!txt) { msg.textContent = 'لا توجد ملاحظات بعد.'; return; }
+  const f = downloadNotes(txt); msg.textContent = `نزل الملف ${f} في مجلد التنزيلات.`; };
+document.getElementById('clr').onclick = () => {
+  if (!Object.keys(loadN()).length) { document.getElementById('cpmsg').textContent = 'لا توجد ملاحظات بعد.'; return; }
+  if (confirm('مسح كل الملاحظات من هذا الجهاز؟')) { saveN({}); drawList(); document.getElementById('cpmsg').textContent = 'مُسحت.'; document.getElementById('cpbox').style.display = 'none'; }
+};
+const fr = document.getElementById('fr');
+function show() {
+  const k = location.hash.slice(1), it = L.find(x => x[0] === k);
+  if (!it) { placing(false); drawList(); document.body.classList.remove('v'); fr.removeAttribute('src'); document.title = 'تلاوة · مراجعة الدروس (كل الملاحظات)'; return; }
+  document.getElementById('tt').textContent = it[2];
+  document.title = 'تلاوة · ' + it[2] + ' (مراجعة)';
+  placing(false);
+  if (fr.getAttribute('src') !== it[1]) { ND = null; fr.setAttribute('src', it[1]); }
+  document.body.classList.add('v');
+}
+const NCSS = `
+#rvn{position:absolute;top:0;left:0;width:100%;height:0;z-index:9000;pointer-events:none;font-family:'IBM Plex Sans Arabic',sans-serif}
+#rvn .nt{position:absolute;pointer-events:auto;width:210px}
+#rvn .ar{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #B23A2E;pointer-events:none}
+#rvn .dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#B23A2E;box-shadow:0 0 0 3px rgba(178,58,46,.25);pointer-events:none}
+#rvn .bx{background:#FFF8D6;border:2px solid #B23A2E;border-radius:8px;padding:6px 8px;font-size:14px;line-height:1.5;color:#2B2116;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:pre-wrap;word-break:break-word;min-height:34px;direction:rtl;text-align:right}
+#rvn .bx textarea{width:100%;min-height:70px;font:inherit;font-size:15px;border:1px solid #D9C27A;border-radius:6px;padding:4px;direction:rtl;background:#fff}
+#rvn .bt{display:flex;gap:6px;margin-top:5px}
+#rvn .bt button{font:inherit;font-weight:700;font-size:14px;border-radius:7px;padding:3px 12px;border:1px solid #B23A2E;background:#B23A2E;color:#fff}
+#rvn .bt button.dl{background:#fff;color:#B23A2E}
+#rvc{position:fixed;inset:0;z-index:9100;background:rgba(178,58,46,.08);cursor:crosshair;display:none}
+#rvc.on{display:block}`;
+let ND = null, NO = null, editing = null;
+const curKey = () => location.hash.slice(1);
+function stepNo(d) { const t = d.querySelector('.top span'); const m = t && t.textContent.match(/الخطوة\s+(\d+)/); return m ? +m[1] : 0; }
+function notesFor(k, s) { const d = loadN(); return ((d[k] || {})[s]) || []; }
+function setNotes(k, s, arr) { const d = loadN(); d[k] = d[k] || {}; if (arr.length) d[k][s] = arr; else delete d[k][s]; if (!Object.keys(d[k]).length) delete d[k]; saveN(d); }
+function drawNotes() {
+  const d = ND; if (!d || !d.body) return;
+  let ly = d.getElementById('rvn'); if (!ly) { ly = d.createElement('div'); ly.id = 'rvn'; d.body.appendChild(ly); }
+  const k = curKey(), s = stepNo(d), W = d.documentElement.clientWidth, esc = x => x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  ly.innerHTML = notesFor(k, s).map(n => {
+    const px = Math.round(n.x * W), bl = Math.max(6, Math.min(W - 216, px - 105)), ed = editing === n.id;
+    return `<div class="dot" style="left:${px - 5}px;top:${n.y - 5}px"></div><div class="ar" style="left:${px - 9}px;top:${n.y + 6}px"></div>
+      <div class="nt" data-id="${n.id}" style="left:${bl}px;top:${n.y + 21}px"><div class="bx">${ed
+        ? `<textarea placeholder="اكتب ملاحظتك">${esc(n.t)}</textarea><div class="bt"><button class="sv">حفظ</button><button class="dl">حذف</button></div>`
+        : (esc(n.t) || '<span style="color:#9A8A6A">اضغط لتكتب</span>')}</div></div>`; }).join('');
+  ly.querySelectorAll('.nt').forEach(el => {
+    const id = el.dataset.id;
+    if (editing === id) {
+      const ta = el.querySelector('textarea');
+      el.querySelector('.sv').onclick = e => { e.stopPropagation(); const arr = notesFor(k, s), n = arr.find(x => x.id === id);
+        if (n) { n.t = ta.value; setNotes(k, s, n.t.trim() ? arr : arr.filter(x => x.id !== id)); } editing = null; drawNotes(); };
+      el.querySelector('.dl').onclick = e => { e.stopPropagation(); setNotes(k, s, notesFor(k, s).filter(x => x.id !== id)); editing = null; drawNotes(); };
+      setTimeout(() => ta.focus(), 30);
+    } else el.onclick = e => { e.stopPropagation(); editing = id; drawNotes(); };
+  });
+}
+function placing(on) {
+  const b = document.getElementById('nb'); b.classList.toggle('on', on); b.textContent = on ? 'إلغاء' : '+ ملاحظة';
+  const it = L.find(x => x[0] === curKey()); document.getElementById('tt').textContent = on ? 'اضغطي على المكان في الصفحة' : (it ? it[2] : '');
+  const c = ND && ND.getElementById('rvc'); if (c) c.classList.toggle('on', on);
+}
+document.getElementById('nb').onclick = () => { if (!ND) return; placing(!document.getElementById('nb').classList.contains('on')); };
+function setupNotes(d) {
+  ND = d; editing = null;
+  const st = d.createElement('style'); st.textContent = NCSS; d.head.appendChild(st);
+  const c = d.createElement('div'); c.id = 'rvc'; d.body.appendChild(c);
+  c.addEventListener('click', e => {
+    const w = d.defaultView, x = e.clientX, y = e.clientY;
+    c.classList.remove('on');
+    const under = d.elementFromPoint(x, y); let at = under ? (under.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if (at.length > 40) at = at.slice(0, 40) + '…';
+    const k = curKey(), s = stepNo(d), n = { id: 'n' + Date.now(), x: (x + w.scrollX) / d.documentElement.clientWidth, y: y + w.scrollY, t: '', at };
+    setNotes(k, s, notesFor(k, s).concat([n])); editing = n.id; placing(false); drawNotes();
+  });
+  if (NO) NO.disconnect();
+  let last = stepNo(d);
+  const app = d.getElementById('app') || d.body;
+  NO = new d.defaultView.MutationObserver(() => { const s = stepNo(d); if (s !== last) { last = s; editing = null; } if (!d.getElementById('rvn') || !d.getElementById('rvn').contains(d.activeElement)) drawNotes(); });
+  NO.observe(app, { childList: true });
+  d.defaultView.addEventListener('resize', () => { if (!editing) drawNotes(); });
+  drawNotes();
+}
+// inside the review, the lesson's own end links stay in the review: «إلى الفهرس» opens this index, and
+// «الدرس التالي» opens the next lesson of this list (the lesson files still link to the published lessons)
+fr.addEventListener('load', () => {
+  let d; try { d = fr.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  setupNotes(d);
+  d.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href'), n = L.findIndex(x => x[0] === location.hash.slice(1));
+    if (h === './' || h === 'index.html') { e.preventDefault(); location.hash = ''; }
+    else if (/الدرس التالي/.test(a.textContent)) { e.preventDefault(); location.hash = n >= 0 && n < L.length - 1 ? L[n + 1][0] : ''; }
+  }, true);
+});
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
