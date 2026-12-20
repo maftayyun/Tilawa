@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Tilawa dev: clear offline copy</title></head>
+<body style="font:14px monospace;padding:10px"><p>Developer page (20 Dec): clears this browser's offline copy of the site and its worker, so test pages load fresh. Not for learners.</p><pre id="o"></pre>
+<script>
+(async () => {
+  const o = document.getElementById('o'), say = t => { o.textContent += t + '\n'; };
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) { await r.unregister(); say('worker removed ' + r.scope); } } catch (e) { say('worker: ' + e.message); }
+  try { for (const k of await caches.keys()) if (k.startsWith('tilawa-')) { await caches.delete(k); say('cache removed ' + k); } } catch (e) { say('cache: ' + e.message); }
+  say('done');
+})();
+</script></body></html>
