@@ -174,9 +174,9 @@ button{font:inherit;cursor:pointer}
 .bc.c-tbl{border-right-color:var(--line);font-size:14px}
 .bc.c-waqf{border-right-color:var(--waqf)}.bc.c-waqf .bl{color:var(--waqf)}
 .bc.c-wasl{border-right-color:var(--wasl)}.bc.c-wasl .bl{color:var(--wasl)}
-.rl{display:flex;flex-direction:column;gap:6px;padding:0;list-style:none;font-size:14px}
-.rl li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-.rl.no li{background:transparent;border-style:dashed;color:var(--soft)}
+.tlist{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;margin:0;list-style:none;font-size:14px}
+.tlist li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:right}
+.tlist.no li{background:transparent;border-style:dashed;color:var(--soft)}
 .hd{font-size:14px;font-weight:700;color:var(--gold2)}
 .prog{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .prog i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}

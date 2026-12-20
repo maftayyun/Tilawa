@@ -244,7 +244,7 @@ function shell(tag, inner, foot) {
     <div class="body"><div class="tag">${tag}</div>${inner}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   wire();
 }
-const ruleList = (xs, cls) => `<ul class="rl${cls ? ' ' + cls : ''}">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const ruleList = (xs, cls) => `<ul class="tlist${cls ? ' ' + cls : ''}">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
 function intro() {
   RD = { k: 0, tries: 0, mine: null, res: {} };
   const m = missed(), rows = AYAT.filter(A => m[A.key]);
