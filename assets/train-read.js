@@ -23,7 +23,7 @@ const audioURL = A => (TR.local || []).includes(code6(A)) ? 'audio/ayah/' + code
 // Long ayat are read in parts, each ending at a stop mark of the mushaf (ۖ ۗ ۚ ۘ, or the first of a pair ۛ): no learner reads
 // المائدة ٤١ in one breath, and the engine on 400 units ran over two minutes. A part is judged as the reference reads it:
 // its first word as begun (ابتداء), its last as stopped on (وقف), from the reference's own forms of each word.
-const LONG = 16, MINPART = 6, STOPMARK = /[ۖۗۘۚۛ]$/;
+const LONG = TEST && new URLSearchParams(location.search).has('nosplit') ? 1e9 : 16, MINPART = 6, STOPMARK = /[ۖۗۘۚۛ]$/;
 function parts(words) {
   if (words.length <= LONG) return [[0, words.length - 1]];
   const out = []; let start = 0, pairSeen = false;
