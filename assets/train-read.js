@@ -1,0 +1,390 @@
+/* «اقرأ أنت» on the book's training texts (train-*.html, 20 Dec 2026; unlinked previews).
+   The learner reads the book's training passage ayah by ayah; after each ayah Quran Lab V4 hears the take on the phone and the
+   site's own engine (assets/engine.js, Quran Lab's documented engine, strict set, validated checks only) compares it with the
+   ayah, as in lesson-tafkheem-check-5.html. Nothing here judges by itself: every mistake shown is one the engine flagged
+   (a letter or haraka heard otherwise, a madd length, or the per-word readout of a word heard otherwise).
+   Each page (window.TR) says which of those flags fall under its lesson's book rules (TR.classify): those are shown one after
+   another with the book's own text of the rule, the letter red and, where the rule depends on the next letter, that letter
+   blue. Any other flag shows only as the checker's line with its letter red. What the checker cannot hear for the lesson
+   (lengths in حركات, ghunnah, shadda, a letter said that should not be) is said plainly, with al-Minshawi to compare. */
+(function () {
+'use strict';
+const TR = window.TR;
+const app = document.getElementById('app');
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const R = s => `<span class="r">${s}</span>`;
+const NX = s => `<span class="nx">${s}</span>`;
+const TEST = new URLSearchParams(location.search).get('test');
+const AID = '<div class="aid"><small>من المعلّم، للتقريب (ليس من الكتاب)</small>';
+const AUDIO_HOST = 'https://everyayah.com/data/Minshawy_Murattal_128kbps/';
+const code6 = A => String(A.s).padStart(3, '0') + String(A.a).padStart(3, '0');
+// al-Minshawi's murattal ayah: the site's own copy where it has one, otherwise the same recording from everyayah.com
+const audioURL = A => (TR.local || []).includes(code6(A)) ? 'audio/ayah/' + code6(A) + '.mp3' : AUDIO_HOST + code6(A) + '.mp3';
+const AYAT = TR.ayat.map(x => Object.assign(x, { key: x.s + ':' + x.a, words: x.text.split(' ') }));
+
+if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
+  return;
+}
+
+// ---- audio ----
+const audio = new Audio(), mineAudio = new Audio();
+let playing = null;
+audio.onended = () => { if (playing) playing.classList.remove('on'); playing = null; };
+function play(url, btn) {
+  if (playing) playing.classList.remove('on');
+  mineAudio.pause(); audio.pause(); audio.src = url; audio.currentTime = 0;
+  playing = btn || null; if (btn) btn.classList.add('on');
+  audio.play().catch(() => {});
+}
+const sheikhBtn = (A, label) => `<button class="play" data-url="${audioURL(A)}">${label || 'استمع للآية'} · المنشاوي</button>`;
+const mineBtn = () => '<button class="play" data-mine="1">اسمع صوتك</button>';
+function wire() {
+  app.querySelectorAll('.play[data-url]').forEach(b => b.onclick = () => play(b.dataset.url, b));
+  app.querySelectorAll('.play[data-mine]').forEach(b => b.onclick = () => { audio.pause(); if (RD.mine) { mineAudio.src = RD.mine; mineAudio.play().catch(() => {}); } });
+}
+
+// ---- the ayah's letters (as in lesson-tafkheem-check-5.html) ----
+const LETTER = /[ء-يٱۥۦ]/, MARK = /[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/;
+function clusters(word) { const out = []; let cur = null;
+  for (const ch of Array.from(word)) { if (LETTER.test(ch)) { cur = { text: ch }; out.push(cur); } else if (cur && MARK.test(ch)) cur.text += ch; else { cur = { text: ch }; out.push(cur); } }
+  return out.map(c => c.text); }
+const LID = { 'ء': 2, 'أ': 2, 'إ': 2, 'آ': 2, 'ؤ': 2, 'ئ': 2, 'ٱ': 2, 'ب': 3, 'ت': 4, 'ة': 4, 'ث': 5, 'ج': 6, 'ح': 7, 'خ': 8, 'د': 9, 'ذ': 10,
+  'ر': 11, 'ز': 12, 'س': 13, 'ش': 14, 'ص': 15, 'ض': 16, 'ط': 17, 'ظ': 18, 'ع': 19, 'غ': 20, 'ف': 21, 'ق': 22, 'ك': 23, 'ل': 24, 'م': 25,
+  'ن': 26, 'ه': 27, 'و': 28, 'ي': 29, 'ى': 29 };
+const base = c => Array.from(c)[0];
+// marks of the written letter
+const M = {
+  sukun: c => c.includes('ۡ'), shadda: c => c.includes('ّ'),
+  tanSeq: c => /[ٖٗٞ]/.test(c),      // التنوين المتتابع (two marks one after the other)
+  tanStk: c => /[ًٌٍ]/.test(c),      // التنوين المتراكب
+  iqlab: c => /[ۭۢ]/.test(c),         // small م over or under
+  haraka: c => /[َُِ]/.test(c),
+};
+M.bare = c => !M.sukun(c) && !M.shadda(c) && !M.haraka(c) && !M.tanSeq(c) && !M.tanStk(c) && !M.iqlab(c);
+window.TRH = { M, base };   // for the page's classify()
+// each unit of the engine's path on its written letter. The ikhfa nasal sits on its ن or on the letter with التنوين المتتابع;
+// a م turned from ن sits on the letter with the small م; the ن of التنوين المتراكب on the letter that carries it.
+function fits(u, c) {
+  const id = LID[base(c)];
+  if (u === 30) return id === 26 || M.tanSeq(c);
+  if (u === 25) return id === 25 || M.iqlab(c);
+  if (u === 26) return id === 26 || M.tanStk(c);
+  return id === u;
+}
+function letterMap(W, path, pathWord) {
+  const map = []; let w = -1, cl = [], ptr = 0, last = 0;
+  for (let i = 0; i < path.length; i++) {
+    if (pathWord[i] !== w) { w = pathWord[i]; cl = clusters(W[w] || ''); ptr = 0; last = 0; }
+    const u = path[i];
+    if (u >= 2 && u <= 30) {
+      let k = ptr; while (k < cl.length && !fits(u, cl[k])) k++;
+      if (k < cl.length) { last = k; ptr = k + 1; }
+    }
+    map[i] = [w, last];
+  }
+  return map;
+}
+const SILENT = /^[اىۥۦٰ]/;   // a letter written and not said on its own (alif after التنوين, small waw / ya)
+function nextLetter(W, wi, ci) {   // the next letter said, for the blue mark
+  let w = wi, c = ci + 1;
+  for (let n = 0; n < 6; n++) {
+    const cl = clusters(W[w] || '');
+    if (c < cl.length) { if (!(SILENT.test(cl[c]) && !M.haraka(cl[c]) && !M.shadda(cl[c]))) return [w, c]; c++; continue; }
+    w++; c = 0; if (w >= W.length) return null;
+  }
+  return null;
+}
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+const isRed = (s, wi, ci) => s.red.some(p => same(p, [wi, ci]));
+function ayahHTML(A, v) {   // a flagged place red/blue (or its word underlined)
+  return A.words.map((w, wi) => {
+    const t = clusters(w).map((c, ci) => v && v.spot ? (isRed(v.spot, wi, ci) ? R(c) : same(v.spot.blue, [wi, ci]) ? NX(c) : c) : c).join('');
+    const bad = v && (v.spot ? v.spot.red.some(p => p[0] === wi) || (v.spot.blue && v.spot.blue[0] === wi) : v.at === wi);
+    return bad ? `<span class="badw">${t}</span>` : t;
+  }).join(' ');
+}
+function ayahPair(A, s) {
+  const draw = wi => clusters(A.words[wi]).map((c, ci) => isRed(s, wi, ci) ? R(c) : same(s.blue, [wi, ci]) ? NX(c) : c).join('');
+  return Array.from(new Set(s.red.map(p => p[0]).concat(s.blue ? [s.blue[0]] : []))).sort((x, y) => x - y).map(draw).join(' ');
+}
+
+// ---- the engine's flags: all of them at the strict set, each with the unit it sits on ----
+const U = id => TilawaQL.unitName(id) || '؟';
+function engineFlags(r, words) {
+  const set = 'strict', W = wi => `«${words[wi] || ''}»`, flags = [];
+  for (const s of r.sites) {
+    const c = s.flagged[set] && s.flagged[set].site_class;
+    if (!c) continue;
+    const win = s.window, alt = s.classes[c].alternative, w = W(s.word);
+    let why, at = s.i, heard = null;
+    if (c === 'cons_sub') { why = `سمع الفاحص ${U(alt[0])} مكان ${U(win[0])} في ${w}.`; heard = alt[0]; }
+    else if (c === 'cons_del') why = `لم يسمع الفاحص ${U(win[0])} في ${w}.`;
+    else if (c === 'vowel_del') why = `لم يسمع الفاحص ${U(win[1])} على ${U(win[0])} في ${w}.`;
+    else if (c === 'vowel_ins') { why = `سمع الفاحص ${U(alt[1])} على ${U(win[0])} في ${w}، وليست في الآية.`; heard = alt[1]; }
+    else { why = `سمع الفاحص ${U(alt[1])} مكان ${U(win[1])} على ${U(win[0])} في ${w}.`; heard = alt[1]; }
+    flags.push({ i: at, word: s.word, type: 'site', cls: c, heard, why });
+  }
+  for (const m of r.madd.items) if (m.flagged[set]) {
+    const longer = m.count[set] > Math.max(...m.scoring);
+    flags.push({ i: m.i, word: r.path_word[m.i], type: 'madd', cls: 'madd', why: `سمع الفاحص ${U(r.path[m.i])} في ${W(r.path_word[m.i])} ${longer ? 'أطول' : 'أقصر'} ممّا في الآية.` });
+  }
+  for (const q of r.qalqalah) if (q.flagged[set]) flags.push({ i: q.i, word: r.path_word[q.i], type: 'qalqalah', cls: 'qalqalah', why: `لم يسمع الفاحص اهتزاز ${U(r.path[q.i])} في ${W(r.path_word[q.i])}.` });
+  for (const g of r.gemination) if (g.flagged[set]) flags.push({ i: g.i, word: r.path_word[g.i], type: 'gemination', cls: 'gemination', why: `لم يسمع الفاحص الشدّة على ${U(r.path[g.i])} في ${W(r.path_word[g.i])}.` });
+  // the engine's per-word readout (validated): a word heard otherwise where no letter of it was flagged. Its best alternative
+  // names the unit (a letter heard as another, not heard, or a haraka added): that unit is where the mistake is shown.
+  const flaggedWords = new Set(flags.map(f => f.word));
+  for (const x of r.words) {
+    if (!x.flagged.strict || flaggedWords.has(x.word)) continue;
+    const i0 = r.path_word.indexOf(x.word), m = /^(sub|del|ins)(\d+)(?::(\d+))?$/.exec(x.label || '');
+    let at = i0, heard = null, cls = x.class, why = `سمع الفاحص ${W(x.word)} على غير ما في الآية.`;
+    if (m && i0 >= 0) {
+      at = i0 + (+m[2]); const u = r.path[at];
+      if (m[1] === 'sub') { heard = +m[3]; why = `سمع الفاحص ${U(heard)} مكان ${U(u)} في ${W(x.word)}.`; }
+      else if (m[1] === 'del') why = `لم يسمع الفاحص ${U(u)} في ${W(x.word)}.`;
+      else { heard = +m[3]; why = `سمع الفاحص ${U(heard)} على ${U(u)} في ${W(x.word)}، وليست في الآية.`; }
+    }
+    flags.push({ i: at, word: x.word, type: 'word', cls, heard, why });
+  }
+  return flags;
+}
+// what a flag sits on, for the page's classify(): the expected unit, its written letter, the letter after it, and more
+function contextOf(A, r, f, map) {
+  const at = map[f.i], cl = at ? clusters(A.words[at[0]])[at[1]] || '' : '';
+  const nx = at ? nextLetter(A.words, at[0], at[1]) : null;
+  return { u: r.path[f.i], cl, letter: base(cl || ' '), next: nx ? clusters(A.words[nx[0]])[nx[1]] : '', at, nxAt: nx,
+    last: f.i === r.path.length - 1, cls: f.cls, heard: f.heard, type: f.type };
+}
+function mistakesOf(A, r) {
+  const map = letterMap(A.words, r.path, r.path_word);
+  return engineFlags(r, A.words).map(f => {
+    const cx = contextOf(A, r, f, map), key = TR.classify(f, cx), rule = key ? TR.rules[key] : null;
+    const red = cx.at ? [cx.at] : [];
+    const spot = red.length ? { rule: rule ? Object.assign({ key }, rule, { aid: typeof rule.aid === 'function' ? rule.aid(f, cx) : rule.aid }) : null,
+      red, blue: rule && rule.blue ? cx.nxAt : null } : null;
+    return Object.assign({ kind: 'diff' }, f, { spot, at: spot ? undefined : f.word, lesson: !!rule });
+  }).sort((a, b) => a.i - b.i);
+}
+
+// ---- kept on this phone ----
+const MKEY = 'tilawa-train-' + TR.id + '-missed', LATER = 'tilawa-train-later';
+const missed = () => { try { return JSON.parse(localStorage.getItem(MKEY) || '{}'); } catch (e) { return {}; } };
+function keepMissed(A, wi) { const m = missed(); m[A.key] = Array.from(new Set((m[A.key] || []).concat([wi]))); try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch (e) {} }
+function clearMissed(A) { const m = missed(); delete m[A.key]; try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch (e) {} }
+
+// ---- screens ----
+let RD = { k: 0, tries: 0, mine: null, res: {} }, rec = null, onLeave = null;
+function shell(tag, inner, foot) {
+  if (onLeave) { onLeave(); onLeave = null; }
+  app.innerHTML = `<div class="top"><span>${TR.short}</span><span class="bar"><i style="width:${Math.round(RD.k / AYAT.length * 100)}%"></i></span></div>
+    <div class="body"><div class="tag">${tag}</div>${inner}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
+  wire();
+}
+const ruleList = (xs, cls) => `<ul class="rl${cls ? ' ' + cls : ''}">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
+function intro() {
+  RD = { k: 0, tries: 0, mine: null, res: {} };
+  const m = missed(), rows = AYAT.filter(A => m[A.key]);
+  const miss = rows.length ? `<div class="miss"><b>من مرّتك السابقة</b>كلمات لم يسمعها الفاحص كما في الآية:
+    <div class="mw">${rows.map(A => m[A.key].map(wi => `<span class="q">${A.words[wi]}</span>`).join(' · ')).join(' · ')}</div></div>` : '';
+  shell(TR.lesson, `<h1>اقرأ أنت</h1>
+    <p class="lead">${TR.from}</p>
+    <p>تقرأ آية آية. بعد كل آية يسمعك الفاحص، فإن وجد خطأ أريتُك موضعه والقاعدة، ثم تعيد الآية أو تتخطّاها.</p>
+    <p class="note">يُصحَّح هنا ما يخصّ قواعد هذا الدرس.</p>
+    <div class="hd">يصحّحه الفاحص هنا</div>${ruleList(TR.checks)}
+    <div class="hd">لا يسمعه الفاحص، فقارن بصوت الشيخ</div>${ruleList(TR.notChecked, 'no')}
+    ${miss}
+    <div class="links" style="margin-top:4px">${TR.lessons.map(l => `<a class="lk" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join('')}</div>`,
+    '<button class="next" id="go">ابدأ</button>');
+  document.getElementById('go').onclick = () => { readStep(); scrollTo(0, 0); };
+}
+function progress() {
+  return `<div class="prog">${AYAT.map((A, j) => `<i class="${RD.res[A.key] || ''}${j === RD.k ? ' now' : ''}"></i>`).join('')}</div>`;
+}
+function readStep() {
+  const A = AYAT[RD.k];
+  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${progress()}<p class="note">يُصحَّح هنا ما يخصّ قواعد هذا الدرس.</p>
+    <h2>اقرأ الآية وصلًا من أولها إلى آخرها</h2>
+    <div class="ayah tr1">${ayahHTML(A, null)}<span class="src">${A.src}</span></div>
+    <div class="rec"><div class="row"><button class="recb" id="rb">سجّل قراءتك</button>${sheikhBtn(A)}</div>
+    <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى.</p>${RD.tries ? `<p class="tries">المحاولة ${AR(RD.tries + 1)}</p>` : ''}</div>
+    <div id="out"></div>`, '<button class="btn2" id="skipa">تخطَّ هذه الآية</button>');
+  document.getElementById('skipa').onclick = () => skip(A);
+  wireRec(A); testButton(A);
+}
+function wireRec(A) {
+  const rb = document.getElementById('rb'), rn = document.getElementById('rn');
+  rb.onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    try {
+      audio.pause();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (RD.mine) URL.revokeObjectURL(RD.mine);
+        const blob = new Blob(chunks, { type: rec.mimeType }); RD.mine = URL.createObjectURL(blob);
+        rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = ''; check(A, blob); };
+      rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live'); rn.textContent = 'يسجّل… اقرأ الآية كلها.';
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 150000);   // المائدة ٤١ is long
+    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الآية بصوت عالٍ، ثم استمع إلى الشيخ وقارن.'; }
+  };
+  onLeave = () => { mineAudio.pause(); if (rec && rec.state === 'recording') rec.stop(); };
+}
+const out = h => { const o = document.getElementById('out'); if (o) o.innerHTML = h; wire(); wireNext(); };
+const nextBtn = () => `<div class="acts"><button class="next" id="nxa">${RD.k + 1 < AYAT.length ? 'الآية التالية' : 'إلى النهاية'}</button></div>`;
+function wireNext() { const b = document.getElementById('nxa'); if (b) b.onclick = nextAyah; }
+function nextAyah() {
+  audio.pause(); mineAudio.pause(); RD.tries = 0;
+  if (RD.k + 1 < AYAT.length) { RD.k++; readStep(); } else end();
+  scrollTo(0, 0);
+}
+function skip(A) {
+  RD.res[A.key] = 'sk';
+  try { const l = JSON.parse(localStorage.getItem(LATER) || '[]'); if (!l.includes(A.key)) l.push(A.key); localStorage.setItem(LATER, JSON.stringify(l)); } catch (e) {}
+  nextAyah();
+}
+const ncBox = A => `<div class="nc"><b>لم يُفحص</b>${TR.notChecked.join('، ')}. اسمع صوتك، ثم صوت الشيخ، وقارن.
+  <div class="row">${RD.mine ? mineBtn() : ''}${sheikhBtn(A)}</div></div>`;
+function check(A, blob) {
+  if (!window.TilawaQL || !TilawaQL.available()) { out(`<p class="note">الفاحص غير متاح الآن.</p>${ncBox(A)}${nextBtn()}`); return; }
+  if (!TilawaQL.consented()) {
+    out(`<div class="consent"><b>الفاحص على هاتفك</b><div>برنامج ذكاء اصطناعي من Quran Lab يسمع قراءتك على هاتفك، ويقارن ما سمعه بما في الآية. قد يخطئ، ولا يغني عن معلّم.</div>
+      <div>يُنزَّل مرة واحدة، نحو ٥٦ ميغابايت، والأفضل عبر Wi-Fi.</div>
+      <div class="row"><button class="recb" id="ckyes">نزّله وافحص</button> <button class="btn2" id="ckno">ليس الآن</button></div></div>`);
+    document.getElementById('ckyes').onclick = () => { TilawaQL.consent(); hear(A, blob); };
+    document.getElementById('ckno').onclick = () => out(`<p class="note">لم يُفحص.</p>${ncBox(A)}${nextBtn()}`);
+    return;
+  }
+  hear(A, blob);
+}
+function sdkWhy(e) {
+  const t = [e && e.code, e && e.message].filter(Boolean).join(': ').slice(0, 300).replace(/[<>&]/g, '');
+  try { console.warn('checker', e); } catch (x) {}
+  return t ? `<p class="dev" dir="ltr">${t}</p>` : '';
+}
+async function hear(A, blob) {
+  out('<p class="note">يُحمَّل الفاحص…</p>');
+  const prog = (got, total) => out(`<p class="note">يُنزَّل الفاحص: ${AR(total ? Math.round(got / total * 100) : Math.round(got / 1e6))}${total ? '٪' : ' ميغابايت'}</p>`);
+  try { await TilawaQL.open(prog); } catch (e) { out(`<p class="note">تعذّر تنزيل الفاحص. اتصل بالإنترنت وحاول مرة أخرى.</p>${sdkWhy(e)}`); return; }
+  out('<p class="note">يسمع…</p>');
+  try {
+    const take = await TilawaQL.hear(blob);
+    if (!take.text.trim()) { out('<div class="fb no"><b>لم يسمع الفاحص قراءة</b>اقرأ الآية كلها من أولها، بصوت واضح، ثم سجّل مرة أخرى.</div>'); return; }
+    const r = await TilawaQL.judge(take, A.s, A.a);
+    if (!r) { take.session.reportRecited(A.s, A.a, A.a); out(`<div class="fb"><b>هذا ما سمعه الفاحص</b><span class="q">${TilawaQL.arabic(take.decoded).replace(/[<>&]/g, '')}</span></div>${ncBox(A)}${nextBtn()}`); return; }
+    const all = mistakesOf(A, r);
+    take.session.reportRecited(A.s, A.a, A.a, { outcome: all.length ? { correct: false, mistakes: all.length, rules: Array.from(new Set(all.map(m => m.cls))) } : { correct: true } });
+    if (TEST) dev(A, take, r, all);
+    if (!all.length) pass(A); else showAll(A, all);
+  } catch (e) { out(`<p class="note">تعذّر الفحص في هذا المتصفح. حاول لاحقًا.</p>${sdkWhy(e)}`); }
+}
+function pass(A) {
+  const after = RD.tries > 0; clearMissed(A);
+  RD.res[A.key] = after ? 're' : 'ok';
+  out(`<div class="fb ok"><b>لم يجد الفاحص فرقًا${after ? ' هذه المرة' : ''}</b>لم يسمع في قراءتك حرفًا أو حركة غير ما في الآية. فاحص آلي قد يخطئ، ولا يغني عن المعلّم.</div>
+    ${ncBox(A)}${nextBtn()}`);
+}
+// the ayah's mistakes: the lesson's first, one after another, each with its book rule; any other only as the checker's line
+function showAll(A, all) {
+  RD.tries++;
+  all.forEach(m => keepMissed(A, m.spot ? m.spot.red[0][0] : m.at));
+  const L = all.filter(m => m.lesson), O = all.filter(m => !m.lesson);
+  if (L.length) { L.forEach((m, k) => Object.assign(m, { pos: k, total: L.length, list: L, others: O })); show(A, L[0]); }
+  else show(A, Object.assign(O[0], { pos: 0, total: 0, list: [], others: O.slice(1) }));
+}
+function show(A, v) {
+  const s = v.spot, rl = s && s.rule;
+  const rule = rl ? `<div class="rule"><div class="rt">تذكّر · ${rl.tag}</div>
+      <div class="rw q">${ayahPair(A, s)}</div>
+      ${rl.bk}
+      ${rl.aid ? `${AID}${rl.aid}</div>` : ''}
+      ${rl.lesson ? `<a class="btn2" style="text-align:center;text-decoration:none" href="${rl.lesson}" target="_blank" rel="noopener">راجع القاعدة في الدرس</a>` : ''}</div>` : '';
+  const count = v.total > 1 ? `<p class="more">الخطأ ${AR(v.pos + 1)} من ${AR(v.total)} في قواعد هذا الدرس.</p>` : '';
+  const lines = v.others && v.others.length ? `<div class="olines"><b>وسمع الفاحص أيضًا:</b>${v.others.map(m => `<div>${m.why}</div>`).join('')}</div>` : '';
+  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${v.mock ? `<div class="mock">${v.mock}</div>` : ''}<div class="fb no"><b>${v.why}</b></div>
+    <ol class="steps"><li><b>١</b> انظر إلى الحرف الأحمر</li><li><b>٢</b> استمع إلى الشيخ</li><li><b>٣</b> أعد القراءة</li></ol>
+    <div class="ayah tr1">${ayahHTML(A, v)}<span class="src">${A.src}</span></div>
+    ${rule}${count}${lines}
+    <div class="row" style="justify-content:center;display:flex;gap:8px;flex-wrap:wrap">${RD.mine ? mineBtn() : ''}${sheikhBtn(A)}</div>
+    <p class="note">لم يُفحص: ${TR.notChecked.join('، ')}.</p>
+    ${RD.tries > 1 ? `<p class="tries">المحاولة ${AR(RD.tries)}</p>` : ''}
+    <div class="acts">${v.total > v.pos + 1 ? '<button class="next" id="nextm">الخطأ التالي</button><button class="btn2" id="again">أعد القراءة</button>' : '<button class="next" id="again">أعد القراءة</button>'}<button class="btn2" id="skip">تخطَّ الآن، أحتاج إلى تدريب</button></div>`);
+  if (!v.pos) { const b = app.querySelector('.body > .row .play[data-url]'); if (b) play(b.dataset.url, b); }
+  const nm = document.getElementById('nextm');
+  if (nm) nm.onclick = () => { audio.pause(); show(A, v.list[v.pos + 1]); scrollTo(0, 0); };
+  document.getElementById('again').onclick = () => { audio.pause(); readStep(); scrollTo(0, 0); };
+  document.getElementById('skip').onclick = () => skip(A);
+}
+function end() {
+  const keys = AYAT.map(A => A.key), n = k => keys.filter(x => RD.res[x] === k).length;
+  const sk = AYAT.filter(A => RD.res[A.key] === 'sk');
+  shell('انتهى التمرين', `<h1>انتهى التمرين</h1>${progress()}
+    <div class="endl"><div>بلا فرق من أول قراءة: <b>${AR(n('ok'))}</b></div><div>بلا فرق بعد إعادة: <b>${AR(n('re'))}</b></div><div>تركتها للتدريب: <b>${AR(n('sk'))}</b></div></div>
+    ${sk.length ? `<p class="note">الآيات التي تركتها: ${sk.map(A => A.src).join('، ')}</p>` : ''}
+    <div class="links">${TR.lessons.map(l => `<a class="lk" href="${l.href}">${l.label}</a>`).join('')}<a class="lk" href="./">إلى الفهرس</a></div>`,
+    '<button class="next" id="again">اقرأ النص من أوله</button>');
+  document.getElementById('again').onclick = () => { intro(); scrollTo(0, 0); };
+}
+
+// ---- test links (not for learners) ----
+// ?test=sheikh: al-Minshawi's ayah as the take; ?test=all: every ayah of the text, one line each, for false alarms;
+// ?test=text: the ayah texts here against quran.com's KFGQPC Hafs text; ?test=view: a made-up mistake screen of the lesson.
+function dev(A, take, r, all) {
+  const m = TilawaQL.model(), map = letterMap(A.words, r.path, r.path_word);
+  const lines = [`model ${m && m.version} ${A.key} context ${take.context}`, `path ${r.path.join(' ')}`, `letters ${map.map(p => p.join(':')).join(' ')}`,
+    `flags ${all.map(f => f.type + ' ' + f.cls + ' i=' + f.i + (f.lesson ? ' LESSON ' + f.spot.rule.key : '')).join(' | ') || 'none'}`];
+  setTimeout(() => { app.querySelector('.body').insertAdjacentHTML('beforeend', `<pre class="dev">${lines.join('\n').replace(/[<>&]/g, '')}</pre>`); }, 0);
+}
+async function sheikhBlob(A) { return (await fetch(audioURL(A))).blob(); }
+function testButton(A) {
+  if (!TEST) return;
+  const box = document.querySelector('.rec');
+  if (TEST === 'sheikh') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tsh">اختبار: افحص قراءة الشيخ</button>');
+    document.getElementById('tsh').onclick = async () => {
+      try { const b = await sheikhBlob(A); RD.mine = URL.createObjectURL(b); check(A, b); } catch (e) { out(`<p class="dev">audio fetch failed: ${String(e && e.message).replace(/[<>&]/g, '')}</p>`); }
+    };
+  } else if (TEST === 'all') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tall">اختبار: افحص قراءة الشيخ في كل الآيات</button><pre class="dev" id="tallout"></pre>');
+    document.getElementById('tall').onclick = async () => {
+      const o = document.getElementById('tallout'), say = t => { o.textContent += t + '\n'; };
+      if (!TilawaQL.consented()) TilawaQL.consent();
+      await TilawaQL.open(() => {});
+      for (const B of AYAT) {
+        try {
+          const t0 = Date.now(), take = await TilawaQL.hear(await sheikhBlob(B)), r = await TilawaQL.judge(take, B.s, B.a);
+          if (!r) { say(B.key + ' no engine result'); continue; }
+          const all = mistakesOf(B, r);
+          say(`${B.key} ${((Date.now() - t0) / 1000).toFixed(1)}s ${all.length ? all.map(f => (f.lesson ? '[' + f.spot.rule.key + '] ' : '') + f.type + ' ' + f.cls + ': ' + f.why).join(' | ') : 'none'}`);
+        } catch (e) { say(B.key + ' failed ' + (e && (e.code || '') + ' ' + e.message)); }
+      }
+      say('done');
+    };
+  } else if (TEST === 'text') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="ttx">اختبار: قارن النص</button><pre class="dev" id="ttxout"></pre>');
+    document.getElementById('ttx').onclick = async () => {
+      const o = document.getElementById('ttxout'), say = t => { o.textContent += t + '\n'; };
+      const chs = Array.from(new Set(AYAT.map(A => A.s)));
+      for (const ch of chs) {
+        const j = await (await fetch(`https://api.quran.com/api/v4/quran/verses/qpc_hafs?chapter_number=${ch}`)).json();
+        for (const A of AYAT.filter(x => x.s === ch)) {
+          const v = j.verses.find(x => x.verse_key === A.key), t = v && v.text_qpc_hafs.replace(/^۞ /, '').replace(/ [٠-٩]+$/, '');
+          say(`${A.key} ${t === A.text ? 'same' : 'DIFFERENT'}`);
+        }
+      }
+      say('done');
+    };
+  } else if (TEST === 'view' && TR.mock) {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tvw">اختبار: اعرض شاشة الخطأ</button>');
+    document.getElementById('tvw').onclick = () => {
+      const mk = TR.mock, B = AYAT.find(x => x.key === mk.key); RD.k = AYAT.indexOf(B);
+      const rule = TR.rules[mk.rule], all = [
+        { mock: 'عرض تجريبي لشاشة الخطأ، وليس فحصًا حقيقيًا', kind: 'diff', why: mk.why, lesson: true,
+          spot: { rule: Object.assign({ key: mk.rule }, rule, { aid: typeof rule.aid === 'function' ? rule.aid(mk.f || {}, mk.cx || {}) : rule.aid }), red: [mk.red], blue: rule.blue ? nextLetter(B.words, mk.red[0], mk.red[1]) : null } },
+        { mock: 'عرض تجريبي', kind: 'diff', why: mk.other, lesson: false, spot: { rule: null, red: [mk.otherRed], blue: null } },
+      ];
+      readStep(); showAll(B, all);
+    };
+  }
+}
+if (TEST) readStep(); else intro();
+})();
