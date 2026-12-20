@@ -29,7 +29,8 @@ ol small{display:block;font-weight:400;font-size:12px;color:#8A7657}
 #bar .nb{flex:none;margin-inline-start:auto;background:#FFFDF7;color:#8A5A12;border:1.5px solid #C9A24B;font:inherit;font-weight:700;font-size:15px;border-radius:9px;padding:5px 12px;cursor:pointer}
 #bar #sb{margin-inline-start:0}
 #bar .nb.on{background:#B23A2E;border-color:#B23A2E;color:#fff}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 4px}
+#cpmsg{margin-bottom:8px}
 .tools button{font:inherit;font-weight:700;font-size:15px;border-radius:10px;padding:9px 14px;border:1.5px solid #C9A24B;background:#C9A24B;color:#fff;cursor:pointer}
 .tools button.lt{background:#FFFDF7;color:#8A5A12}
 #cpmsg{font-size:13px;color:#2E7D32;min-height:20px}
@@ -43,10 +44,10 @@ body.v #view{display:flex}
 <div id="idx">
   <h1>مراجعة الدروس</h1>
   <p class="lead">افتحي الدرس، واضغطي «+ ملاحظة» ثم المكان في الصفحة واكتبي ملاحظتك. وعند الانتهاء اضغطي «أرسل الملاحظات».</p>
-  <ol id="list"></ol>
-  <div class="tools"><button id="snd">أرسل الملاحظات</button><button id="dl" class="lt">نزّل ملف الملاحظات</button><button id="cp" class="lt">انسخ كل الملاحظات</button><button id="clr" class="lt">امسح كل الملاحظات</button></div>
+    <div class="tools"><button id="snd">أرسل الملاحظات</button><button id="dl" class="lt">نزّل ملف الملاحظات</button><button id="cp" class="lt">انسخ كل الملاحظات</button><button id="clr" class="lt">امسح كل الملاحظات</button></div>
   <div id="cpmsg"></div>
   <textarea id="cpbox" readonly></textarea>
+  <ol id="list"></ol>
 </div>
 <div id="view">
   <div id="bar"><a href="#">→ الفهرس</a><span id="tt"></span><button class="nb" id="nb">+ ملاحظة</button><button class="nb" id="sb">أرسل</button></div>
