@@ -20,7 +20,27 @@ const AUDIO_HOST = 'https://everyayah.com/data/Minshawy_Murattal_128kbps/';
 const code6 = A => String(A.s).padStart(3, '0') + String(A.a).padStart(3, '0');
 // al-Minshawi's murattal ayah: the site's own copy where it has one, otherwise the same recording from everyayah.com
 const audioURL = A => (TR.local || []).includes(code6(A)) ? 'audio/ayah/' + code6(A) + '.mp3' : AUDIO_HOST + code6(A) + '.mp3';
-const AYAT = TR.ayat.map(x => Object.assign(x, { key: x.s + ':' + x.a, words: x.text.split(' ') }));
+// Long ayat are read in parts, each ending at a stop mark of the mushaf (ۖ ۗ ۚ ۘ, or the first of a pair ۛ): no learner reads
+// المائدة ٤١ in one breath, and the engine on 400 units ran over two minutes. A part is judged as the reference reads it:
+// its first word as begun (ابتداء), its last as stopped on (وقف), from the reference's own forms of each word.
+const LONG = 16, MINPART = 6, STOPMARK = /[ۖۗۘۚۛ]$/;
+function parts(words) {
+  if (words.length <= LONG) return [[0, words.length - 1]];
+  const out = []; let start = 0, pairSeen = false;
+  words.forEach((w, i) => {
+    if (i === words.length - 1 || !STOPMARK.test(w)) return;
+    if (/ۛ$/.test(w)) { if (pairSeen) { pairSeen = false; return; } pairSeen = true; }   // of a pair, only the first
+    if (i - start + 1 >= MINPART && words.length - 1 - i >= 4) { out.push([start, i]); start = i + 1; }
+  });
+  out.push([start, words.length - 1]);
+  return out;
+}
+const AYAT = [];
+TR.ayat.forEach(x => {
+  const words = x.text.split(' '), ps = parts(words);
+  ps.forEach((r, k) => AYAT.push(Object.assign({}, x, { key: x.s + ':' + x.a + (ps.length > 1 ? '/' + r[0] : ''), ayahKey: x.s + ':' + x.a, words, range: r,
+    part: ps.length > 1 ? { k, n: ps.length } : null, src: ps.length > 1 ? `${x.src} · الجزء ${AR(k + 1)} من ${AR(ps.length)}` : x.src })));
+});
 
 if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
   document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
@@ -37,7 +57,7 @@ function play(url, btn) {
   playing = btn || null; if (btn) btn.classList.add('on');
   audio.play().catch(() => {});
 }
-const sheikhBtn = (A, label) => `<button class="play" data-url="${audioURL(A)}">${label || 'استمع للآية'} · المنشاوي</button>`;
+const sheikhBtn = (A, label) => `<button class="play" data-url="${audioURL(A)}">${label || (A.part ? 'استمع للآية كاملة' : 'استمع للآية')} · المنشاوي</button>`;
 const mineBtn = () => '<button class="play" data-mine="1">اسمع صوتك</button>';
 function wire() {
   app.querySelectorAll('.play[data-url]').forEach(b => b.onclick = () => play(b.dataset.url, b));
@@ -99,10 +119,11 @@ const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 const isRed = (s, wi, ci) => s.red.some(p => same(p, [wi, ci]));
 function ayahHTML(A, v) {   // a flagged place red/blue (or its word underlined)
   return A.words.map((w, wi) => {
+    if (wi < A.range[0] || wi > A.range[1]) return null;
     const t = clusters(w).map((c, ci) => v && v.spot ? (isRed(v.spot, wi, ci) ? R(c) : same(v.spot.blue, [wi, ci]) ? NX(c) : c) : c).join('');
     const bad = v && (v.spot ? v.spot.red.some(p => p[0] === wi) || (v.spot.blue && v.spot.blue[0] === wi) : v.at === wi);
     return bad ? `<span class="badw">${t}</span>` : t;
-  }).join(' ');
+  }).filter(x => x !== null).join(' ');
 }
 function ayahPair(A, s) {
   const draw = wi => clusters(A.words[wi]).map((c, ci) => isRed(s, wi, ci) ? R(c) : same(s.blue, [wi, ci]) ? NX(c) : c).join('');
@@ -166,6 +187,49 @@ function mistakesOf(A, r) {
   }).sort((a, b) => a.i - b.i);
 }
 
+// ---- a part of an ayah: the engine's input from the reference's forms of each word ----
+const wordsCache = {};
+async function refWords(s, a) {
+  const k = s + ':' + a; if (wordsCache[k]) return wordsCache[k];
+  const ref = TilawaQL.model().reference; await ref.fetch();
+  return (wordsCache[k] = await ref.words(s, a));
+}
+async function expectedPart(A) {
+  const ws = await refWords(A.s, A.a), [w0, w1] = A.range, units = [], words = [], lengthening = [], geminate = [];
+  let n = 0;
+  for (let k = w0; k <= w1; k++) {
+    const w = ws[k], start = k === w0 ? 'ibtida' : 'wasl', endW = k === w1 ? 'waqf' : 'wasl';
+    let u = w.units;
+    if (k === w0 || k === w1) {
+      const f = w.forms.find(x => x.start === start && x.end === endW && !x.crossAyah && x.mode === (endW === 'waqf' ? 'sukun' : 'plain'));
+      if (!f) throw new Error(`no ${start}/${endW} form for word ${k} of ${A.ayahKey}`);
+      u = f.units;
+    }
+    let d = 0; for (let t = 0; t <= 3; t++) if (u[t] === w.units[0] && u[t + 1] === w.units[1]) { d = t; break; }   // a begun word may gain ٱ's hamza and vowel in front
+    if (units.length) { units.push(1); words.push(k); }
+    u.forEach(id => { units.push(id); words.push(k); });
+    w.madd.forEach(e => {
+      if (!e.maddLetter) return;
+      if (k === w1 && /munfasil/.test(e.maddClass)) return;   // stopped on, the next word's hamza is not joined: not judged
+      const j = e.unit + d; if (j < u.length && u[j] >= 34 && u[j] <= 36) lengthening.push({ unit: n + j, class: e.maddClass, scoring: e.accepted.slice() });
+    });
+    w.flags.forEach((f, i) => { if (f.geminate && i + d < u.length) geminate.push(n + i + d); });
+    n += u.length;
+  }
+  return { units, words, lengthening, geminate };
+}
+async function judgePart(take, A) {   // as TilawaQL.judge, on the part's units
+  const m = TilawaQL.model();
+  if (!m || !m.calibration || !window.TilawaEngine) return null;
+  const x = await expectedPart(A), heads = {};
+  for (const nm of TilawaQL.HEADS) { const h = take.heads.get(nm); if (!h) return null; heads[nm] = { frames: h.frames, classes: h.classes, values: h.values }; }
+  const out = TilawaEngine.run({ heads, calibration: m.calibration.json, context: take.context, units: x.units, words: x.words,
+    lengthening: x.lengthening, geminate: x.geminate, optIn: [] });
+  out.expected = x;
+  return out;
+}
+const judgeItem = (take, A) => A.part ? judgePart(take, A) : TilawaQL.judge(take, A.s, A.a);
+
 // ---- kept on this phone ----
 const MKEY = 'tilawa-train-' + TR.id + '-missed', LATER = 'tilawa-train-later';
 const missed = () => { try { return JSON.parse(localStorage.getItem(MKEY) || '{}'); } catch (e) { return {}; } };
@@ -203,7 +267,7 @@ function progress() {
 function readStep() {
   const A = AYAT[RD.k];
   shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${progress()}<p class="note">يُصحَّح هنا ما يخصّ قواعد هذا الدرس.</p>
-    <h2>اقرأ الآية وصلًا من أولها إلى آخرها</h2>
+    <h2>${A.part ? 'اقرأ هذا الجزء من أوله، وقِف عند آخره' : 'اقرأ الآية وصلًا من أولها إلى آخرها'}</h2>
     <div class="ayah tr1">${ayahHTML(A, null)}<span class="src">${A.src}</span></div>
     <div class="rec"><div class="row"><button class="recb" id="rb">سجّل قراءتك</button>${sheikhBtn(A)}</div>
     <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى.</p>${RD.tries ? `<p class="tries">المحاولة ${AR(RD.tries + 1)}</p>` : ''}</div>
@@ -224,7 +288,7 @@ function wireRec(A) {
         const blob = new Blob(chunks, { type: rec.mimeType }); RD.mine = URL.createObjectURL(blob);
         rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = ''; check(A, blob); };
       rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live'); rn.textContent = 'يسجّل… اقرأ الآية كلها.';
-      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 150000);   // المائدة ٤١ is long
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 90000);
     } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأ الآية بصوت عالٍ، ثم استمع إلى الشيخ وقارن.'; }
   };
   onLeave = () => { mineAudio.pause(); if (rec && rec.state === 'recording') rec.stop(); };
@@ -269,7 +333,7 @@ async function hear(A, blob) {
   try {
     const take = await TilawaQL.hear(blob);
     if (!take.text.trim()) { out('<div class="fb no"><b>لم يسمع الفاحص قراءة</b>اقرأ الآية كلها من أولها، بصوت واضح، ثم سجّل مرة أخرى.</div>'); return; }
-    const r = await TilawaQL.judge(take, A.s, A.a);
+    const r = await judgeItem(take, A);
     if (!r) { take.session.reportRecited(A.s, A.a, A.a); out(`<div class="fb"><b>هذا ما سمعه الفاحص</b><span class="q">${TilawaQL.arabic(take.decoded).replace(/[<>&]/g, '')}</span></div>${ncBox(A)}${nextBtn()}`); return; }
     const all = mistakesOf(A, r);
     take.session.reportRecited(A.s, A.a, A.a, { outcome: all.length ? { correct: false, mistakes: all.length, rules: Array.from(new Set(all.map(m => m.cls))) } : { correct: true } });
@@ -335,13 +399,36 @@ function dev(A, take, r, all) {
   setTimeout(() => { app.querySelector('.body').insertAdjacentHTML('beforeend', `<pre class="dev">${lines.join('\n').replace(/[<>&]/g, '')}</pre>`); }, 0);
 }
 async function sheikhBlob(A) { return (await fetch(audioURL(A))).blob(); }
+// test only: a part of the sheikh's ayah, cut halfway between the part's words and the words around them, as heard by the model
+const pcm = {};
+async function sheikhPart(A, say) {
+  if (!pcm[A.ayahKey]) {
+    const blob = await sheikhBlob(A), Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close && ctx.close();
+    const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000), src = off.createBufferSource();
+    src.buffer = buf; src.connect(off.destination); src.start();
+    const x = (await off.startRendering()).getChannelData(0), take = await TilawaQL.hear(blob);
+    const dw = take.decoded.words.filter(w => w.tokens && w.tokens.length);
+    pcm[A.ayahKey] = { x, dw };
+    if (dw.length !== A.words.length) say(`${A.ayahKey}: heard ${dw.length} words for ${A.words.length}, parts cut by position`);
+  }
+  const { x, dw } = pcm[A.ayahKey], [w0, w1] = A.range;
+  const t = (w, which) => { const tk = dw[w] && dw[w].tokens; return tk ? (which ? tk[tk.length - 1].lastMs : tk[0].firstMs) : null; };
+  const a = w0 === 0 ? 0 : (t(w0 - 1, 1) + t(w0, 0)) / 2, b = w1 >= dw.length - 1 ? x.length / 16 : (t(w1, 1) + t(w1 + 1, 0)) / 2;
+  const seg = x.subarray(Math.max(0, Math.floor(a * 16)), Math.min(x.length, Math.ceil(b * 16)));
+  const v = new DataView(new ArrayBuffer(44 + seg.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + seg.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, seg.length * 2, true);
+  seg.forEach((y, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, y)) * 0x7fff, true));
+  return new Blob([v], { type: 'audio/wav' });
+}
 function testButton(A) {
   if (!TEST) return;
   const box = document.querySelector('.rec');
   if (TEST === 'sheikh') {
     box.insertAdjacentHTML('beforeend', '<button class="demo" id="tsh">اختبار: افحص قراءة الشيخ</button>');
     document.getElementById('tsh').onclick = async () => {
-      try { const b = await sheikhBlob(A); RD.mine = URL.createObjectURL(b); check(A, b); } catch (e) { out(`<p class="dev">audio fetch failed: ${String(e && e.message).replace(/[<>&]/g, '')}</p>`); }
+      try { const b = A.part ? await sheikhPart(A, () => {}) : await sheikhBlob(A); RD.mine = URL.createObjectURL(b); check(A, b); } catch (e) { out(`<p class="dev">audio fetch failed: ${String(e && e.message).replace(/[<>&]/g, '')}</p>`); }
     };
   } else if (TEST === 'all') {
     box.insertAdjacentHTML('beforeend', '<button class="demo" id="tall">اختبار: افحص قراءة الشيخ في كل الآيات</button><pre class="dev" id="tallout"></pre>');
@@ -351,11 +438,24 @@ function testButton(A) {
       await TilawaQL.open(() => {});
       for (const B of AYAT) {
         try {
-          const t0 = Date.now(), take = await TilawaQL.hear(await sheikhBlob(B)), r = await TilawaQL.judge(take, B.s, B.a);
+          const t0 = Date.now(), take = await TilawaQL.hear(B.part ? await sheikhPart(B, say) : await sheikhBlob(B)), r = await judgeItem(take, B);
           if (!r) { say(B.key + ' no engine result'); continue; }
           const all = mistakesOf(B, r);
           say(`${B.key} ${((Date.now() - t0) / 1000).toFixed(1)}s ${all.length ? all.map(f => (f.lesson ? '[' + f.spot.rule.key + '] ' : '') + f.type + ' ' + f.cls + ': ' + f.why).join(' | ') : 'none'}`);
         } catch (e) { say(B.key + ' failed ' + (e && (e.code || '') + ' ' + e.message)); }
+      }
+      say('done');
+    };
+  } else if (TEST === 'parts') {
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tpt">اختبار: الأجزاء</button><pre class="dev" id="tptout"></pre>');
+    document.getElementById('tpt').onclick = async () => {
+      const o = document.getElementById('tptout'), say = t => { o.textContent += t + '\n'; };
+      if (!TilawaQL.consented()) TilawaQL.consent();
+      await TilawaQL.open(() => {});
+      for (const B of AYAT.filter(x => !x.part || x.part.k === 0)) {
+        const whole = Object.assign({}, B, { range: [0, B.words.length - 1] }), mine = await expectedPart(whole), ref = await TilawaQL.expected(B.s, B.a);
+        const same = mine.units.join() === ref.units.join(), sl = mine.lengthening.map(e => e.unit + e.class).join() === ref.lengthening.map(e => e.unit + e.class).join();
+        say(`${B.ayahKey} parts ${AYAT.filter(x => x.ayahKey === B.ayahKey).map(x => x.range.join('-')).join(' ')} | whole from forms: units ${same ? 'same' : 'DIFFERENT'}, madd ${sl ? 'same' : 'DIFFERENT'}`);
       }
       say('done');
     };
@@ -366,12 +466,12 @@ function testButton(A) {
       const chs = Array.from(new Set(AYAT.map(A => A.s)));
       for (const ch of chs) {
         const j = await (await fetch(`https://api.quran.com/api/v4/quran/verses/qpc_hafs?chapter_number=${ch}`)).json();
-        for (const A of AYAT.filter(x => x.s === ch)) {
-          const v = j.verses.find(x => x.verse_key === A.key), t = v && v.text_qpc_hafs.replace(/^۞\s*/, '').replace(/[\s\u00a0]*[٠-٩]+\s*$/, '').trim();
+        for (const A of AYAT.filter(x => x.s === ch && (!x.part || x.part.k === 0))) {
+          const v = j.verses.find(x => x.verse_key === A.ayahKey), t = v && v.text_qpc_hafs.replace(/^۞\s*/, '').replace(/[\s\u00a0]*[٠-٩]+\s*$/, '').trim();
           let d = 0; while (t && d < t.length && t[d] === A.text[d]) d++;
           const hex = x => Array.from(x || '').map(c => c.codePointAt(0).toString(16)).join(' ');
-          if (t !== A.text) say(A.key + ' api ' + hex(t.slice(Math.max(0, d - 3), d + 12)));
-          say(`${A.key} ${t === A.text ? 'same' : 'DIFFERENT at ' + d + ' api[' + hex(t && t.slice(d, d + 4)) + '] here[' + hex(A.text.slice(d, d + 4)) + '] lens ' + (t && t.length) + '/' + A.text.length}`);
+          if (t !== A.text) say(A.ayahKey + ' api ' + hex(t.slice(Math.max(0, d - 3), d + 12)));
+          say(`${A.ayahKey} ${t === A.text ? 'same' : 'DIFFERENT at ' + d + ' api[' + hex(t && t.slice(d, d + 4)) + '] here[' + hex(A.text.slice(d, d + 4)) + '] lens ' + (t && t.length) + '/' + A.text.length}`);
         }
       }
       say('done');
@@ -379,7 +479,7 @@ function testButton(A) {
   } else if (TEST === 'view' && TR.mock) {
     box.insertAdjacentHTML('beforeend', '<button class="demo" id="tvw">اختبار: اعرض شاشة الخطأ</button>');
     document.getElementById('tvw').onclick = () => {
-      const mk = TR.mock, B = AYAT.find(x => x.key === mk.key); RD.k = AYAT.indexOf(B);
+      const mk = TR.mock, B = AYAT.find(x => x.ayahKey === mk.key && mk.red[0] >= x.range[0] && mk.red[0] <= x.range[1]); RD.k = AYAT.indexOf(B);
       const rule = TR.rules[mk.rule], all = [
         { mock: 'عرض تجريبي لشاشة الخطأ، وليس فحصًا حقيقيًا', kind: 'diff', why: mk.why, lesson: true,
           spot: { rule: Object.assign({ key: mk.rule }, rule, { aid: typeof rule.aid === 'function' ? rule.aid(mk.f || {}, mk.cx || {}) : rule.aid }), red: [mk.red], blue: rule.blue ? nextLetter(B.words, mk.red[0], mk.red[1]) : null } },
