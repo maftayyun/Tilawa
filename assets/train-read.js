@@ -266,12 +266,12 @@ function progress() {
 }
 function readStep() {
   const A = AYAT[RD.k];
-  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${progress()}<p class="note">يُصحَّح هنا ما يخصّ قواعد هذا الدرس.</p>
+  shell(`اقرأ أنت · ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${progress()}<p class="note">يُصحَّح هنا ما يخصّ قواعد هذا الدرس.</p>
     <h2>${A.part ? 'اقرأ هذا الجزء من أوله، وقِف عند آخره' : 'اقرأ الآية وصلًا من أولها إلى آخرها'}</h2>
     <div class="ayah tr1">${ayahHTML(A, null)}<span class="src">${A.src}</span></div>
     <div class="rec"><div class="row"><button class="recb" id="rb">سجّل قراءتك</button>${sheikhBtn(A)}</div>
     <p class="note" id="rn">اضغط، اقرأ، ثم اضغط مرة أخرى.</p>${RD.tries ? `<p class="tries">المحاولة ${AR(RD.tries + 1)}</p>` : ''}</div>
-    <div id="out"></div>`, '<button class="btn2" id="skipa">تخطَّ هذه الآية</button>');
+    <div id="out"></div>`, `<button class="btn2" id="skipa">${A.part ? 'تخطَّ هذا الجزء' : 'تخطَّ هذه الآية'}</button>`);
   document.getElementById('skipa').onclick = () => skip(A);
   wireRec(A); testButton(A);
 }
@@ -364,7 +364,7 @@ function show(A, v) {
       ${rl.lesson ? `<a class="btn2" style="text-align:center;text-decoration:none" href="${rl.lesson}" target="_blank" rel="noopener">راجع القاعدة في الدرس</a>` : ''}</div>` : '';
   const count = v.total > 1 ? `<p class="more">الخطأ ${AR(v.pos + 1)} من ${AR(v.total)} في قواعد هذا الدرس.</p>` : '';
   const lines = v.others && v.others.length ? `<div class="olines"><b>وسمع الفاحص أيضًا:</b>${v.others.map(m => `<div>${m.why}</div>`).join('')}</div>` : '';
-  shell(`اقرأ أنت · الآية ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${v.mock ? `<div class="mock">${v.mock}</div>` : ''}<div class="fb no"><b>${v.why}</b></div>
+  shell(`اقرأ أنت · ${AR(RD.k + 1)} من ${AR(AYAT.length)}`, `${v.mock ? `<div class="mock">${v.mock}</div>` : ''}<div class="fb no"><b>${v.why}</b></div>
     <ol class="steps"><li><b>١</b> انظر إلى الحرف الأحمر</li><li><b>٢</b> استمع إلى الشيخ</li><li><b>٣</b> أعد القراءة</li></ol>
     <div class="ayah tr1">${ayahHTML(A, v)}<span class="src">${A.src}</span></div>
     ${rule}${count}${lines}
@@ -407,14 +407,20 @@ async function sheikhPart(A, say) {
     const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close && ctx.close();
     const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000), src = off.createBufferSource();
     src.buffer = buf; src.connect(off.destination); src.start();
-    const x = (await off.startRendering()).getChannelData(0), take = await TilawaQL.hear(blob);
-    const dw = take.decoded.words.filter(w => w.tokens && w.tokens.length);
-    pcm[A.ayahKey] = { x, dw };
-    if (dw.length !== A.words.length) say(`${A.ayahKey}: heard ${dw.length} words for ${A.words.length}, parts cut by position`);
+    const x = (await off.startRendering()).getChannelData(0), take = await TilawaQL.hear(blob), ex = await TilawaQL.expected(A.s, A.a);
+    // each word's time from the decoded tokens matched to the ayah's units (longest common subsequence, as in check-5)
+    const path = [], pw = []; ex.units.forEach((u, k) => { if (u !== 1) { path.push(u); pw.push(ex.words[k]); } });
+    const dec = take.decoded.words.flatMap(w => w.tokens), n = path.length, m = dec.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = path[i] === dec[j].id ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const tw = A.words.map(() => [null, null]); let i = 0, j = 0, got = 0;
+    while (i < n && j < m) { if (path[i] === dec[j].id) { const w = tw[pw[i]]; if (w[0] === null) w[0] = dec[j].firstMs; w[1] = dec[j].lastMs; got++; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    pcm[A.ayahKey] = { x, tw };
+    say(`${A.ayahKey}: ${got} of ${n} units placed in time`);
   }
-  const { x, dw } = pcm[A.ayahKey], [w0, w1] = A.range;
-  const t = (w, which) => { const tk = dw[w] && dw[w].tokens; return tk ? (which ? tk[tk.length - 1].lastMs : tk[0].firstMs) : null; };
-  const a = w0 === 0 ? 0 : (t(w0 - 1, 1) + t(w0, 0)) / 2, b = w1 >= dw.length - 1 ? x.length / 16 : (t(w1, 1) + t(w1 + 1, 0)) / 2;
+  const { x, tw } = pcm[A.ayahKey], [w0, w1] = A.range;
+  const endOf = w => { for (let k = w; k >= 0; k--) if (tw[k][1] !== null) return tw[k][1]; return 0; };
+  const startOf = w => { for (let k = w; k < tw.length; k++) if (tw[k][0] !== null) return tw[k][0]; return x.length / 16; };
+  const a = w0 === 0 ? 0 : (endOf(w0 - 1) + startOf(w0)) / 2, b = w1 >= tw.length - 1 ? x.length / 16 : (endOf(w1) + startOf(w1 + 1)) / 2;
   const seg = x.subarray(Math.max(0, Math.floor(a * 16)), Math.min(x.length, Math.ceil(b * 16)));
   const v = new DataView(new ArrayBuffer(44 + seg.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   str(0, 'RIFF'); v.setUint32(4, 36 + seg.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
