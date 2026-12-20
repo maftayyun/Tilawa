@@ -26,6 +26,14 @@ ol small{display:block;font-weight:400;font-size:12px;color:#8A7657}
 #bar a{flex:none;background:#C9A24B;color:#fff;text-decoration:none;font-weight:700;font-size:15px;border-radius:9px;padding:6px 14px}
 #bar span{font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #fr{flex:1;width:100%;border:0;background:#EFE3C8}
+#bar .nb{flex:none;margin-inline-start:auto;background:#FFFDF7;color:#8A5A12;border:1.5px solid #C9A24B;font:inherit;font-weight:700;font-size:15px;border-radius:9px;padding:5px 12px;cursor:pointer}
+#bar .nb.on{background:#B23A2E;border-color:#B23A2E;color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tools button{font:inherit;font-weight:700;font-size:15px;border-radius:10px;padding:9px 14px;border:1.5px solid #C9A24B;background:#C9A24B;color:#fff;cursor:pointer}
+.tools button.lt{background:#FFFDF7;color:#8A5A12}
+#cpmsg{font-size:13px;color:#2E7D32;min-height:20px}
+#cpbox{display:none;width:100%;height:160px;margin-top:6px;font:inherit;font-size:13px;border:1px solid #E2D3B3;border-radius:8px;padding:6px}
+ol .c{margin-inline-start:auto;font-size:12px;font-weight:700;color:#fff;background:#B23A2E;border-radius:10px;padding:1px 8px}
 body.v #idx{display:none}
 body.v #view{display:flex}
 </style>
@@ -35,9 +43,12 @@ body.v #view{display:flex}
   <h1>مراجعة الدروس</h1>
   <p class="lead">النسخ الجديدة بكل الملاحظات. اضغط على درس لفتحه، وزرّ «الفهرس» في أعلاه يعيدك إلى هنا. الموقع المنشور لم يتغيّر.</p>
   <ol id="list"></ol>
+  <div class="tools"><button id="cp">انسخ كل الملاحظات</button><button id="clr" class="lt">امسح كل الملاحظات</button></div>
+  <div id="cpmsg"></div>
+  <textarea id="cpbox" readonly></textarea>
 </div>
 <div id="view">
-  <div id="bar"><a href="#">→ الفهرس</a><span id="tt"></span></div>
+  <div id="bar"><a href="#">→ الفهرس</a><span id="tt"></span><button class="nb" id="nb">+ ملاحظة</button></div>
   <iframe id="fr" title="الدرس"></iframe>
 </div>
 <script>
@@ -55,22 +66,119 @@ const L = [
   ['ibtida', 'allnotes-ibtida-1.html', 'الابتداء'],
 ];
 const nums = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-document.getElementById('list').innerHTML = L.map(([k, f, t], n) =>
-  `<li><a href="#${k}"><span class="n">${nums(n + 1)}</span><span>${t}</span></a></li>`).join('');
+// ---- notes (review only): kept on this device (localStorage), per lesson and step ----
+const NK = 'tilawa-allnotes-review-notes';
+const loadN = () => { try { return JSON.parse(localStorage.getItem(NK)) || {}; } catch (e) { return {}; } };
+const saveN = d => { try { localStorage.setItem(NK, JSON.stringify(d)); } catch (e) {} };
+const countN = k => Object.values(loadN()[k] || {}).reduce((a, x) => a + x.filter(n => n.t.trim()).length, 0);
+function drawList() {
+  document.getElementById('list').innerHTML = L.map(([k, f, t], n) => { const c = countN(k);
+    return `<li><a href="#${k}"><span class="n">${nums(n + 1)}</span><span>${t}</span>${c ? `<span class="c">${nums(c)} ملاحظة</span>` : ''}</a></li>`; }).join('');
+}
+drawList();
+function allText() {
+  const d = loadN(), out = [];
+  L.forEach(([k, f, t]) => {
+    const st = d[k] || {}, steps = Object.keys(st).map(Number).sort((a, b) => a - b), lines = [];
+    steps.forEach(s => st[s].filter(n => n.t.trim()).sort((a, b) => a.y - b.y).forEach(n =>
+      lines.push(`- الخطوة ${s}${n.at ? ` (عند: «${n.at}»)` : ''}: ${n.t.trim()}`)));
+    if (lines.length) out.push(`درس ${t}:\n` + lines.join('\n'));
+  });
+  return out.join('\n\n');
+}
+document.getElementById('cp').onclick = async () => {
+  const txt = allText(), msg = document.getElementById('cpmsg'), box = document.getElementById('cpbox');
+  if (!txt) { msg.textContent = 'لا توجد ملاحظات بعد.'; box.style.display = 'none'; return; }
+  box.value = txt; box.style.display = 'block';
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+  msg.textContent = ok ? 'نُسخت. الصقها في المحادثة.' : 'لم يتم النسخ تلقائيًا: اضغط مطوّلًا على النص أدناه وانسخه.';
+};
+document.getElementById('clr').onclick = () => {
+  if (!Object.keys(loadN()).length) { document.getElementById('cpmsg').textContent = 'لا توجد ملاحظات بعد.'; return; }
+  if (confirm('مسح كل الملاحظات من هذا الجهاز؟')) { saveN({}); drawList(); document.getElementById('cpmsg').textContent = 'مُسحت.'; document.getElementById('cpbox').style.display = 'none'; }
+};
 const fr = document.getElementById('fr');
 function show() {
   const k = location.hash.slice(1), it = L.find(x => x[0] === k);
-  if (!it) { document.body.classList.remove('v'); fr.removeAttribute('src'); document.title = 'تلاوة · مراجعة الدروس (كل الملاحظات)'; return; }
+  if (!it) { placing(false); drawList(); document.body.classList.remove('v'); fr.removeAttribute('src'); document.title = 'تلاوة · مراجعة الدروس (كل الملاحظات)'; return; }
   document.getElementById('tt').textContent = it[2];
   document.title = 'تلاوة · ' + it[2] + ' (مراجعة)';
-  if (fr.getAttribute('src') !== it[1]) fr.setAttribute('src', it[1]);
+  placing(false);
+  if (fr.getAttribute('src') !== it[1]) { ND = null; fr.setAttribute('src', it[1]); }
   document.body.classList.add('v');
+}
+const NCSS = `
+#rvn{position:absolute;top:0;left:0;width:100%;height:0;z-index:9000;pointer-events:none;font-family:'IBM Plex Sans Arabic',sans-serif}
+#rvn .nt{position:absolute;pointer-events:auto;width:210px}
+#rvn .ar{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #B23A2E;pointer-events:none}
+#rvn .dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#B23A2E;box-shadow:0 0 0 3px rgba(178,58,46,.25);pointer-events:none}
+#rvn .bx{background:#FFF8D6;border:2px solid #B23A2E;border-radius:8px;padding:6px 8px;font-size:14px;line-height:1.5;color:#2B2116;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:pre-wrap;word-break:break-word;min-height:34px;direction:rtl;text-align:right}
+#rvn .bx textarea{width:100%;min-height:70px;font:inherit;font-size:15px;border:1px solid #D9C27A;border-radius:6px;padding:4px;direction:rtl;background:#fff}
+#rvn .bt{display:flex;gap:6px;margin-top:5px}
+#rvn .bt button{font:inherit;font-weight:700;font-size:14px;border-radius:7px;padding:3px 12px;border:1px solid #B23A2E;background:#B23A2E;color:#fff}
+#rvn .bt button.dl{background:#fff;color:#B23A2E}
+#rvc{position:fixed;inset:0;z-index:9100;background:rgba(178,58,46,.08);cursor:crosshair;display:none}
+#rvc.on{display:block}`;
+let ND = null, NO = null, editing = null;
+const curKey = () => location.hash.slice(1);
+function stepNo(d) { const t = d.querySelector('.top span'); const m = t && t.textContent.match(/الخطوة\s+(\d+)/); return m ? +m[1] : 0; }
+function notesFor(k, s) { const d = loadN(); return ((d[k] || {})[s]) || []; }
+function setNotes(k, s, arr) { const d = loadN(); d[k] = d[k] || {}; if (arr.length) d[k][s] = arr; else delete d[k][s]; if (!Object.keys(d[k]).length) delete d[k]; saveN(d); }
+function drawNotes() {
+  const d = ND; if (!d || !d.body) return;
+  let ly = d.getElementById('rvn'); if (!ly) { ly = d.createElement('div'); ly.id = 'rvn'; d.body.appendChild(ly); }
+  const k = curKey(), s = stepNo(d), W = d.documentElement.clientWidth, esc = x => x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  ly.innerHTML = notesFor(k, s).map(n => {
+    const px = Math.round(n.x * W), bl = Math.max(6, Math.min(W - 216, px - 105)), ed = editing === n.id;
+    return `<div class="dot" style="left:${px - 5}px;top:${n.y - 5}px"></div><div class="ar" style="left:${px - 9}px;top:${n.y + 6}px"></div>
+      <div class="nt" data-id="${n.id}" style="left:${bl}px;top:${n.y + 21}px"><div class="bx">${ed
+        ? `<textarea placeholder="اكتب ملاحظتك">${esc(n.t)}</textarea><div class="bt"><button class="sv">حفظ</button><button class="dl">حذف</button></div>`
+        : (esc(n.t) || '<span style="color:#9A8A6A">اضغط لتكتب</span>')}</div></div>`; }).join('');
+  ly.querySelectorAll('.nt').forEach(el => {
+    const id = el.dataset.id;
+    if (editing === id) {
+      const ta = el.querySelector('textarea');
+      el.querySelector('.sv').onclick = e => { e.stopPropagation(); const arr = notesFor(k, s), n = arr.find(x => x.id === id);
+        if (n) { n.t = ta.value; setNotes(k, s, n.t.trim() ? arr : arr.filter(x => x.id !== id)); } editing = null; drawNotes(); };
+      el.querySelector('.dl').onclick = e => { e.stopPropagation(); setNotes(k, s, notesFor(k, s).filter(x => x.id !== id)); editing = null; drawNotes(); };
+      setTimeout(() => ta.focus(), 30);
+    } else el.onclick = e => { e.stopPropagation(); editing = id; drawNotes(); };
+  });
+}
+function placing(on) {
+  const b = document.getElementById('nb'); b.classList.toggle('on', on); b.textContent = on ? 'إلغاء' : '+ ملاحظة';
+  const it = L.find(x => x[0] === curKey()); document.getElementById('tt').textContent = on ? 'اضغط على المكان في الصفحة' : (it ? it[2] : '');
+  const c = ND && ND.getElementById('rvc'); if (c) c.classList.toggle('on', on);
+}
+document.getElementById('nb').onclick = () => { if (!ND) return; placing(!document.getElementById('nb').classList.contains('on')); };
+function setupNotes(d) {
+  ND = d; editing = null;
+  const st = d.createElement('style'); st.textContent = NCSS; d.head.appendChild(st);
+  const c = d.createElement('div'); c.id = 'rvc'; d.body.appendChild(c);
+  c.addEventListener('click', e => {
+    const w = d.defaultView, x = e.clientX, y = e.clientY;
+    c.classList.remove('on');
+    const under = d.elementFromPoint(x, y); let at = under ? (under.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if (at.length > 40) at = at.slice(0, 40) + '…';
+    const k = curKey(), s = stepNo(d), n = { id: 'n' + Date.now(), x: (x + w.scrollX) / d.documentElement.clientWidth, y: y + w.scrollY, t: '', at };
+    setNotes(k, s, notesFor(k, s).concat([n])); editing = n.id; placing(false); drawNotes();
+  });
+  if (NO) NO.disconnect();
+  let last = stepNo(d);
+  const app = d.getElementById('app') || d.body;
+  NO = new d.defaultView.MutationObserver(() => { const s = stepNo(d); if (s !== last) { last = s; editing = null; } if (!d.getElementById('rvn') || !d.getElementById('rvn').contains(d.activeElement)) drawNotes(); });
+  NO.observe(app, { childList: true });
+  d.defaultView.addEventListener('resize', () => { if (!editing) drawNotes(); });
+  drawNotes();
 }
 // inside the review, the lesson's own end links stay in the review: «إلى الفهرس» opens this index, and
 // «الدرس التالي» opens the next lesson of this list (the lesson files still link to the published lessons)
 fr.addEventListener('load', () => {
   let d; try { d = fr.contentDocument; } catch (e) { return; }
   if (!d) return;
+  setupNotes(d);
   d.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
