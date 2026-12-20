@@ -370,6 +370,7 @@ function testButton(A) {
           const v = j.verses.find(x => x.verse_key === A.key), t = v && v.text_qpc_hafs.replace(/^۞\s*/, '').replace(/[\s\u00a0]*[٠-٩]+\s*$/, '').trim();
           let d = 0; while (t && d < t.length && t[d] === A.text[d]) d++;
           const hex = x => Array.from(x || '').map(c => c.codePointAt(0).toString(16)).join(' ');
+          if (t !== A.text) say(A.key + ' api ' + hex(t.slice(Math.max(0, d - 3), d + 12)));
           say(`${A.key} ${t === A.text ? 'same' : 'DIFFERENT at ' + d + ' api[' + hex(t && t.slice(d, d + 4)) + '] here[' + hex(A.text.slice(d, d + 4)) + '] lens ' + (t && t.length) + '/' + A.text.length}`);
         }
       }
