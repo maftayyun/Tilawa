@@ -56,7 +56,7 @@ body.v #view{display:flex}
 <script>
 // the site's offline worker answers from its cache first and keeps the first copy it saw, so this page clears its own
 // copy and the lessons' copies on each visit and, if the site has a newer one, loads it (the worker and the published pages are not changed)
-const BUILD = '2026-12-20b';
+const BUILD = '2026-12-20c';
 (async () => {
   try {
     if (!('caches' in window)) return;
@@ -142,6 +142,7 @@ document.getElementById('clr').onclick = () => {
 };
 const fr = document.getElementById('fr');
 function show() {
+  if (ND && editing) { try { saveEdit(ND.__rvKey || curKey(), stepNo(ND)); } catch (e) {} }
   const k = location.hash.slice(1), it = L.find(x => x[0] === k);
   if (!it) { placing(false); drawList(); document.body.classList.remove('v'); fr.removeAttribute('src'); document.title = 'تلاوة · مراجعة الدروس (كل الملاحظات)'; return; }
   document.getElementById('tt').textContent = it[2];
@@ -204,7 +205,8 @@ function drawNotes() {
       const ta = el.querySelector('textarea');
       el.querySelector('.sv').onclick = e => { e.stopPropagation(); saveEdit(k, s); drawNotes(); };
       el.querySelector('.dl').onclick = e => { e.stopPropagation(); setNotes(k, s, notesFor(k, s).filter(x => x.id !== id)); editing = null; drawNotes(); };
-      ta.addEventListener('input', lines);
+      ta.addEventListener('input', () => { lines();   // each letter is kept on the phone at once, not only on «تم»
+        const arr = notesFor(k, s), n = arr.find(x => x.id === id); if (n) { n.t = ta.value; setNotes(k, s, arr); } });
       setTimeout(() => ta.focus(), 30);
       return;
     }
@@ -229,7 +231,8 @@ function placing(on) {
 }
 document.getElementById('nb').onclick = () => { if (!ND) return; placing(!document.getElementById('nb').classList.contains('on')); };
 function setupNotes(d) {
-  ND = d; editing = null;
+  ND = d; editing = null; d.__rvKey = curKey();
+  d.defaultView.addEventListener('pagehide', () => { if (editing) { const ta = d.querySelector('#rvn .nt.ed textarea'); if (ta) { const k = d.__rvKey, s = stepNo(d), arr = notesFor(k, s), n = arr.find(x => x.id === editing); if (n) { n.t = ta.value; setNotes(k, s, arr); } } } });
   const st = d.createElement('style'); st.textContent = NCSS; d.head.appendChild(st);
   const c = d.createElement('div'); c.id = 'rvc'; d.body.appendChild(c);
   c.addEventListener('click', e => {
