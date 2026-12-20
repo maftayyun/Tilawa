@@ -420,7 +420,7 @@ async function sheikhPart(A, say) {
   const { x, tw } = pcm[A.ayahKey], [w0, w1] = A.range;
   const endOf = w => { for (let k = w; k >= 0; k--) if (tw[k][1] !== null) return tw[k][1]; return 0; };
   const startOf = w => { for (let k = w; k < tw.length; k++) if (tw[k][0] !== null) return tw[k][0]; return x.length / 16; };
-  const a = w0 === 0 ? 0 : (endOf(w0 - 1) + startOf(w0)) / 2, b = w1 >= tw.length - 1 ? x.length / 16 : (endOf(w1) + startOf(w1 + 1)) / 2;
+  const a = w0 === 0 ? 0 : endOf(w0 - 1) + 20, b = w1 >= tw.length - 1 ? x.length / 16 : startOf(w1 + 1) - 20;   // the whole pause on each side
   const seg = x.subarray(Math.max(0, Math.floor(a * 16)), Math.min(x.length, Math.ceil(b * 16)));
   const v = new DataView(new ArrayBuffer(44 + seg.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   str(0, 'RIFF'); v.setUint32(4, 36 + seg.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
