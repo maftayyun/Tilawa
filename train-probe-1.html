@@ -3,7 +3,7 @@
 <title>تلاوة · فحص تقني لتمارين «اقرأ أنت» (للمطوّر)</title>
 <style>body{font:12px/1.4 monospace;direction:ltr;padding:8px}button{font-size:16px;padding:8px}pre{white-space:pre-wrap;word-break:break-all}</style></head>
 <body><p>Developer probe for the training-text exercises (20 Dec). Not for learners.</p>
-<button id="go">probe</button> <button id="txt">quran.com text</button> <button id="qpc">qpc hafs</button><pre id="o"></pre>
+<button id="go">probe</button> <button id="txt">quran.com text</button> <button id="qpc">qpc hafs</button> <button id="forms">forms</button><pre id="o"></pre>
 <script src="quranlab-key.js"></script><script src="assets/engine.js"></script><script src="assets/quranlab.js"></script>
 <script>
 const o = document.getElementById('o'), say = t => { o.textContent += t + '\n'; };
@@ -54,5 +54,21 @@ document.getElementById('qpc').onclick = async () => {
     } catch (e) { say('fetch ' + ch + ' failed ' + e.message); }
   }
   say('qpc done');
+};
+document.getElementById('forms').onclick = async () => {
+  try {
+    if (!TilawaQL.consented()) TilawaQL.consent();
+    await TilawaQL.open(() => {});
+    const ref = TilawaQL.model().reference; await ref.fetch();
+    say('units.length ' + ref.units.length + ' words.length ' + ref.words.length);
+    say('units src ' + String(ref.units).slice(0, 700));
+    say('words src ' + String(ref.words).slice(0, 700));
+    for (const [s, a, ks] of [[5, 41, [0, 1, 24, 25, 26, 66]], [12, 18, [5, 6, 7]], [73, 4, [3, 4]]]) {
+      const ws = await ref.words(s, a);
+      for (const k of ks) { const w = ws[k]; say(`${s}:${a} w${k} stop=${JSON.stringify(w.stoppableAfter)} units=${JSON.stringify(w.units)} madd=${JSON.stringify(w.madd.map(m => [m.unit, m.maddClass, m.accepted]))} gem=${JSON.stringify(w.flags.map((f, i) => f.geminate ? i : -1).filter(i => i >= 0))}`); say('  forms ' + JSON.stringify(w.forms)); }
+      say(`${s}:${a} stoppable words: ` + ws.map((w, i) => w.stoppableAfter ? i : -1).filter(i => i >= 0).join(','));
+    }
+  } catch (e) { say('ERR ' + e.message); }
+  say('forms done');
 };
 </script></body></html>
