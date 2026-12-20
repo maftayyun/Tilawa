@@ -452,6 +452,28 @@ function testButton(A) {
       }
       say('done');
     };
+  } else if (TEST === 'swap') {   // test only: the sheikh's ayah against an altered expectation, to see what the engine flags for a known difference
+    box.insertAdjacentHTML('beforeend', '<button class="demo" id="tsw">اختبار: فرق معروف</button><pre class="dev" id="tswout"></pre>');
+    document.getElementById('tsw').onclick = async () => {
+      const o = document.getElementById('tswout'), say = t => { o.textContent += t + '\n'; };
+      if (!TilawaQL.consented()) TilawaQL.consent();
+      await TilawaQL.open(() => {});
+      const q = new URLSearchParams(location.search), take = await TilawaQL.hear(await sheikhBlob(A)), m = TilawaQL.model();
+      for (const spec of (q.get('alt') || '').split(',').filter(Boolean)) {   // K:ID sets path unit K to ID; K:del removes it
+        const [k, to] = spec.split(':'), K = +k, x = await TilawaQL.expected(A.s, A.a), pos = [];
+        x.units.forEach((u, i) => { if (u !== 1) pos.push(i); });
+        const units = x.units.slice(), words = x.words.slice(); let len = x.lengthening.map(e => Object.assign({}, e)), gem = x.geminate.slice();
+        const before = TilawaQL.unitName(units[pos[K]]);
+        if (to === 'del') { units.splice(pos[K], 1); words.splice(pos[K], 1); len = len.filter(e => e.unit !== K).map(e => Object.assign(e, { unit: e.unit > K ? e.unit - 1 : e.unit })); gem = gem.filter(g => g !== K).map(g => g > K ? g - 1 : g); }
+        else units[pos[K]] = +to;
+        const heads = {}; for (const nm of TilawaQL.HEADS) { const h = take.heads.get(nm); heads[nm] = { frames: h.frames, classes: h.classes, values: h.values }; }
+        const r = TilawaEngine.run({ heads, calibration: m.calibration.json, context: take.context, units, words, lengthening: len, geminate: gem, optIn: [] });
+        const map = letterMap(A.words, r.path, r.path_word);
+        const fl = engineFlags(r, A.words).map(f => { const cx = contextOf(A, r, f, map); return `${f.type} ${f.cls} i=${f.i} u=${cx.u} heard=${f.heard} letter=${cx.cl} -> ${TR.classify(f, cx) || 'other'}: ${f.why}`; });
+        say(`${A.key} unit ${K} (${before}) -> ${to === 'del' ? 'removed' : TilawaQL.unitName(+to)}: ${fl.join(' | ') || 'no flag'}`);
+      }
+      say('done');
+    };
   } else if (TEST === 'parts') {
     box.insertAdjacentHTML('beforeend', '<button class="demo" id="tpt">اختبار: الأجزاء</button><pre class="dev" id="tptout"></pre>');
     document.getElementById('tpt').onclick = async () => {
