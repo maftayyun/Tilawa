@@ -367,8 +367,10 @@ function testButton(A) {
       for (const ch of chs) {
         const j = await (await fetch(`https://api.quran.com/api/v4/quran/verses/qpc_hafs?chapter_number=${ch}`)).json();
         for (const A of AYAT.filter(x => x.s === ch)) {
-          const v = j.verses.find(x => x.verse_key === A.key), t = v && v.text_qpc_hafs.replace(/^۞ /, '').replace(/ [٠-٩]+$/, '');
-          say(`${A.key} ${t === A.text ? 'same' : 'DIFFERENT'}`);
+          const v = j.verses.find(x => x.verse_key === A.key), t = v && v.text_qpc_hafs.replace(/^۞\s*/, '').replace(/[\s\u00a0]*[٠-٩]+\s*$/, '').trim();
+          let d = 0; while (t && d < t.length && t[d] === A.text[d]) d++;
+          const hex = x => Array.from(x || '').map(c => c.codePointAt(0).toString(16)).join(' ');
+          say(`${A.key} ${t === A.text ? 'same' : 'DIFFERENT at ' + d + ' api[' + hex(t && t.slice(d, d + 4)) + '] here[' + hex(A.text.slice(d, d + 4)) + '] lens ' + (t && t.length) + '/' + A.text.length}`);
         }
       }
       say('done');
