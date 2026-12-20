@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · مراجعة الدروس (كل الملاحظات)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* allnotes-review.html (preview for review, linked from no page): one link with a simple index of the eleven
+   allnotes lessons, in the site's lesson order. A lesson opens below a small bar with «الفهرس»; the lesson files
+   themselves are not changed. The browser's back button also returns to the index (#lesson in the address). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:#2B2116;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+#idx{max-width:520px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:21px;margin-bottom:4px}
+.lead{font-size:14px;color:#6B5A43;margin-bottom:14px}
+ol{list-style:none;display:flex;flex-direction:column;gap:8px}
+ol a{display:flex;align-items:center;gap:12px;background:#FFFDF7;border:1px solid #E2D3B3;border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none;font-weight:600;font-size:17px}
+ol a:active{background:#F6EBD3}
+ol .n{flex:none;width:30px;height:30px;border-radius:50%;background:#C9A24B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+ol small{display:block;font-weight:400;font-size:12px;color:#8A7657}
+#view{display:none;flex-direction:column;height:100%}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#FFFDF7;border-bottom:1px solid #E2D3B3}
+#bar a{flex:none;background:#C9A24B;color:#fff;text-decoration:none;font-weight:700;font-size:15px;border-radius:9px;padding:6px 14px}
+#bar span{font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fr{flex:1;width:100%;border:0;background:#EFE3C8}
+body.v #idx{display:none}
+body.v #view{display:flex}
+</style>
+</head>
+<body>
+<div id="idx">
+  <h1>مراجعة الدروس</h1>
+  <p class="lead">النسخ الجديدة بكل الملاحظات. اضغط على درس لفتحه، وزرّ «الفهرس» في أعلاه يعيدك إلى هنا. الموقع المنشور لم يتغيّر.</p>
+  <ol id="list"></ol>
+</div>
+<div id="view">
+  <div id="bar"><a href="#">→ الفهرس</a><span id="tt"></span></div>
+  <iframe id="fr" title="الدرس"></iframe>
+</div>
+<script>
+const L = [
+  ['zaman', 'allnotes-zaman-2.html', 'الحركة: مقياس الزمن'],
+  ['haraka', 'allnotes-haraka-1.html', 'الحروف المتحرّكة'],
+  ['sakin', 'allnotes-sakin-1.html', 'الحروف السّاكنة'],
+  ['tafkheem', 'allnotes-tafkheem-2.html', 'التفخيم والترقيق'],
+  ['raa', 'allnotes-raa-1.html', 'الراء ولفظ الجلالة'],
+  ['mushaddad', 'allnotes-mushaddad-1.html', 'الحروف المشدّدة'],
+  ['muarra', 'allnotes-muarra-1.html', 'الحروف المعرّاة'],
+  ['munawwana', 'allnotes-munawwana-1.html', 'الحروف المنوّنة'],
+  ['madd', 'allnotes-madd-1.html', 'الأصوات المدّيّة'],
+  ['waqf', 'allnotes-waqf-1.html', 'الوقف والسّكت'],
+  ['ibtida', 'allnotes-ibtida-1.html', 'الابتداء'],
+];
+const nums = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+document.getElementById('list').innerHTML = L.map(([k, f, t], n) =>
+  `<li><a href="#${k}"><span class="n">${nums(n + 1)}</span><span>${t}</span></a></li>`).join('');
+const fr = document.getElementById('fr');
+function show() {
+  const k = location.hash.slice(1), it = L.find(x => x[0] === k);
+  if (!it) { document.body.classList.remove('v'); fr.removeAttribute('src'); document.title = 'تلاوة · مراجعة الدروس (كل الملاحظات)'; return; }
+  document.getElementById('tt').textContent = it[2];
+  document.title = 'تلاوة · ' + it[2] + ' (مراجعة)';
+  if (fr.getAttribute('src') !== it[1]) fr.setAttribute('src', it[1]);
+  document.body.classList.add('v');
+}
+// inside the review, the lesson's own end links stay in the review: «إلى الفهرس» opens this index, and
+// «الدرس التالي» opens the next lesson of this list (the lesson files still link to the published lessons)
+fr.addEventListener('load', () => {
+  let d; try { d = fr.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  d.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href'), n = L.findIndex(x => x[0] === location.hash.slice(1));
+    if (h === './' || h === 'index.html') { e.preventDefault(); location.hash = ''; }
+    else if (/الدرس التالي/.test(a.textContent)) { e.preventDefault(); location.hash = n >= 0 && n < L.length - 1 ? L[n + 1][0] : ''; }
+  }, true);
+});
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
