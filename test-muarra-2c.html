@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تجربة ج · التلقّي · الحروف المعرّاة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KFGQPC Hafs';src:url(assets/UthmanicHafs1Ver18.ttf) format('truetype');font-display:block;size-adjust:115%}
+:root{--nx:#1565C0;--paper:#FBF3E2;--card:#FFFDF7;--ink:#2B2118;--soft:#6B5D4C;--line:#E6D8BC;--red:#A8231D;--gold:#C9A24A;--gold2:#8A6A1E;--ok:#2F6B3A;--okbg:#E5F0E2;--no:#8A5A12;--nobg:#F6E7C8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#EFE3C8;color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+.top{padding:12px 18px 6px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.top .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.top .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.body{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.2px}
+h1{font-size:26px;line-height:1.35}
+h2{font-size:19px;line-height:1.45;font-weight:600}
+p.lead{color:var(--soft)}
+.q{font-family:'KFGQPC Hafs',serif;font-weight:400}
+.r{color:var(--red);text-shadow:0 0 3px rgba(168,35,29,.55),0 0 9px rgba(168,35,29,.35),0 0 16px rgba(168,35,29,.18)}
+.hit{border-bottom:2px solid var(--gold);padding-bottom:1px}
+.quote{background:var(--card);border-right:4px solid var(--gold);border-radius:6px;padding:10px 12px;font-size:15px}
+.quote small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.cards.two{flex-direction:row}
+.cards.two .card{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card .w{font-size:44px;line-height:1.5}
+.card .lab{font-size:13px;color:var(--soft)}
+.card .form{font-size:15px;color:var(--soft)}
+.card .form .q{font-size:30px;color:var(--ink)}
+.glyphs{font-size:40px;letter-spacing:10px;text-align:center;font-family:'KFGQPC Hafs',serif}
+button{font:inherit;cursor:pointer}
+.play{border:1px solid var(--gold);background:#fff;color:var(--gold2);border-radius:20px;padding:6px 16px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.play.on{background:var(--gold);color:#3A2306}
+.play::before{content:'';width:0;height:0;border-right:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.opts{display:flex;gap:10px}
+.opt{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--nobg)}
+.fb b{display:block;font-size:16px}
+.said{font-size:28px;line-height:2;text-align:center}
+.ayah.said{font-size:30px}
+.fb .q,.ol .q,.note .q,.quote .q{font-size:1.45em;line-height:1.3}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;line-height:2.4}
+.ayah button{border:0;background:none;font-family:'KFGQPC Hafs',serif;font-size:27px;color:var(--ink);padding:0 3px;border-radius:6px}
+.ayah button.ok{background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}
+.ayah button.no{background:var(--nobg);box-shadow:0 0 0 2px var(--no)}
+.ayah button:disabled{cursor:default}
+.ol{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none;counter-reset:s}
+.ol li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:none}
+.ol li.in{display:block}
+.ol li b{color:var(--gold2)}
+.rec{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.rec .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.recb{border:0;background:var(--ink);color:var(--paper);border-radius:22px;padding:8px 18px;font-weight:600}
+.recb.live{background:#5B4A35}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tr .tw{font-size:28px;line-height:1.7;min-width:30%}
+.tr .tf{flex:1;font-size:13px;color:var(--soft)}
+.tr .tf .q{font-size:22px;color:var(--ink)}
+.tr .play{padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--soft)}
+.foot{position:sticky;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 75%,rgba(251,243,226,0))}
+.next{width:100%;border:0;border-radius:12px;background:var(--gold);color:#3A2306;font-size:18px;font-weight:700;padding:14px}
+.next:disabled{opacity:.4}
+.end .score{font-size:40px;font-weight:700;text-align:center}
+.fr{display:flex;justify-content:center;padding:20px;background:#555;min-height:100vh}
+.fr iframe{width:360px;height:640px;border:0;background:#fff}
+.said-p[hidden]{display:none}
+
+.opt.gone{display:none}
+.bd i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .08s}
+.bd i.on{background:var(--gold)}
+.bd i.gap{margin-inline-start:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rl{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.rl .sy{font-family:'KFGQPC Hafs',serif;font-size:30px;min-width:96px;text-align:center}
+.rl .mid{flex:1;display:flex;flex-direction:column;gap:2px;align-items:center}
+.rl .lab{font-size:13px;color:var(--soft)}
+.rl .recb{padding:6px 12px;font-size:14px}
+.tgt{text-align:center;font-family:'KFGQPC Hafs',serif;font-size:40px}
+.opts.three{flex-direction:column}
+.cards.two .card .play{margin-top:2px}
+.rl .bd{gap:4px;flex-wrap:nowrap}
+.rl .bd i{width:13px;height:13px;flex:none}
+.rl .bd i.gap{margin-inline-start:8px}
+.rl .sy{min-width:76px;font-size:27px}
+.rl .recb{flex:none}
+.said-p{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.said-p{scroll-margin-bottom:88px} /* sample-mushaddad-1: keep the replay button above the sticky التالي */
+/* sample-mushaddad-2: both letters of the shadda, each with its time, on full-width lines under the word */
+.tr.fl{flex-wrap:wrap}
+.tr.fl .tw{flex:1}
+.tr.fl .tf{order:3;flex-basis:100%;padding-bottom:4px}
+.tr.fl .tf .ln{display:block;white-space:nowrap}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum .sr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sum .sr .w{font-family:'KFGQPC Hafs',serif;font-size:28px;grid-row:span 2;min-width:92px;text-align:center}
+.sum .sr .t{font-size:15px;font-weight:700}
+.sum .sr .x{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sum .sr .x .q{font-size:24px}
+.sum .sr .play{padding:4px 10px;font-size:13px}
+.opt.gone{display:none}
+.opts .opt{font-size:16px;padding:12px 4px}
+.aid{background:#F3EBDA;border:1px dashed var(--gold);border-radius:6px;padding:8px 12px;font-size:14px}
+.sum .sl{display:block;font-size:12px;color:var(--gold2);font-weight:600}
+.aid small{display:block;font-size:12px;color:var(--gold2);font-weight:600;margin-bottom:2px}
+.cards.two .card .lab{font-weight:600}
+.tr .tf{font-size:13px}
+.sum{gap:6px}
+.sum .sr{padding:5px 8px;gap:0 8px}
+.sum .sr .w{font-size:20px;min-width:66px}
+/* sample-raa-2: summary rows stack (label, rule, then example) so the rule text never runs into the example */
+.sum .sr{grid-template-columns:1fr}
+.sum .sr .w{grid-row:auto;min-width:0;text-align:right;font-family:inherit;font-size:15px;font-weight:700;color:var(--gold2)}
+.sum .sr .x .q{font-size:22px;line-height:1.5}
+.sum .sr .t{font-size:13px;line-height:1.5}
+.cards.two .play{white-space:nowrap;font-size:13px;padding:6px 8px}
+/* the pairs step (added in sample 3) */
+.prs{display:flex;flex-direction:column;gap:5px}
+.pbx{border:1.5px solid var(--gold);border-radius:12px;background:var(--card);padding:4px 6px 5px;display:flex;flex-direction:column;gap:4px}
+.pbx .two{display:flex;align-items:stretch;gap:4px}
+.pbx .hf{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:1px 6px 3px;transition:background .2s}
+.pbx .hf.now{background:#F3E2B8}
+.pbx .lb{display:block;font-size:12px;font-weight:600;color:var(--soft);line-height:1.2;margin-bottom:7px}
+.pbx .row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pbx .w{font-size:26px;line-height:1.3;white-space:nowrap}
+.pbx .ar{align-self:center;color:var(--gold2);font-size:18px}
+.pbx .play.ic{padding:2px 9px;font-size:15px;gap:5px}
+.pbx.stk .row{flex-direction:column;align-items:center;gap:3px}
+.pbx.stk .w{font-size:24px}
+.pbx.stk .lb{text-align:center}
+.pbx .both{align-self:stretch;justify-content:center;padding:1px 10px;font-size:13px}
+/* raa lesson (sample-raa-1) */
+.tr.s{flex-wrap:wrap;justify-content:space-between;padding:4px 10px 6px;row-gap:0}
+.tr.s .tw{flex-basis:100%;text-align:center;font-size:24px;line-height:1.7;min-width:0}
+.tr.s .tf{text-align:right}
+.play.tmp{border-style:dashed}
+.nc{font-size:12px;color:var(--soft);border:1px dashed var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.quote ul{margin:2px 0 0;padding-inline-start:18px;font-size:14px}
+.opts.l2 .opt{font-size:17px}
+.opt .q{font-size:1.4em;line-height:1}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lk{display:grid;place-items:center;min-height:48px;border-radius:24px;text-decoration:none;font:600 15px 'IBM Plex Sans Arabic',sans-serif;border:1.5px solid #C9A24A;color:inherit}
+.lk.main{background:#2E2A1A;color:#F6EAD0;border-color:#2E2A1A}
+/* sample-mushaddad-1: static time beads (a half bead for «بعض حركة») and the split of a shadda letter */
+.bd{display:flex;gap:5px;justify-content:center;align-items:center;min-height:18px;direction:rtl}
+.bd i{width:16px;height:16px;border-radius:50%;background:var(--gold);flex:none}
+.bd i.h{width:8px;border-radius:8px 0 0 8px}
+.bd i.gap{margin-inline-start:12px}
+.bd.sm i{width:12px;height:12px}
+.bd.sm i.h{width:6px;border-radius:6px 0 0 6px}
+.bd.sm i.gap{margin-inline-start:8px}
+.tm{display:flex;justify-content:center;gap:18px;align-items:flex-start}
+.tm .seg{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tm .seg .q{font-size:34px;line-height:1.5}
+.tm .seg small{font-size:12px;color:var(--soft)}
+.tm .pl{align-self:center;font-size:20px;color:var(--gold2)}
+.mid2{font-size:14px;color:var(--soft);text-align:center}
+.pbx .bd{margin-top:2px}
+/* sample-muarra-1: a book row with its وصلًا and وقفًا lines under the word */
+.tr.r2{flex-direction:column;align-items:stretch;gap:0;padding:4px 10px 6px}
+.tr.r2 .tw{text-align:center;font-size:27px;line-height:1.7;min-width:0}
+.r2 .l2{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:2px}
+.r2 .l2 .k{font-size:12px;color:var(--soft);width:36px;flex:none}
+.r2 .l2 .f{flex:1;min-width:0;font-size:20px;line-height:1.7;white-space:nowrap}
+.r2 .l2 .f.tx{font-family:inherit;font-size:13px;color:var(--soft)}
+.r2 .l2 .play{padding:3px 9px;font-size:12px;flex:none;white-space:nowrap}
+.r2 .l2 .nc{flex:none}
+.opts.three .opt{text-align:center}
+.mk{display:flex;gap:10px}
+.mk .card{flex:1}
+.mk .card .w{font-size:40px}
+.quote ol{margin:4px 0 0;padding-inline-start:20px;font-size:14px}
+.quote ol li{margin-bottom:2px}
+.quote ol li{margin-bottom:8px}
+.ex1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.ex1 .q{font-size:1.6em;line-height:1.3}
+.ex1 .play{flex:none}
+.sum .sh{font-size:16px;margin:4px 0 0;color:var(--gold2)}
+.nx{color:var(--nx);text-shadow:0 0 3px rgba(21,101,192,.55),0 0 9px rgba(21,101,192,.35),0 0 16px rgba(21,101,192,.18)}
+.r2.lw .l2 .k{width:62px;font-size:11.5px;line-height:1.3}
+.foot{display:flex;gap:8px}
+.foot .next{flex:1;width:auto}
+.prev{flex:none;width:28%;border:1px solid var(--gold);background:var(--paper);color:var(--gold2);border-radius:12px;font-size:15px;font-weight:700;padding:14px 6px}
+.r2.lw .l2 .k{width:54px;font-size:11px}
+.r2.lw .l2 .f{font-size:18px}
+.r2.lw .l2{gap:4px}
+.r2.lw .l2 .f.tx{font-size:13px}
+/* test-muarra-2a/2b/2c (tests-on-learning) */
+.bk{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.bk summary{cursor:pointer;color:var(--gold2);font-weight:600}
+.bk[open] summary{margin-bottom:6px}
+.sol{background:var(--card);border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sol .sq{font-size:15px}
+.sol .sq b{color:var(--gold2)}
+.tbl2{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.t2{display:grid;grid-template-columns:1fr auto 1fr;gap:2px 6px;align-items:center;border-top:1px dashed var(--line);padding-top:5px;font-size:14px}
+.t2 .ar2{color:var(--gold2)}
+.t2 small{grid-column:1/-1;font-size:11.5px;color:var(--soft)}
+.opts.col,.opts.l2{flex-direction:column}
+.opts.col .opt,.opts.l2 .opt{font-size:15px;padding:10px 8px}
+.opts.three{flex-direction:column}
+.opts.three .opt{padding:10px 6px}
+.ol li.in{display:block}
+.trial{display:flex;flex-direction:column;gap:12px}
+.meter{display:flex;gap:4px;justify-content:center}
+.meter i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.meter i.y{background:var(--ok)}
+.meter i.x{background:var(--no)}
+.play.big{font-size:18px;padding:10px 22px}
+.hidw{min-height:150px;justify-content:center}
+.anc{background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.anc .al{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.anc .ar3{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:3px}
+.anc .ar3 .q{font-size:26px;line-height:1.6}
+.anc .ar3 .play{padding:4px 10px;font-size:13px}
+.recb.lite{background:none;color:var(--soft);border:1px dashed var(--line);font-weight:500;font-size:13px;align-self:center}
+#rv{display:flex;flex-direction:column;gap:12px}
+#rv[hidden]{display:none}
+.card .play+.play{margin-top:4px}
+</style>
+
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// Test page (tests-on-learning channel), linked from no index. Book data and helpers copied from test-muarra-1.html.
+const R = s => `<span class="r">${s}</span>`;
+const NX = s => `<span class="nx">${s}</span>`;   // the letter after the red one: what the rule looks at
+const H = s => `<span class="hit">${s}</span>`;
+const AID = '<div class="aid"><small>من المعلّم، للتقريب (ليس من الكتاب)</small>';
+const AY = n => 'ayah/' + n;   // a whole ayah of al-Minshawi, already on the site
+// steps 5-7 (his idea): the two row labels say the rule, from the book's own table line
+const LAB_A = ['وصلًا بحرف مشدّد', 'وقفًا بالتّسكين'];
+const NOWAQF = 'لا وقف وسط الكلمة';
+
+// the book's sentences, word for word
+const B_RASM = 'رسمًا: هي حروف خالية من الحركات الإعرابية(معرّاة)، وهي حروف ساكنة لفظًا، إلا أنّه لم تُرسم فوقها سكون.';
+const B_WHERE = 'تأتي الحروف الخالية من الحركات الإعرابية(المعرّاة) مرسومة في وسط الكلمات أو في نهاية الكلمات.';
+const B_LIST = [
+  'جميع الحروف المعراة وصلًا بحرف مشدد - لا تُلفظ',
+  'ن المعراة وصلا بواو أو يا المتحركتين دون تشديد – لا تُلفظ',
+  'ن المعراة وصلًا بحرف متحرك دون تشديد عدا واو أو يا -تُلفظ بزمن= حركتان',
+  'م المعراة وصلا بحرف با متحرك دون تشديد تُلفظ بزمن= حركتان',
+  'طا المعراة وصلًا - تُلفظ بزمن= حركة + بعض حركة',
+];
+// one book example under each line of B_LIST (step 3): word as written, clip joined
+const B_EX = [
+  { w: `قُ${R('ل')} ${NX('رَّ')}بِ`, c: 'L4-A-03-W' },
+  { w: `أَ${R('ن')} ${NX('يَ')}كُونَ`, c: 'MN-L4-B-01-W' },
+  { w: `وَإِ${R('ن')} ${NX('كَ')}انَ`, c: 'L4-C-03-W' },
+  { w: `ءَامَنتُ${R('م')} ${NX('بِ')}هِۦ`, c: 'L4-D-03-W' },
+  { w: `فَرَّ${R('ط')}تُ`, c: 'L4-E-02-W' },
+];
+const B_WAQF = 'أمّا وقفًا؛ على الحروف(المعرّاة) نهاية الكلمات يُلفظ الحرف بالتّسكين بزمن= حركة+ بعض حركة، ويراعى الثبات أو الاهتزاز.';
+const B_A = 'وصلًا؛ جميع الحروف (المعرّاة) لا تُلفظ إذا اتصلت بحرف مشدد(إدغام).<br>أمّا وقفًا؛ تُلفظ الحروف(المعرّاة)نهاية الكلمات بالتّسكين بزمن= حركة واحدة+ بعض حركة:';
+const B_A_HEAD = 'وصلًا بحرف مشدد: لا تُلفظ<br>وقفًا بالتّسكين: تُلفظ بزمن= حركة + بعض حركة';
+const B_A_STAR = '*زمن لفظ مّ أو نّ= حركتان + حركة وصلًا.';
+const B_B = 'وصلًا؛ لا تُلفظ ن(المعرّاة)إذا اتصلت بحرف(واو)أو(يا) المتحركين دون تشديد، ويكون لفظ حرف(واو)أو(يا)(من الخيشوم)-وكأنها مشددة لفظًا- بزمن= حركتان للحرف الأول الساكن+حركة للحرف الثاني المتحرك بالفتحة أو الضمة أو الكسرة(إدغام).<br>أمّا وقفًا؛ على ن(المعرّاة)نهاية الكلمات تُلفظ بالتسكين بزمن= حركة + بعض حركة:';
+const B_B_HEAD = 'وصلًا لا تُلفظ(ن)، وزمن لفظ(ـو)أو(يـ) = حركتان+ حركة<br>وقفًا تُلفظ(ن) بزمن= حركة + بعض حركة';
+const B_C = 'وصلًا؛ تُلفظ ن(المعرّاة) بزمن = حركتان* إذا اتصلت بحرف متحرك بحركة إعرابية دون تشديد(إخفاء)، عدا حرفي(واو)أو(يا)المتحركين دون تشديد، كما سبقت الإشارة.<br>أمّا وقفًا؛ تلفظ ن(المعرّاة)نهاية الكلمة بالتّسكين بزمن= حركة + بعض حركة:';
+const B_C_HEAD = 'وصلًا تُلفظ ن بزمن= حركتان<br>وقفًا تُلفظ ن بزمن= حركة + بعض حركة';
+const B_C_STAR = '* ويراعى أثناء لفظ ن(المعرّاة) بزمن= حركتان أن يكون القارئ في وضعية الاستعداد للفظ الحرف الذي ستتصل به.';
+const B_D = 'وصلًا؛ تُلفظ ـم(المعرّاة)والمرسومة نهاية الكلمات بزمن= حركتان (إخفاء شفوي)، عند اتصالها بحرف(با) متحرك بحركة إعرابية دون تشديد في الكلمة التي تليها.<br>وصلًا؛ تُلفظ(م المعرّاة المرسومة فوق ن المعرّاة) بزمن= حركتان(إقلاب) عند اتصالها بحرف(با) متحرك بحركة إعرابية دون تشديد في نفس الكلمة أو مع الكلمة التي تليها.<br>أمّا وقفًا؛ تلفظ(ـم أو ن)(المعرّاة)بالتسكين بزمن=حركة + بعض حركة مع مراعاة الثبات في المخرج:';
+const B_D_HEAD = 'وصلًا تُلفظ ـم، نۢ بزمن= حركتان<br>وقفًا تُلفظ ـم، ن بزمن= حركة + بعض حركة';
+const B_E = 'تُلفظ طـ (المعرّاة)بالتّسكين، وبزمن= حركة + بعض حركة -دون اهتزاز- (إدغام متجانس ناقص):';
+
+// the book's rows: w = the word, f = said joined (the book's form), fc / q = clips joined / stopped, s = the stop form
+const ROWS_A = [
+  { w: `مِّ${R('ن')} ${NX('نَّ')}ـٰصِرِينَ`, f: `مِّ${R('نَّ')}ـٰصِرِينَ *`, fc: 'L4-A-01-W', s: 'مِّن ← مِّنۡ', q: 'P:L4-A-01-Q' },
+  { w: `كُنتُ${R('م')} ${NX('مُّ')}ؤۡمِنِينَ`, f: `كُنتُ${R('مُّ')}ؤۡمِنِينَ *`, fc: 'MN-L4-A-02-W', s: 'كُنتُم ← كُنتُمۡ', q: null },
+  { w: `قُ${R('ل')} ${NX('رَّ')}بِ`, f: 'قُرَّبِ', fc: 'L4-A-03-W', s: 'قُل ← قُلۡ', q: 'P:L4-A-03-Q' },
+  { w: `ٱرۡكَ${R('ب')} ${NX('مَّ')}عَنَا`, f: `ٱرۡكَ${R('مَّ')}عَنَا *`, fc: 'MN-L4-A-04-W', s: 'ٱرۡكَب ← ٱرۡكَبۡ', q: null },
+  { w: `ٱذۡهَ${R('ب')} ${NX('بِّ')}كِتَٰبِي`, f: 'ٱذۡهَبِّكِتَٰبِي', fc: 'L4-A-05-W', s: 'ٱذۡهَب ← ٱذۡهَبۡ', q: 'P:L4-A-05-Q' },
+  { w: `رَٰوَ${R('د')}${NX('تُّ')}نَّ`, f: 'رَٰوَتُّنَّ', fc: 'L4-A-06-W', s: null },
+  { w: `إِ${R('ذ')} ${NX('ظَّ')}لَمُواْ`, f: 'إِظَّلَمُواْ', fc: 'L4-A-07-W', s: 'إِذ ← إِذۡ', q: 'P:L4-A-07-Q' },
+  { w: `يَلۡهَ${R('ث')} ${NX('ذَّٰ')}لِكَ`, f: 'يَلۡهذَّٰلِكَ', fc: 'P:L4-A-08-W', s: 'يَلۡهَث ← يَلۡهَثۡ', q: 'MN-L4-A-08-Q' },
+  { w: `وَدَّ${R('ت')} ${NX('طَّ')}آئِفَةٞ`, f: 'وَدَّطَّآئِفَةٞ', fc: 'MN-L4-A-09-W', s: 'وَدَّت ← وَدَّتۡ', q: 'P:L4-A-09-Q' },
+  { w: `طَلَعَ${R('ت')} ${NX('تَّ')}زَٰوَرُ`, f: 'طَلَعَتَّـزَٰوَرُ', fc: 'L4-A-10-W', s: 'طَلَعَت ← طَلَعَتۡ', q: 'P:L4-A-10-Q' },
+  { w: `أَثۡقَلَ${R('ت')} ${NX('دَّ')}عَوَا`, f: 'أَثۡقَلَدَّعَوَا', fc: 'MN-L4-A-11-W', s: 'أَثۡقَلَت ← أَثۡقَلَتۡ', q: 'P:L4-A-11-Q' },
+  { w: `أَتَ${R('و')}اْ ${NX('وَّ')}يُحِبُّونَ`, f: 'أَتَـوَّيُحِبُّونَ', fc: 'MN-L4-A-12-W', s: 'أَتَواْ ← أَتَوۡاْ', q: 'P:L4-A-12-Q' },
+  { w: `أَلَمۡ نَـخۡلُ${R('ق')}${NX('كُّ')}ـمۡ`, f: 'نَـخۡلُكُّـمۡ', fc: 'L4-A-13-W', s: null },
+  { w: `يُدۡرِ${R('ك')}${NX('كُّ')}مُ`, f: 'يُـدۡرِكُّمُ', fc: 'L4-A-14-W', s: null },
+];
+const ROWS_B = [
+  { w: `أَ${R('ن')} ${NX('يَ')}كُونَ`, f: `أَ${R('يَّ')}كُونَ`, fc: 'MN-L4-B-01-W', s: 'أَنۡ', q: 'P:L4-B-01-Q' },
+  { w: `وَمَ${R('ن')} ${NX('يَ')}نقَلِبۡ`, f: `وَم${R('يَّ')}نقَلِبۡ`, fc: 'MN-L4-B-02-W', s: 'وَمَنۡ', q: 'P:L4-B-02-Q' },
+  { w: `أَ${R('ن')} ${NX('يُ')}حِقَّ`, f: `أَ${R('يُّ')}حِقَّ`, fc: 'L4-B-03-W', s: 'أَنۡ', q: 'P:L4-B-03-Q' },
+  { w: `مِّ${R('ن')} ${NX('وَ')}لَٰيَتِهِم`, f: `مِّ${R('وَّ')}لَٰيَتِهِم`, fc: 'MN-L4-B-04-W', s: 'مِّنۡ', q: 'P:L4-B-04-Q' },
+  { w: `مِّ${R('ن')} ${NX('وَ')}رَقَةٍ`, f: `مِّ${R('وَّ')}رَقَةٍ`, fc: 'MN-L4-B-05-W', s: 'مِّنۡ', q: 'P:L4-B-05-Q' },
+];
+const ROWS_C = [
+  { w: `وَلَئِ${R('ن')} ${NX('سَ')}أَلۡتَهُمۡ`, f: `وَلَئِ${R('ن')}سَأَلۡتَهُمۡ`, fc: 'L4-C-01-W', s: 'وَلَئِنۡ', q: null },
+  { w: `كَٱلۡأُ${R('ن')}${NX('ثَ')}ىٰۖ`, f: `كَٱلۡأُ${R('ن')}ثَىٰۖ`, fc: 'L4-C-02-W', s: null },
+  { w: `وَإِ${R('ن')} ${NX('كَ')}انَ`, f: `وَإِ${R('ن')}كَانَ`, fc: 'L4-C-03-W', s: 'وَإِنۡ', q: 'P:L4-C-03-Q' },
+  { w: `مِ${R('ن')} ${NX('قَ')}بۡلِنَاۚ`, f: `مِ${R('ن')}قَبۡلِنَاۚ`, fc: 'MN-L4-C-04-W', s: 'مِنۡ', q: 'P:L4-C-04-Q' },
+  { w: `وَتَ${R('ن')}ـ${NX('زِ')}عُ`, f: `وَتَ${R('ن')}ـزِعُ`, fc: 'L4-C-05-W', s: null },
+  { w: `مِ${R('ن')} ${NX('دُ')}ونِهِمۡ`, f: `مِ${R('ن')}دُونِهِمۡ`, fc: 'MN-L4-C-06-W', s: 'مِنۡ', q: 'P:L4-C-06-Q' },
+  { w: `وَمَا تُ${R('ن')}${NX('فِ')}قُواْ`, f: `تُ${R('ن')}فِقُواْ`, fc: 'MN-L4-C-07-W', s: null },
+  { w: `أَ${R('ن')} ${NX('تُ')}تۡرَكُواْ`, f: `أَ${R('ن')}تُتۡرَكُواْ`, fc: 'L4-C-08-W', s: 'أَنۡ', q: 'P:L4-C-08-Q' },
+  { w: `إِلَّا تَ${R('ن')}${NX('صُ')}رُوهُ`, f: `تَ${R('ن')}صُرُوهُ`, fc: 'MN-L4-C-09-W', s: null },
+];
+const ROWS_D = [
+  { w: `مِ${R('نۢ')} ${NX('بَ')}عۡدِيۖ`, f: `مِ${R('م')}بَعۡدِيۖ`, fc: 'L4-D-01-W', s: 'مِنۡ', q: 'P:L4-D-01-Q' },
+  { w: `أَ${R('نۢ')}${NX('بِ')}ـُٔونِي`, f: `أَ${R('م')}بِـُٔونِي`, fc: 'L4-D-02-W', s: null },
+  { w: `ءَامَنتُ${R('م')} ${NX('بِ')}هِۦ`, f: `ءَامَنتُ${R('م')}بِهِۦ`, fc: 'L4-D-03-W', s: 'ءَامَنتُمۡ', q: 'P:L4-D-03-Q' },
+];
+const ROWS_E = [
+  { w: `فَرَّ${R('ط')}تُمۡ`, fc: 'L4-E-01-W' },
+  { w: `فَرَّ${R('ط')}تُ`, fc: 'L4-E-02-W' },
+  { w: `بَسَ${R('ط')}تَ`, fc: null },
+  { w: `أَحَ${R('ط')}تُ`, fc: null },
+];
+
+// the three answers in the checks: 0 = not said, 2 = حركتان, 1.5 = حركة + بعض حركة
+const OPT = { '0': 'لا يُلفظ', '2': 'يُلفظ بزمن حركتين', '1.5': 'يُلفظ بزمن حركة + بعض حركة' };
+const W_SH = l => `بعد «<span class="q r">${l}</span>» حرف مشدّد: لا يُلفظ (القاعدة 1).`;
+const W_WY = (l, n) => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد: لا تُلفظ «ن»، وتُلفظ «<span class="q">${n}</span>» من الخيشوم بزمن حركتين + حركة (القاعدة 2).`;
+const W_N2 = l => `بعد «<span class="q r">ن</span>» حرف «<span class="q">${l}</span>» متحرك دون تشديد، وليس واوًا ولا يا: تُلفظ «ن» بزمن حركتين (القاعدة 3).`;
+const W_MB = 'بعد «<span class="q r">م</span>» حرف «<span class="q">بِـ</span>» متحرك دون تشديد: تُلفظ «م» بزمن حركتين (القاعدة 4).';
+
+
+// ---- shared by the test-muarra-2a/2b/2c pages (tests-on-learning). Not linked from any index. ----
+// Every rule label, joined form and clip above is copied from test-muarra-1.html (= lesson-muarra.html @3afac82).
+const NEWQ = [   // the unseen words of test-muarra-1's checks: whole ayat of al-Minshawi already on the site
+  { a: '0', word: `أَطۡعَمَهُ${R('م')} مِّن`, code: AY('106004'), why: W_SH('م'), said: `ٱلَّذِيٓ ${H('أَطۡعَمَهُم مِّن')} جُوعٖ` },
+  { a: '2', mid: 1, word: `وَعِ${R('ن')}دَنَا`, code: AY('050004'), why: W_N2('دَ'), said: `مِنۡهُمۡۖ ${H('وَعِندَنَا')} كِتَٰبٌ حَفِيظُۢ` },
+  { a: '0', word: `وَمَ${R('ن')} يُطِعِ`, code: AY('004013'), why: W_WY('يُـ', 'يـ'), said: `تِلۡكَ حُدُودُ ٱللَّهِۚ ${H('وَمَن يُطِعِ')} ٱللَّهَ` },
+  { a: '2', word: `أَنتُ${R('م')} بِمُعۡجِزِينَ`, code: AY('010053'), why: W_MB, said: `وَمَآ ${H('أَنتُم بِمُعۡجِزِينَ')}` },
+  { a: '0', word: `مِ${R('ن')} وَرَآءِي`, code: AY('019005'), why: W_WY('وَ', 'و'), said: `وَإِنِّي خِفۡتُ ٱلۡمَوَٰلِيَ ${H('مِن وَرَآءِي')}` },
+  { a: '2', word: `مِّ${R('نۢ')} بَعۡدِ`, code: AY('002109'), why: 'فوق «<span class="q r">ن</span>» ميم صغيرة، وبعدها «<span class="q">بَـ</span>» متحركة دون تشديد: تُلفظ «م» بزمن حركتين (القاعدة 4).', said: `لَوۡ يَرُدُّونَكُم ${H('مِّنۢ بَعۡدِ')} إِيمَٰنِكُمۡ` },
+];
+// the book's rows, each with its rule (k), the kind of letter after it (c) and the answer (a: 0, 2 or 1.5 as OPT)
+const IT = [
+  ...ROWS_A.map(r => ({ ...r, k: 1, c: 'sh', a: '0' })), ...ROWS_B.map(r => ({ ...r, k: 2, c: 'wy', a: '0' })),
+  ...ROWS_C.map(r => ({ ...r, k: 3, c: 'n2', a: '2' })), ...ROWS_D.map(r => ({ ...r, k: 4, c: 'mb', a: '2' })),
+  ...ROWS_E.map(r => ({ ...r, k: 5, c: 'ta', a: '1.5' })),
+];
+const byC = code => IT.find(x => x.fc === code);
+const CAT = { sh: 'حرف مشدّد', wy: '«و» أو «ي» متحركة دون تشديد', mb: '«ب» متحركة دون تشديد', n2: 'حرف متحرك آخر دون تشديد' };
+const RUL = { 1: 'لا يُلفظ وصلًا.', 2: 'لا تُلفظ «ن»، ويُلفظ الحرف الأزرق من الخيشوم: حركتان + حركة.', 3: 'تُلفظ «ن» بزمن حركتين.',
+  4: 'تُلفظ «م» بزمن حركتين.', 5: 'تُلفظ بالتّسكين بزمن حركة + بعض حركة، دون اهتزاز.' };
+const WHY = {
+  1: 'بعد الحرف الأحمر حرف مشدّد (الأزرق): لا يُلفظ الأحمر وصلًا (القاعدة 1).',
+  2: 'بعد «ن» الحمراء «و» أو «ي» متحركة دون تشديد (الزرقاء): لا تُلفظ «ن»، وتُلفظ الزرقاء من الخيشوم بزمن حركتين + حركة (القاعدة 2).',
+  3: 'بعد «ن» الحمراء حرف متحرك دون تشديد، ليس واوًا ولا يا (الأزرق): تُلفظ «ن» بزمن حركتين (القاعدة 3).',
+  4: 'بعد «م» أو «نۢ» الحمراء «ب» متحركة دون تشديد (الزرقاء): تُلفظ «م» بزمن حركتين (القاعدة 4).',
+  5: '«ط» المعرّاة: تُلفظ بالتّسكين بزمن حركة + بعض حركة، دون اهتزاز (القاعدة 5).',
+};
+const RLAB = { 1: 'القاعدة 1 · أيّ حرف معرّى قبل حرف مشدّد', 2: 'القاعدة 2 · «ن» قبل «و» أو «ي»', 3: 'القاعدة 3 · «ن» قبل حرف متحرك آخر',
+  4: 'القاعدة 4 · «م» أو «نۢ» قبل «با»', 5: 'القاعدة 5 · «ط»' };
+// the book's own text for each rule, unchanged (as in test-muarra-1)
+const RQ = { 1: `${B_A}<br>${B_A_HEAD}<br>${B_A_STAR}`, 2: `${B_B}<br>${B_B_HEAD}`, 3: `${B_C}<br>${B_C_HEAD}<br>${B_C_STAR}`,
+  4: `${B_D}<br>${B_D_HEAD}`, 5: B_E, w: B_WAQF };
+const bk = (k, open) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+const BEADS = { '0': '', '2': () => bd(2), '1.5': () => bd(1.5) };
+const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
+// a word card: the word, optionally how it is said joined, and its clip
+const wcard = (it, showF, noPlay) => `<div class="cards"><div class="card"><div class="w q">${it.w}</div>
+  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${it.f}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
+// a choice: opts = [[value, label]], right = value; done(rightOrNot) after the tap
+function choose(box, opts, right, done) {
+  box.innerHTML = opts.map(([v, l]) => `<button class="opt" data-v="${v}">${l}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.v === right;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === right) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
+    if (!ok) b.classList.add('no');
+    done(ok);
+  });
+}
+const OPT3 = ['0', '2', '1.5'].map(v => [v, OPT[v]]);
+const OPTC = Object.entries(CAT);
+// the learner's own voice: record, then hear it (stays on the phone)
+const recHTML = id => `<div class="rec"><div class="row"><button class="recb" id="${id}b">سجّل صوتك</button><button class="play" id="${id}m" hidden>اسمع صوتك</button></div>
+  <p class="note" id="${id}n">يبقى تسجيلك على هاتفك، ولا يُرسل إلى أي مكان.</p></div>`;
+function recWire(id, onDone) {
+  const rb = document.getElementById(id + 'b'), mine = document.getElementById(id + 'm'), rn = document.getElementById(id + 'n');
+  let rec = null, url = null; const ma = new Audio();
+  rb.onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    audio.pause(); ma.pause();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); mine.hidden = false;
+        rb.textContent = 'سجّل مرة أخرى'; rb.classList.remove('live'); rn.textContent = 'اسمع صوتك.'; if (onDone) onDone(); };
+      rec.start(); rb.textContent = 'أوقف التسجيل'; rb.classList.add('live'); rn.textContent = 'اقرأ الآن بصوت واضح…';
+      setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 8000);
+    } catch (e) { rn.textContent = 'لم يُتح الميكروفون. اقرأها بصوت عالٍ، ثم تابع.'; if (onDone) onDone(true); }
+  };
+  mine.onclick = () => { audio.pause(); ma.src = url; ma.onended = null; ma.play().catch(() => {}); };
+  const prev = onLeave; onLeave = () => { ma.pause(); if (rec && rec.state === 'recording') rec.stop(); if (prev) prev(); };
+  return { has: () => !!url, mine: then => { audio.pause(); ma.src = url; ma.onended = then || null; ma.play().catch(() => {}); } };
+}
+// play a clip, then call then() when it ends
+function playThen(code, btn, then) { play(code, btn); audio.onended = () => { endH(); audio.onended = endH; if (then) then(); }; }
+function markStep() {
+  shell('حرف لا حركة فوقه ولا سكون', `${quote(`${B_RASM}<br>${B_WHERE}`)}
+    <h2>الحرف المعرّى ساكن، لكن لم يُرسم فوقه سكون.</h2>
+    <div class="mk"><div class="card"><div class="lab">معرّاة: بلا علامة</div><div class="w q">مِّ${R('ن')}</div></div>
+      <div class="card"><div class="lab">ساكنة: فوقها سكون</div><div class="w q">مِّ${R('نۡ')}</div></div></div>
+    ${AID}لتعرف كيف تلفظ الحرف المعرّى وصلًا، انظر إلى الحرف الذي بعده.</div>`, true);
+}
+function sumStep() {
+  const rows = sumRows();
+  shell('الخلاصة (من المعلّم، تلخيص لقواعد الكتاب)', `<div class="sum"><h2 class="sh">في الوصل</h2>${rows.slice(0, 5).map(sr).join('')}
+    <h2 class="sh">في الوقف</h2>${rows.slice(5).map(sr).join('')}</div>`, true);
+}
+const OTHER = [['test-muarra-2a.html', 'أ · مثال محلول، ثم يقلّ العون'], ['test-muarra-2b.html', 'ب · تدريب الأذن'],
+  ['test-muarra-2c.html', 'ج · التلقّي: اسمع، ردّد، ثم وحدك'], ['test-muarra-1.html', 'الدرس كما هو الآن']];
+function endStep(extra) {
+  const me = location.pathname.split('/').pop();
+  shell('انتهى الدرس', `${extra || ''}<p class="lead" style="text-align:center">جرّب طريقة أخرى للدرس نفسه، وقارن:</p>
+    <div class="links">${OTHER.filter(o => o[0] !== me).map(o => `<a class="lk" href="${o[0]}">${o[1]}</a>`).join('')}</div>`, true);
+}
+
+// test-muarra-2c.html · approach C: talaqqi (hear the sheikh, repeat after him, then read alone and compare), in the
+// order "I do, we do, you do" (gradual release of responsibility). Each rule: hear, repeat with him, read alone first;
+// only then the book's rule, as the name of what you just did.
+const PAGE_TITLE = 'ج · التلقّي: اسمع، ردّد، ثم وحدك';
+const PLAN = {   // per rule: [hear], echo, solo
+  1: [['L4-A-03-W', 'L4-A-01-W'], 'L4-A-10-W', 'L4-A-07-W'],
+  2: [['MN-L4-B-05-W', 'MN-L4-B-01-W'], 'MN-L4-B-02-W', 'MN-L4-B-04-W'],
+  3: [['MN-L4-C-04-W', 'L4-C-03-W'], 'MN-L4-C-06-W', 'L4-C-08-W'],
+  4: [['L4-D-03-W', 'L4-D-01-W'], 'L4-D-01-W', 'L4-D-02-W'],
+  5: [['L4-E-02-W'], 'L4-E-02-W', 'L4-E-01-W'],
+};
+const STEPS = [{ t: 'intro' }, { t: 'mark' }];
+[1, 2, 3, 4, 5].forEach(k => STEPS.push({ t: 'hear', k }, { t: 'echo', k }, { t: 'solo', k }));
+STEPS.push({ t: 'waqf' }, { t: 'sum' }, { t: 'end' });
+const STAGE = { hear: 'أنا: اسمع الشيخ', echo: 'معًا: ردّد بعده', solo: 'أنت: اقرأ وحدك' };
+let selfOk = {};
+function render() {
+  const st = STEPS[i], k = st.k;
+  const tag = k ? `${RLAB[k]} · ${STAGE[st.t]}` : '';
+  if (st.t === 'intro') {
+    shell('الدرس السابع · طريقة ج', `<h1>الحروف المعرّاة</h1>
+      <p class="lead">في هذه الطريقة تتعلّم كما يتعلّم القارئ من شيخه: تسمع، ثم تردّد بعده، ثم تقرأ وحدك وتقارن. والقاعدة من الكتاب تأتي بعد أن تقرأ.</p>
+      ${AID}لكل قاعدة ثلاث خطوات: «أنا» الشيخ يقرأ، و«معًا» تردّد بعده، و«أنت» تقرأ كلمة جديدة قبل أن تسمعها ثم تقارن.</div>
+      <p class="note">تحتاج الميكروفون لتسجّل صوتك، ويبقى تسجيلك على هاتفك. القواعد والأمثلة من كتاب «السنية في التلاوة العملية»، والتسجيلات بصوت الشيخ المنشاوي، إلا ما كُتب عنده «تسجيل مؤقّت».</p>`, true);
+  } else if (st.t === 'mark') markStep();
+  else if (st.t === 'hear') {
+    const its = PLAN[k][0].map(byC);
+    shell(tag, `<h2>اسمع الشيخ، وعينك على الحرف الأحمر والحرف الأزرق بعده:</h2>
+      ${its.map(it => `<div class="cards"><div class="card"><div class="w q">${it.w}</div><div class="form">وصلًا تُقرأ: <span class="q">${it.f || it.w}</span></div>${pbtn(it.fc)}</div></div>`).join('')}
+      <p class="note">اسمع كل كلمة مرتين أو ثلاثًا.</p>`, true);
+  } else if (st.t === 'echo') {
+    const it = byC(PLAN[k][1]);
+    shell(tag, `<h2>اسمع الشيخ، ثم سجّل صوتك مباشرة كما قرأ:</h2>
+      <div class="cards"><div class="card"><div class="w q">${it.w}</div>${pbtn(it.fc, 'اسمع الشيخ')}</div></div>
+      ${recHTML('e')}<button class="play both" id="cmp" hidden>اسمع الشيخ ثم صوتك</button>
+      <p class="note" id="cn"></p>`, true);
+    const r = recWire('e', () => { const c = document.getElementById('cmp'); c.hidden = !r.has(); });
+    const cmp = document.getElementById('cmp');
+    cmp.onclick = () => playThen(it.fc, cmp, () => { seqT = setTimeout(() => r.mine(), 500); });
+  } else if (st.t === 'solo') {
+    const it = byC(PLAN[k][2]);
+    shell(tag, `<h2>كلمة لم تسمعها في هذه القاعدة. اقرأها أنت أولًا وسجّل صوتك:</h2>
+      <div class="cards"><div class="card"><div class="w q">${it.w}</div></div></div>
+      ${recHTML('s')}<button class="recb lite" id="nomic">قرأتها بصوتي دون تسجيل</button>
+      <div id="rv" hidden><h2>الآن اسمع الشيخ وقارن:</h2>
+        <div class="cards"><div class="card"><div class="form">وصلًا تُقرأ: <span class="q">${it.f || it.w}</span></div>${it.a === '0' ? '' : bd(+it.a)}${pbtn(it.fc, 'اسمع الشيخ')}<button class="play" id="sm" hidden>اسمع صوتك</button></div></div>
+        <h2>هل طابقت قراءتك قراءة الشيخ في الحرف الأحمر؟</h2>
+        <div class="opts"><button class="opt" id="y">نعم، طابقت</button><button class="opt" id="n">لا، أعيد</button></div>
+        <div id="fb"></div></div>`, false);
+    const show = () => { document.getElementById('rv').hidden = false; document.getElementById('nomic').remove();
+      const sp = document.getElementById('rv'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    const r = recWire('s', () => { if (document.getElementById('rv').hidden) show(); document.getElementById('sm').hidden = !r.has(); });
+    document.getElementById('nomic').onclick = show;
+    document.getElementById('sm').onclick = () => r.mine();
+    const reveal = good => {
+      selfOk[k] = good;
+      document.getElementById('fb').innerHTML = `<div class="fb ${good ? 'ok' : 'no'}"><b>${good ? 'هذا ما فعلته، وهذه قاعدته:' : 'لا بأس. هذه القاعدة، ثم سجّل مرة أخرى بالأعلى:'}</b>${WHY[k]}</div>${bk(k, 1)}`;
+      enableNext();
+    };
+    document.getElementById('y').onclick = () => reveal(true);
+    document.getElementById('n').onclick = () => reveal(false);
+  } else if (st.t === 'waqf') {
+    shell('في الوقف · اسمع، ثم ردّد', `<h2>إذا وقفت على الحرف المعرّى آخر الكلمة: اسمع، ثم ردّد بعده.</h2>
+      <div class="cards"><div class="card"><div class="w q">يَلۡهَ${R('ثۡ')}</div>${bd(1.5)}${pbtn('MN-L4-A-08-Q', 'اسمع الشيخ')}</div></div>
+      ${recHTML('w')}${bk('w', 1)}`, true);
+    recWire('w');
+  } else if (st.t === 'sum') sumStep();
+  else if (st.t === 'end') {
+    const y = Object.values(selfOk).filter(Boolean).length;
+    endStep(`<p class="lead" style="text-align:center">قلتَ إن قراءتك طابقت قراءة الشيخ في ${y} من 5 قواعد.</p>`);
+  }
+}
+
+const NQ = STEPS.filter(s => s.t === 'q').length;
+function bdx(a, b) { return { a, b }; }   // beads drawn once bd() exists
+if (location.hash === '#phone' && window.top === window) {   // for walking the page at 360x640 from a wider browser
+  document.body.innerHTML = '<div class="fr"><iframe src="' + location.pathname + location.search + '"></iframe></div>';
+  throw 0;
+}
+const app = document.getElementById('app');
+const N = STEPS.length;
+let i = 0, score = 0; let got = {};   // got[step] = the last answer on that check was right
+const audio = new Audio();
+let playing = null, seqT = null;
+const endH = () => { if (playing) playing.classList.remove('on'); playing = null; };
+function play(code, btn) {
+  clearTimeout(seqT); audio.onended = endH; app.querySelectorAll('.hf.now').forEach(h => h.classList.remove('now'));
+  if (playing) playing.classList.remove('on');
+  audio.pause(); audio.src = 'audio/' + code + '.mp3'; audio.currentTime = 0;
+  playing = btn || null; if (btn) btn.classList.add('on');
+  audio.play().catch(() => {});
+}
+audio.onended = endH;
+// a code starting «P:» is a temporary placeholder recording already on the site (not al-Minshawi's voice)
+const pbtn = (code, label) => !code ? '<span class="nc">بلا تسجيل</span>'
+  : code.startsWith('P:') ? `<button class="play tmp" data-code="${code.slice(2)}">${label || 'استمع'} · تسجيل مؤقّت</button>`
+  : `<button class="play" data-code="${code}">${label || 'استمع'} · المنشاوي</button>`;
+function wire() { app.querySelectorAll('.play[data-code]').forEach(b => b.onclick = () => play(b.dataset.code, b)); }
+let onLeave = null;
+function shell(tag, inner, canNext) {
+  app.innerHTML = `<div class="top"><span>الخطوة ${i + 1} من ${N}</span><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div>
+    <div class="body"><div class="tag">${tag}</div>${inner}</div>
+    <div class="foot">${i > 0 ? '<button class="prev" id="pv">→ السابق</button>' : ''}<button class="next" id="nx"${canNext ? '' : ' disabled'}>${i === N - 1 ? 'ابدأ من جديد' : (i === 0 ? 'ابدأ' : 'التالي')}</button></div>`;
+  wire();
+  document.getElementById('nx').onclick = () => {
+    audio.pause(); if (onLeave) { onLeave(); onLeave = null; }
+    if (i === N - 1) { i = 0; score = 0; got = {}; } else i++; render(); scrollTo(0, 0);
+  };
+  const pv = document.getElementById('pv');
+  if (pv) pv.onclick = () => { audio.pause(); if (onLeave) { onLeave(); onLeave = null; } i--; render(); scrollTo(0, 0); };
+}
+const enableNext = () => { document.getElementById('nx').disabled = false; };
+const row = r => `<div class="tr${r.s ? ' s' : ''}${r.fl ? ' fl' : ''}"><span class="q tw">${r.word}</span><span class="tf">${r.lab}</span>${pbtn(r.code, r.bl)}</div>`;
+const tbl = rs => `<div class="tbl">${rs.map(row).join('')}</div>`;
+const quote = (q, small) => `<div class="quote"><small>${small || 'من الكتاب'}</small>${q}</div>`;
+const ST = (a, b) => `${a} ← ${b}`;   // the word as written ← as stopped on
+const QF = s => `<span class="q">${s}</span>`;
+const TWO = (a, ta, b, tb, pre) => `${pre ? `<span class="ln">${pre}</span>` : ''}<span class="ln">${QF(R(a))} ${ta}</span><span class="ln">${QF(R(b))} ${tb}</span>`;
+
+// time beads: one per حركة, a half bead for «بعض حركة»; b = the second letter, after a gap
+const units = (n, first) => { let s = ''; const f = Math.floor(n);
+  for (let k = 0; k < f; k++) s += `<i${first && k === 0 ? ' class="gap"' : ''}></i>`;
+  if (n % 1) s += `<i class="h${first && f === 0 ? ' gap' : ''}"></i>`; return s; };
+const bd = (a, b, sm) => `<div class="bd${sm ? ' sm' : ''}">${units(a)}${b ? units(b, true) : ''}</div>`;
+const nmT = n => n === 1 ? 'حركة' : n === 1.5 ? 'حركة + بعض حركة' : 'حركتان';
+// the shadda letter split in two, each with its time
+const tm = (x, a, y, b) => `<div class="tm"><div class="seg"><span class="q r">${x}</span>${bd(a)}<small>${nmT(a)}</small></div>
+  <span class="pl">+</span><div class="seg"><span class="q r">${y}</span>${bd(b)}<small>${nmT(b)}</small></div></div>`;
+
+
+// a book row: the word, then its joined form and its stop form, each with its clip
+// short row buttons, so the form and its button stay on one line at 360px
+const rb = code => !code ? '<span class="nc">بلا تسجيل</span>'
+  : code.startsWith('P:') ? `<button class="play tmp" data-code="${code.slice(2)}">تسجيل مؤقّت</button>`
+  : `<button class="play" data-code="${code}">المنشاوي</button>`;
+const r2 = (r, lab) => `<div class="tr r2${lab ? ' lw' : ''}"><span class="q tw">${r.w}</span>
+  <div class="l2"><span class="k">${lab ? lab[0] : 'وصلًا'}</span><span class="q f">${r.f}</span>${rb(r.fc)}</div>
+  <div class="l2"><span class="k">${lab && r.s ? lab[1] : 'وقفًا'}</span>${r.s ? `<span class="q f">${r.s}</span>${rb(r.q)}` : `<span class="f tx">${NOWAQF}</span>`}</div></div>`;
+const bdo = o => o ? bd(o.a, o.b) : '';
+
+// three answers; after a tap the answer, its beads and the ayah stay on one phone screen
+function ask3(it, scored) {
+  const box = app.querySelector('.opts');
+  box.innerHTML = ['0', '2', '1.5'].map(v => `<button class="opt" data-v="${v}">${OPT[v]}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = b.dataset.v === it.a; if (scored) got[i] = right;
+    box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === it.a) x.classList.add('ok'); else if (x !== b) x.classList.add('gone'); });
+    if (!right) b.classList.add('no');
+    if (it.a !== '0') app.querySelector('.cards .card').insertAdjacentHTML('beforeend', bd(+it.a));
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><b>${right ? 'صحيح' : 'ليس تمامًا'}</b>${it.why}</div>
+      <div class="said-p"><div class="said q">${it.said}</div>${pbtn(it.code, 'أعد الاستماع')}</div>`;
+    wire(); play(it.code, fb.querySelector('.play'));
+    const sp = fb.querySelector('.said-p'); if (sp.scrollIntoView) sp.scrollIntoView({ block: 'nearest' });
+    enableNext();
+  });
+}
+
+// Sample 9: one summary table (rule label, what happens, an example) shown in step 3 and again in step 24.
+// Step 3 passes its own book examples (blue next letter); step 24 keeps its examples.
+function sumRows(ex) {
+  const rows = [
+    { w: 'القاعدة 1 · أيّ حرف معرّى قبل حرف مشدّد', t: 'لا يُلفظ وصلًا', ex: `قُ${R('ل')} رَّبِ`, code: 'L4-A-03-W', b: '' },
+    { w: 'القاعدة 2 · «ن» قبل «و» أو «ي»', t: 'لا تُلفظ «ن»، وتُلفظ «و» أو «ي» من الخيشوم: حركتان + حركة', ex: `مِّ${R('ن')} وَرَقَةٍ`, code: 'MN-L4-B-05-W', b: bd(2, 1, 1) },
+    { w: 'القاعدة 3 · «ن» قبل حرف متحرك آخر', t: 'تُلفظ «ن» بزمن حركتين', ex: `مِ${R('ن')} قَبۡلِنَاۚ`, code: 'MN-L4-C-04-W', b: bd(2, 0, 1) },
+    { w: 'القاعدة 4 · «م» أو «نۢ» قبل «با»', t: 'تُلفظ «م» بزمن حركتين', ex: `ءَامَنتُ${R('م')} بِهِۦ`, code: 'L4-D-03-W', b: bd(2, 0, 1) },
+    { w: 'القاعدة 5 · «ط»', t: 'حركة + بعض حركة، دون اهتزاز', ex: `فَرَّ${R('ط')}تُمۡ`, code: 'L4-E-01-W', b: bd(1.5, 0, 1) },
+    { w: 'وقفًا آخر الكلمة', t: 'بالتّسكين: حركة + بعض حركة', ex: ST('مِّن', `مِّ${R('نۡ')}`), code: 'P:L4-A-01-Q', b: bd(1.5, 0, 1) },
+  ];
+  if (ex) ex.forEach((e, k) => { rows[k].ex = e.w; rows[k].code = e.c; });
+  return rows;
+}
+const sr = r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t}</div>
+    <div class="x"><span class="q">${r.ex}</span>${r.b}${pbtn(r.code)}</div></div>`;
+
+
+render();
+</script>
+</body>
+</html>
