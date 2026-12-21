@@ -433,7 +433,7 @@ function endStep(extra) {
 // then two steps faded, then the learner alone; then ط, the stop, new words, the summary.
 const PAGE_TITLE = 'أ · مثال محلول، ثم يقلّ العون';
 const SE = {   // the "why" prompt on each fully worked example: [right, wrong]
-  'L4-A-03-W': ['لأن بعد «ل» حرفًا مشدّدًا «رَّ»', 'لأن «ل» آخر الكلمة'],
+  'L4-A-03-W': ['لأن بعد «ل» حرفًا مشدّدًا «رَّ»', 'لأن بعد «ل» حرفًا متحركًا دون تشديد'],
   'MN-L4-B-05-W': ['لأن بعد «ن» «وَ» متحركة دون تشديد', 'لأن بعد «ن» حرفًا مشدّدًا'],
   'MN-L4-C-04-W': ['لأن بعد «ن» «قَـ» متحركة، وليست واوًا ولا يا', 'لأن «ن» فوقها سكون'],
   'L4-D-03-W': ['لأن بعد «م» «بِـ» متحركة دون تشديد', 'لأن بعد «م» حرفًا مشدّدًا'],
@@ -638,6 +638,7 @@ const sr = r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t
     <div class="x"><span class="q">${r.ex}</span>${r.b}${pbtn(r.code)}</div></div>`;
 
 
+const JM = location.hash.match(/^#s(\d+)$/); if (JM) i = Math.max(1, Math.min(+JM[1], N)) - 1;   // #sN opens step N (for checking)
 render();
 </script>
 </body>

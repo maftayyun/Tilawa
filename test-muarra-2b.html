@@ -613,6 +613,7 @@ const sr = r => `<div class="sr"><div class="w">${r.w}</div><div class="t">${r.t
     <div class="x"><span class="q">${r.ex}</span>${r.b}${pbtn(r.code)}</div></div>`;
 
 
+const JM = location.hash.match(/^#s(\d+)$/); if (JM) i = Math.max(1, Math.min(+JM[1], N)) - 1;   // #sN opens step N (for checking)
 render();
 </script>
 </body>
