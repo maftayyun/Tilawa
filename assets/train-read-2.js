@@ -653,10 +653,12 @@ function testButton(A) {
   } else if (TEST === 'view' && TR.mock) {
     box.insertAdjacentHTML('beforeend', '<button class="demo" id="tvw">اختبار: اعرض شاشة الخطأ</button>');
     document.getElementById('tvw').onclick = () => {
-      const mk = TR.mock, B = AYAT.find(x => x.ayahKey === mk.key && mk.red[0] >= x.range[0] && mk.red[0] <= x.range[1]); RD.k = AYAT.indexOf(B);
+      const q = new URLSearchParams(location.search), mk = Object.assign({}, TR.mock);   // &key=6:92&rule=r1&red=3,2&why=… (test only)
+      if (q.get('rule')) Object.assign(mk, { key: q.get('key') || mk.key, rule: q.get('rule'), red: q.get('red').split(',').map(Number), why: q.get('why') || mk.why, f: { type: q.get('type') || 'site' } });
+      const B = AYAT.find(x => x.ayahKey === mk.key && mk.red[0] >= x.range[0] && mk.red[0] <= x.range[1]); RD.k = AYAT.indexOf(B);
       const rule = TR.rules[mk.rule], all = [
         { mock: 'عرض تجريبي لشاشة الخطأ، وليس فحصًا حقيقيًا', kind: 'diff', why: mk.why, lesson: true,
-          spot: { rule: Object.assign({ key: mk.rule }, rule, { aid: typeof rule.aid === 'function' ? rule.aid(mk.f || {}, mk.cx || {}) : rule.aid }), red: [mk.red], blue: rule.blue ? nextLetter(B.words, mk.red[0], mk.red[1]) : null } },
+          spot: { rule: Object.assign({ key: mk.rule }, rule, { aid: typeof rule.aid === 'function' ? rule.aid(mk.f || {}, mk.cx || {}) : rule.aid }), red: [mk.red], blue: rule.blue || rule.redPrev ? nextLetter(B.words, mk.red[0], mk.red[1]) : null } },
         { mock: 'عرض تجريبي', kind: 'diff', why: mk.other, lesson: false, spot: { rule: null, red: [mk.otherRed], blue: null } },
       ];
       readStep(); showAll(B, all);
