@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تلاوة · اقرأ أنت: المزّمّل ١-١٢ (عيّنة ٤)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/train-read-4.css?v=1">
+</head>
+<body>
+<div class="app" id="app"></div>
+<script src="quranlab-key.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/quranlab.js"></script>
+<script>
+// train-muzzammil-4.html (unlinked preview, 21 Dec 2026): «اقرأ أنت» on one of the book's training texts, ayah by ayah, with the checker.
+// Version 4: the text checks the rules of its own lesson and of every lesson before it in the book (Drive «السنية درس يوم 9 يوليو»:
+// 2 الحروف المتحركة, 3 الساكنة والمشدّدة, 4 المعرّاة, 5 المنوّنة); every word of the ayah is checked; each mistake on its own screen.
+window.TR = {
+  id: "muzzammil", short: "اقرأ أنت · المزّمّل", lesson: "درس الحروف السّاكنة والمشدّدة", from: "من «تطبيق» الدرس الثالث في الكتاب، الحروف السّاكنة والمشدّدة: البسملة، ثم سورة المزّمّل من الآية ١ إلى ١٢.",
+  lessons: [{"href": "lesson-sakin.html", "label": "الحروف السّاكنة"}, {"href": "lesson-mushaddad.html", "label": "الحروف المشدّدة"}, {"href": "lesson.html#haraka", "label": "الحروف المتحرّكة"}],
+  checks: ["حركة مكتوبة سمعها الفاحص غيرها، أو لم يسمعها، أو سمعها طويلة (الدرس الثاني)", "حركة زائدة على حرف ساكن، فوقه سكون أو سُكّن بالوقف (الدرس الثالث)", "اهتزاز (ق ط ب ج د) الساكنة (الدرس الثالث)", "الحرف المشدّد: إن لم يسمع الفاحص الشدّة، أو غنّة نّ ومّ (الدرس الثالث)", "وأي خطأ آخر في أي كلمة (حرف مكان حرف، مدّ، تفخيم): سطر واحد من الفاحص"],
+  notChecked: ["زمن الساكن: حركة + بعض حركة", "ثبات الساكنة غير المهتزّة", "زمن المشدّد، وزمن نّ ومّ والغنّة بالحركات", "المدّ الزائد كثيرًا عن أربع حركات"],
+  local: [],
+  ayat: [
+    {
+    "s": 1,
+    "a": 1,
+    "src": "البسملة",
+    "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"
+    },
+    {
+    "s": 73,
+    "a": 1,
+    "src": "المزّمّل ١",
+    "text": "يَٰٓأَيُّهَا ٱلۡمُزَّمِّلُ"
+    },
+    {
+    "s": 73,
+    "a": 2,
+    "src": "المزّمّل ٢",
+    "text": "قُمِ ٱلَّيۡلَ إِلَّا قَلِيلٗا"
+    },
+    {
+    "s": 73,
+    "a": 3,
+    "src": "المزّمّل ٣",
+    "text": "نِّصۡفَهُۥٓ أَوِ ٱنقُصۡ مِنۡهُ قَلِيلًا"
+    },
+    {
+    "s": 73,
+    "a": 4,
+    "src": "المزّمّل ٤",
+    "text": "أَوۡ زِدۡ عَلَيۡهِ وَرَتِّلِ ٱلۡقُرۡءَانَ تَرۡتِيلًا"
+    },
+    {
+    "s": 73,
+    "a": 5,
+    "src": "المزّمّل ٥",
+    "text": "إِنَّا سَنُلۡقِي عَلَيۡكَ قَوۡلٗا ثَقِيلًا"
+    },
+    {
+    "s": 73,
+    "a": 6,
+    "src": "المزّمّل ٦",
+    "text": "إِنَّ نَاشِئَةَ ٱلَّيۡلِ هِيَ أَشَدُّ وَطۡـٔٗا وَأَقۡوَمُ قِيلًا"
+    },
+    {
+    "s": 73,
+    "a": 7,
+    "src": "المزّمّل ٧",
+    "text": "إِنَّ لَكَ فِي ٱلنَّهَارِ سَبۡحٗا طَوِيلٗا"
+    },
+    {
+    "s": 73,
+    "a": 8,
+    "src": "المزّمّل ٨",
+    "text": "وَٱذۡكُرِ ٱسۡمَ رَبِّكَ وَتَبَتَّلۡ إِلَيۡهِ تَبۡتِيلٗا"
+    },
+    {
+    "s": 73,
+    "a": 9,
+    "src": "المزّمّل ٩",
+    "text": "رَّبُّ ٱلۡمَشۡرِقِ وَٱلۡمَغۡرِبِ لَآ إِلَٰهَ إِلَّا هُوَ فَٱتَّخِذۡهُ وَكِيلٗا"
+    },
+    {
+    "s": 73,
+    "a": 10,
+    "src": "المزّمّل ١٠",
+    "text": "وَٱصۡبِرۡ عَلَىٰ مَا يَقُولُونَ وَٱهۡجُرۡهُمۡ هَجۡرٗا جَمِيلٗا"
+    },
+    {
+    "s": 73,
+    "a": 11,
+    "src": "المزّمّل ١١",
+    "text": "وَذَرۡنِي وَٱلۡمُكَذِّبِينَ أُوْلِي ٱلنَّعۡمَةِ وَمَهِّلۡهُمۡ قَلِيلًا"
+    },
+    {
+    "s": 73,
+    "a": 12,
+    "src": "المزّمّل ١٢",
+    "text": "إِنَّ لَدَيۡنَآ أَنكَالٗا وَجَحِيمٗا"
+    }
+    ],
+  rules: {
+  haraka: { tag: 'الدرس الثاني · الحروف المتحرّكة', bk: "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">الحروف المتحركة بحركة إعرابية</span></p><p class=\"bp h\"><span class=\"b\">(فتحة، أو ضمة، أو كسرة)</span></p><p class=\"bp\"><span class=\"b\">رسمًا:</span><br><span class=\"b\"> </span>هي كل حرف متحرك بحركة إعرابية <span class=\"b\">(فتحة، أو ضمة، أو كسرة)</span></p></div></div><div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> يلفظ</span> الحرف المتحرك بـ (فتحة، أو ضمة، أو كسرة)<span class=\"b\"> </span>بزمن= حركة واحدة عند اتصاله بالحرف المتحرك أو بالصّوت المدّيّ الذي يليه في نفس الكلمة أو في الكلمة التالية.</p></div></div>", blue: false, lesson: 'lesson.html#haraka',
+    aid: (f, cx) => f.cls === 'short_to_long' ? `سمع الفاحص حركة «${cx.letter}» طويلة. الفظها بزمن حركة واحدة.` : `الفظ «${cx.letter}» بحركتها المكتوبة، بزمن حركة واحدة.` },
+  sakin: { tag: 'الدرس الثالث · الحروف السّاكنة · فوقها سكون', bk: "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">الحروف السّاكنة</span></p><p class=\"bp\"><span class=\"b\">رسمًا:</span><br><span class=\"b\"> </span>الحروف التي فوقها سكون أو سُكّنت بالوقف عليها،<br> <span class=\"b\">تُلفظ</span> بزمن= حركة + بعض حركة؛<br> وصلًا أو وقفًا.</p></div></div>", blue: false, lesson: 'lesson-sakin.html',
+    aid: (f, cx) => `سمع الفاحص حركة على «${cx.letter}». الفظها ساكنة، دون حركة.` },
+  sakinWaqf: { tag: 'الدرس الثالث · الحروف السّاكنة · سُكّنت بالوقف عليها', bk: "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp h\"><span class=\"b\">الحروف السّاكنة</span></p><p class=\"bp\"><span class=\"b\">رسمًا:</span><br><span class=\"b\"> </span>الحروف التي فوقها سكون أو سُكّنت بالوقف عليها،<br> <span class=\"b\">تُلفظ</span> بزمن= حركة + بعض حركة؛<br> وصلًا أو وقفًا.</p></div></div>", blue: false, lesson: 'lesson-sakin.html',
+    aid: (f, cx) => `سمع الفاحص حركة على «${cx.letter}» آخر الآية. قِف عليها ساكنة.` },
+  qalq: { tag: "الدرس الثالث · السّاكنة المهتزّة(القلقلة)", bk: "<div class=\"bk\"><div class=\"bc c-def\"><small class=\"bl\">من الكتاب</small><p class=\"bp\"><span class=\"b\">الحروف السّاكنة المهتزّة(ق- ط- ب- ج- د):</span><br> فوقها سكون،<br> أو سُكّنت بالوقف عليها نهاية الكلمات،<br> <span class=\"b\">تهتزّ</span> في مخرجها أثناء لفظها وبزمن= حركة + بعض حركة:</p></div></div>", blue: false, lesson: 'lesson-sakin.html',
+    aid: (f, cx) => `لم يسمع الفاحص اهتزاز «${cx.letter}». الفظها ساكنة تهتزّ في مخرجها، كما في صوت الشيخ.` },
+  mush1: { tag: 'الدرس الثالث · الحروف المشدّدة · وصلًا', bk: "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br><span class=\"b\"> يُلفظ</span> الحرف الأول منهما ساكنا بزمن= حركة + بعض حركة،<br> <span class=\"b\">ويُلفظ</span> الحرف الثاني منهما متحركًا بـ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة. <span class=\"b\">يستثنى</span>(<span class=\"b br\">نّ</span><span class=\"b\"> -</span><span class=\"b br\"> مّ</span>)- كما سترد الإشارة إليهما في ما يأتي.</p></div></div>", blue: false, lesson: 'lesson-mushaddad.html',
+    aid: (f, cx) => `لم يسمع الفاحص الشدّة على «${cx.letter}». الفظها حرفين: الأول ساكن، والثاني بحركته.` },
+  mush1q: { tag: 'الدرس الثالث · الحروف المشدّدة · وقفًا', bk: "<div class=\"bk\"><div class=\"bc c-waqf\"><small class=\"bl\">من الكتاب · الوقف</small><p class=\"bp\"><span class=\"b lq\">وقفًا</span><span class=\"b\"> على الحرف المشدد في نهاية الكلمات،</span><br><span class=\"b\"> يُلفظ</span> الحرف الأول كما هو ساكنا بزمن= حركة + بعض حركة ،<br> <span class=\"b\">ويلفظ</span> الحرف الثاني بالتّسكين،<br> وبزمن= حركة+ بعض حركة:</p></div></div><div class=\"bk\"><div class=\"bc c-foot\"><small class=\"bl\">حاشية</small><p class=\"bp\">مع مراعاة صفة الحرف الثاني وقفًا بالتسكين (بالثبات أو الاهتزاز).</p></div></div>", blue: false, lesson: 'lesson-mushaddad.html',
+    aid: (f, cx) => `لم يسمع الفاحص الشدّة على «${cx.letter}». الفظها حرفين، وقِف على الثاني ساكنًا.` },
+  mush2: { tag: "الدرس الثالث · الحروف المشدّدة · (نّ - مّ المشددة)", bk: "<div class=\"bk\"><div class=\"bc c-wasl\"><small class=\"bl\">من الكتاب · الوصل</small><p class=\"bp\"><span class=\"b\">-</span><span class=\"b lw\">وصلًا</span><span class=\"b\">؛</span><br> <span class=\"b\">يُلفظ</span> الحرف الأول الساكن في كل من <span class=\"br\">نّ</span> أو <span class=\"br\">مّ </span>زمن= حركتان،<br> و<span class=\"b\">يُلفظ</span> الحرف الثاني المتحرك منهما بـــ(فتحة أو ضمة أو كسرة)بزمن= حركة واحدة؛<br> أي حركتان + حركة.</p></div></div>", blue: false, lesson: 'lesson-mushaddad.html',
+    aid: (f, cx) => `لم يسمع الفاحص ${f.type === 'ghunna' ? 'غنّة' : 'الشدّة على'} «${cx.letter}ّ». الفظ الأولى حركتين، ثم الثانية بحركتها، كما في صوت الشيخ.` },
+  mush2q: { tag: "الدرس الثالث · الحروف المشدّدة · (نّ - مّ المشددة) · وقفًا", bk: "<div class=\"bk\"><div class=\"bc c-waqf\"><small class=\"bl\">من الكتاب · الوقف</small><p class=\"bp\"><span class=\"b\">- أمّا </span><span class=\"b lq\">وقفًا</span><span class=\"b\">؛</span><br><span class=\"b\"> </span>على الحرف المشدد(<span class=\"br\">نّ</span> أو <span class=\"br\">مّ</span>) في نهاية الكلمات،<br> <span class=\"b\">يبقى</span> زمن لفظ الأول= حركتان،<br> ويسكّن الحرف الثاني <span class=\"b\">ويُلفظ</span> بزمن= حركة + بعض حركة :</p></div></div><div class=\"bk\"><div class=\"bc c-foot\"><small class=\"bl\">حاشية</small><p class=\"bp\">* مع مراعاة صفة الحرف بالثبات في مخرجه.</p></div></div>", blue: false, lesson: 'lesson-mushaddad.html',
+    aid: (f, cx) => `لم يسمع الفاحص ${f.type === 'ghunna' ? 'غنّة' : 'الشدّة على'} «${cx.letter}ّ». الفظ الأولى حركتين، وقِف على الثانية ساكنة.` },
+  },
+  classify: (f, cx) => {   // this lesson's book rules and those of the lessons before it (from the latest lesson down)
+  const { M, base } = window.TRH, L = cx.letter, P = base(cx.prev || ' ');
+  if (f.type === 'tafkheem') return null;                              // التفخيم: not among these lessons
+  const held = f.type === 'gemination' || (f.type === 'ghunna' && f.g === 2);
+  // lesson 3: الحروف السّاكنة والمشدّدة
+  if (f.type === 'qalqalah') return 'qalq';
+  if (held) return (cx.u === 25 || cx.u === 26 ? 'mush2' : 'mush1') + (cx.last ? 'q' : '');
+  if (f.type === 'ghunna') return null;
+  if (f.cls === 'vowel_ins' && cx.u >= 2 && cx.u <= 29) { if (M.sukun(cx.cl)) return 'sakin'; if (cx.last) return 'sakinWaqf'; return null; }
+  // lesson 2: الحروف المتحرّكة (a written haraka heard as another, not heard, or heard long)
+  if (['vowel_sub', 'vowel_del', 'short_to_long'].includes(f.cls) && (M.haraka(cx.cl) || M.shadda(cx.cl))) return 'haraka';
+  return null;
+},
+  mock: {"key": "73:3", "rule": "sakin", "red": [2, 3], "why": "سمع الفاحص الضمّة على «ص» في «ٱنقُصۡ»، وليست في الآية.", "other": "سمع الفاحص «س» مكان «ص» في «نِّصۡفَهُۥٓ».", "otherRed": [0, 1], "cx": {"letter": "ص"}},
+};
+</script>
+<script src="assets/train-read-4.js?v=1"></script>
+</body>
+</html>
