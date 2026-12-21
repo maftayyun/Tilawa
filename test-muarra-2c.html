@@ -230,6 +230,7 @@ button{font:inherit;cursor:pointer}
 #rv{display:flex;flex-direction:column;gap:12px}
 #rv[hidden]{display:none}
 .card .play+.play{margin-top:4px}
+.play[hidden],.recb[hidden]{display:none}
 </style>
 
 </head>
@@ -450,7 +451,7 @@ const STAGE = { hear: 'أنا: اسمع الشيخ', echo: 'معًا: ردّد �
 let selfOk = {};
 function render() {
   const st = STEPS[i], k = st.k;
-  const tag = k ? `${RLAB[k]} · ${STAGE[st.t]}` : '';
+  const tag = k ? `المجموعة ${k} من 5 · ${STAGE[st.t]}` : '';   // the rule's name comes only after the learner has read
   if (st.t === 'intro') {
     shell('الدرس السابع · طريقة ج', `<h1>الحروف المعرّاة</h1>
       <p class="lead">في هذه الطريقة تتعلّم كما يتعلّم القارئ من شيخه: تسمع، ثم تردّد بعده، ثم تقرأ وحدك وتقارن. والقاعدة من الكتاب تأتي بعد أن تقرأ.</p>
@@ -488,7 +489,8 @@ function render() {
     document.getElementById('sm').onclick = () => r.mine();
     const reveal = good => {
       selfOk[k] = good;
-      document.getElementById('fb').innerHTML = `<div class="fb ${good ? 'ok' : 'no'}"><b>${good ? 'هذا ما فعلته، وهذه قاعدته:' : 'لا بأس. هذه القاعدة، ثم سجّل مرة أخرى بالأعلى:'}</b>${WHY[k]}</div>${bk(k, 1)}`;
+      document.getElementById('fb').innerHTML = `<div class="fb ${good ? 'ok' : 'no'}"><b>${good ? 'هذا ما فعلته، وهذه قاعدته:' : 'لا بأس. هذه القاعدة، ثم سجّل مرة أخرى بالأعلى:'}</b>${RLAB[k]}<br>${WHY[k]}</div>${bk(k, 1)}`;
+      const f = document.getElementById('fb'); if (f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' });
       enableNext();
     };
     document.getElementById('y').onclick = () => reveal(true);
