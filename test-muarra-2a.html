@@ -364,12 +364,16 @@ const RLAB = { 1: 'القاعدة 1 · أيّ حرف معرّى قبل حرف م
 // the book's own text for each rule, unchanged (as in test-muarra-1)
 const RQ = { 1: `${B_A}<br>${B_A_HEAD}<br>${B_A_STAR}`, 2: `${B_B}<br>${B_B_HEAD}`, 3: `${B_C}<br>${B_C_HEAD}<br>${B_C_STAR}`,
   4: `${B_D}<br>${B_D_HEAD}`, 5: B_E, w: B_WAQF };
-const bk = (k, open) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+const bk = (k, open, plain) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : plain ? 'نصّ القاعدة' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+// how a row is said joined, without the book's footnote star
+const ff = it => (it.f || it.w).replace(/ \*$/, '');
+// the word with its red letter only (the blue next letter shown plain), for before the answer
+const noNX = w => w.replace(/<span class="nx">(.*?)<\/span>/g, '$1');
 const BEADS = { '0': '', '2': () => bd(2), '1.5': () => bd(1.5) };
 const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
 // a word card: the word, optionally how it is said joined, and its clip
 const wcard = (it, showF, noPlay) => `<div class="cards"><div class="card"><div class="w q">${it.w}</div>
-  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${it.f}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
+  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${ff(it)}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
 // a choice: opts = [[value, label]], right = value; done(rightOrNot) after the tap
 function choose(box, opts, right, done) {
   box.innerHTML = opts.map(([v, l]) => `<button class="opt" data-v="${v}">${l}</button>`).join('');
@@ -458,7 +462,7 @@ const L2 = it => `<b>2.</b> بعده (الأزرق): ${CAT[it.c]}.`;
 const L3 = it => `<b>3.</b> ${RUL[it.k]}`;
 function solved(it) {   // after the last answer: how it is said, the clip, the reason
   return `<div class="fb ok"><b>هكذا تُقرأ وصلًا</b>${WHY[it.k]}</div>
-    <div class="said-p">${it.a === '0' ? '' : bd(+it.a)}<div class="said q">${it.f}</div>${pbtn(it.fc, 'استمع')}</div>`;
+    <div class="said-p">${it.a === '0' ? '' : bd(+it.a)}<div class="said q">${ff(it)}</div>${pbtn(it.fc, 'استمع')}</div>`;
 }
 function after(it) {
   const fb = document.getElementById('fb'); fb.innerHTML = solved(it); wire(); play(it.fc, fb.querySelector('.play'));
@@ -498,14 +502,14 @@ function render() {
     const n = STEPS.slice(0, i + 1).filter(s => s.t === 'fade1').length;
     shell(`أكمل الخطوة الأخيرة ${n} من 4`, `${wcard(it, false, true)}
       <ol class="ol"><li class="in">${L1(it)}</li><li class="in">${L2(it)}</li><li class="in"><b>3.</b> فكيف تلفظ الحرف الأحمر وصلًا؟</li></ol>
-      <div class="opts three" id="o1"></div><div id="fb"></div>${cardFold()}${bk(it.k)}`, false);
+      <div class="opts three" id="o1"></div><div id="fb"></div>${cardFold()}${bk(it.k, 0, 1)}`, false);
     askRuling(document.getElementById('o1'), it);
   } else if (st.t === 'fade2') {
     const n = STEPS.slice(0, i + 1).filter(s => s.t === 'fade2').length;
     shell(`أكمل خطوتين ${n} من 4`, `${wcard(it, false, true)}
       <ol class="ol"><li class="in">${L1(it)}</li><li class="in"><b>2.</b> ما الحرف الذي بعده (الأزرق)؟</li></ol>
       <div class="opts col" id="o1"></div><div id="o2w" hidden><h2>3. فكيف تلفظ الحرف الأحمر وصلًا؟</h2><div class="opts three" id="o2"></div></div>
-      <div id="fb"></div>${cardFold()}${bk(it.k)}`, false);
+      <div id="fb"></div>${cardFold()}${bk(it.k, 0, 1)}`, false);
     choose(document.getElementById('o1'), OPTC, it.c, ok => {
       document.getElementById('o1').insertAdjacentHTML('afterend', `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'صحيح' : 'ليس تمامًا'}</b>بعده: ${CAT[it.c]}.</div>`);
       document.getElementById('o2w').hidden = false; askRuling(document.getElementById('o2'), it);

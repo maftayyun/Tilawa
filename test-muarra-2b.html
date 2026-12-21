@@ -364,12 +364,16 @@ const RLAB = { 1: 'القاعدة 1 · أيّ حرف معرّى قبل حرف م
 // the book's own text for each rule, unchanged (as in test-muarra-1)
 const RQ = { 1: `${B_A}<br>${B_A_HEAD}<br>${B_A_STAR}`, 2: `${B_B}<br>${B_B_HEAD}`, 3: `${B_C}<br>${B_C_HEAD}<br>${B_C_STAR}`,
   4: `${B_D}<br>${B_D_HEAD}`, 5: B_E, w: B_WAQF };
-const bk = (k, open) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+const bk = (k, open, plain) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : plain ? 'نصّ القاعدة' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+// how a row is said joined, without the book's footnote star
+const ff = it => (it.f || it.w).replace(/ \*$/, '');
+// the word with its red letter only (the blue next letter shown plain), for before the answer
+const noNX = w => w.replace(/<span class="nx">(.*?)<\/span>/g, '$1');
 const BEADS = { '0': '', '2': () => bd(2), '1.5': () => bd(1.5) };
 const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
 // a word card: the word, optionally how it is said joined, and its clip
 const wcard = (it, showF, noPlay) => `<div class="cards"><div class="card"><div class="w q">${it.w}</div>
-  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${it.f}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
+  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${ff(it)}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
 // a choice: opts = [[value, label]], right = value; done(rightOrNot) after the tap
 function choose(box, opts, right, done) {
   box.innerHTML = opts.map(([v, l]) => `<button class="opt" data-v="${v}">${l}</button>`).join('');
@@ -452,17 +456,17 @@ function trials(kind) {   // kind 'ear': hear first, word hidden; kind 'see': se
   const one = () => {
     const it = set[n];
     box.innerHTML = `${meter()}<div class="note" style="text-align:center">الجولة ${round} · ${n + 1} من ${set.length}</div>
-      ${kind === 'ear' ? `<div class="cards"><div class="card hidw"><div class="lab">استمع إلى المنشاوي، ثم اختر ما سمعت</div><button class="play big" id="hp">استمع · المنشاوي</button><div class="w q" id="ww" hidden>${it.w}</div></div></div>`
+      ${kind === 'ear' ? `<div class="cards"><div class="card hidw"><div class="lab">استمع إلى المنشاوي، وانتبه إلى الحرف الأحمر</div><button class="play big" id="hp">استمع · المنشاوي</button><div class="w q" id="ww">${noNX(it.w)}</div></div></div>`
         : `<div class="cards"><div class="card"><div class="w q">${it.w}</div><div class="lab">اقرأها في نفسك، ثم اختر</div></div></div>`}
       <h2>${kind === 'ear' ? 'ماذا سمعت في الحرف الأحمر؟' : 'كيف يُلفظ الحرف الأحمر وصلًا؟'}</h2><div class="opts${kind === 'ear' ? '' : ' three'}" id="o1"></div><div id="fb"></div>`;
     if (kind === 'ear') { const hp = document.getElementById('hp'); hp.onclick = () => play(it.fc, hp); play(it.fc, hp); }
     choose(document.getElementById('o1'), kind === 'ear' ? OPT2 : OPT3, it.a, r => {
       it.r = r; if (r) ok++; n++;
-      if (kind === 'ear') document.getElementById('ww').hidden = false;
+      if (kind === 'ear') document.getElementById('ww').innerHTML = it.w;
       const fb = document.getElementById('fb');
       fb.innerHTML = `<div class="fb ${r ? 'ok' : 'no'}"><b>${r ? 'صحيح' : 'ليس تمامًا'}</b>${WHY[it.k]}</div>
-        <div class="said-p">${it.a === '0' ? '' : bd(+it.a)}<div class="said q">${it.f}</div>${pbtn(it.fc, 'أعد الاستماع')}</div>
-        <button class="recb" id="nt" style="align-self:center;margin-top:6px">${n < set.length ? 'الكلمة التالية' : 'النتيجة'}</button>`;
+        <div class="said-p">${it.a === '0' ? '' : bd(+it.a)}<div class="said q">${ff(it)}</div>${pbtn(it.fc, 'أعد الاستماع')}</div>
+        <button class="recb" id="nt" style="display:block;margin:8px auto 0">${n < set.length ? 'الكلمة التالية' : 'النتيجة'}</button>`;
       wire(); if (kind === 'see') play(it.fc, fb.querySelector('.said-p .play'));
       document.getElementById('nt').onclick = () => { audio.pause(); n < set.length ? one() : result(); scrollTo(0, 0); };
     });
@@ -490,7 +494,7 @@ function render() {
       ${box('الحرف الأحمر لم يُلفظ', ['L4-A-01-W', 'MN-L4-B-05-W'])}${box('الحرف الأحمر لُفظ بزمن حركتين ' + bd(2, 0, 1), ['MN-L4-C-04-W', 'L4-D-03-W'])}
       ${AID}في الأولى تنتقل من الحرف الذي قبله إلى الحرف الأزرق مباشرة. وفي الثانية تمكث على الحرف الأحمر زمن حركتين.</div>`, true);
   } else if (st.t === 'ear') {
-    shell('جولة الأذن · النص مخفيّ', `<div id="tr" class="trial"></div>`, false); trials('ear');
+    shell('جولة الأذن · اسمع قبل أن تقرّر', `<div id="tr" class="trial"></div>`, false); trials('ear');
   } else if (st.t === 'book') {
     shell('هذا ما سمعته، كما في الكتاب', `<h2>ما ميّزته أذنك هو قواعد الكتاب في الوصل:</h2>
       <div class="sum">${sumRows().slice(0, 4).map(sr).join('')}</div>

@@ -364,12 +364,16 @@ const RLAB = { 1: 'القاعدة 1 · أيّ حرف معرّى قبل حرف م
 // the book's own text for each rule, unchanged (as in test-muarra-1)
 const RQ = { 1: `${B_A}<br>${B_A_HEAD}<br>${B_A_STAR}`, 2: `${B_B}<br>${B_B_HEAD}`, 3: `${B_C}<br>${B_C_HEAD}<br>${B_C_STAR}`,
   4: `${B_D}<br>${B_D_HEAD}`, 5: B_E, w: B_WAQF };
-const bk = (k, open) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+const bk = (k, open, plain) => `<details class="bk"${open ? ' open' : ''}><summary>${k === 'w' ? 'نصّ الوقف' : plain ? 'نصّ القاعدة' : 'نصّ القاعدة ' + k} من الكتاب</summary>${quote(RQ[k])}</details>`;
+// how a row is said joined, without the book's footnote star
+const ff = it => (it.f || it.w).replace(/ \*$/, '');
+// the word with its red letter only (the blue next letter shown plain), for before the answer
+const noNX = w => w.replace(/<span class="nx">(.*?)<\/span>/g, '$1');
 const BEADS = { '0': '', '2': () => bd(2), '1.5': () => bd(1.5) };
 const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
 // a word card: the word, optionally how it is said joined, and its clip
 const wcard = (it, showF, noPlay) => `<div class="cards"><div class="card"><div class="w q">${it.w}</div>
-  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${it.f}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
+  ${showF && it.f ? `<div class="form">وصلًا تُقرأ: <span class="q">${ff(it)}</span></div>` : ''}${noPlay ? '' : pbtn(it.fc)}</div></div>`;
 // a choice: opts = [[value, label]], right = value; done(rightOrNot) after the tap
 function choose(box, opts, right, done) {
   box.innerHTML = opts.map(([v, l]) => `<button class="opt" data-v="${v}">${l}</button>`).join('');
@@ -456,7 +460,7 @@ function render() {
   else if (st.t === 'hear') {
     const its = PLAN[k][0].map(byC);
     shell(tag, `<h2>اسمع الشيخ، وعينك على الحرف الأحمر والحرف الأزرق بعده:</h2>
-      ${its.map(it => `<div class="cards"><div class="card"><div class="w q">${it.w}</div><div class="form">وصلًا تُقرأ: <span class="q">${it.f || it.w}</span></div>${pbtn(it.fc)}</div></div>`).join('')}
+      ${its.map(it => `<div class="cards"><div class="card"><div class="w q">${it.w}</div><div class="form">وصلًا تُقرأ: <span class="q">${ff(it)}</span></div>${pbtn(it.fc)}</div></div>`).join('')}
       <p class="note">اسمع كل كلمة مرتين أو ثلاثًا.</p>`, true);
   } else if (st.t === 'echo') {
     const it = byC(PLAN[k][1]);
@@ -473,7 +477,7 @@ function render() {
       <div class="cards"><div class="card"><div class="w q">${it.w}</div></div></div>
       ${recHTML('s')}<button class="recb lite" id="nomic">قرأتها بصوتي دون تسجيل</button>
       <div id="rv" hidden><h2>الآن اسمع الشيخ وقارن:</h2>
-        <div class="cards"><div class="card"><div class="form">وصلًا تُقرأ: <span class="q">${it.f || it.w}</span></div>${it.a === '0' ? '' : bd(+it.a)}${pbtn(it.fc, 'اسمع الشيخ')}<button class="play" id="sm" hidden>اسمع صوتك</button></div></div>
+        <div class="cards"><div class="card"><div class="form">وصلًا تُقرأ: <span class="q">${ff(it)}</span></div>${it.a === '0' ? '' : bd(+it.a)}${pbtn(it.fc, 'اسمع الشيخ')}<button class="play" id="sm" hidden>اسمع صوتك</button></div></div>
         <h2>هل طابقت قراءتك قراءة الشيخ في الحرف الأحمر؟</h2>
         <div class="opts"><button class="opt" id="y">نعم، طابقت</button><button class="opt" id="n">لا، أعيد</button></div>
         <div id="fb"></div></div>`, false);
