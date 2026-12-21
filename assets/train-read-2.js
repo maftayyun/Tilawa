@@ -353,7 +353,8 @@ async function expectedPart(A) {
     w.flags.forEach((f, i) => {
       if (i + d >= u.length) return;
       if (f.geminate) geminate.push(n + i + d);
-      if (GH[f.ghunna] && u[i + d] === w.units[i]) ghunna.push({ i: n + i + d, g: f.ghunna });   // where this form still says that letter
+      // where this form still says that letter; not on a begun word's first letter (an idgham from the word before it, not read)
+      if (GH[f.ghunna] && u[i + d] === w.units[i] && !(k === w0 && i === 0)) ghunna.push({ i: n + i + d, g: f.ghunna });
     });
     n += u.length;
   }
