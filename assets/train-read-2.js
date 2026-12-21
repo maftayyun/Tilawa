@@ -354,7 +354,7 @@ async function expectedPart(A) {
       if (i + d >= u.length) return;
       if (f.geminate) geminate.push(n + i + d);
       // where this form still says that letter; not on a begun word's first letter (an idgham from the word before it, not read)
-      if (GH[f.ghunna] && u[i + d] === w.units[i] && !(k === w0 && i === 0)) ghunna.push({ i: n + i + d, g: f.ghunna });
+      if (GH[f.ghunna] && u[i + d] === w.units[i] && !(k === w0 && i === 0)) ghunna.push({ i: n + i + d, g: f.ghunna, dbg: TEST ? `[k${k} i${i} d${d}]` : '' });
     });
     n += u.length;
   }
@@ -592,7 +592,7 @@ function testButton(A) {
           if (!r) { say(B.key + ' no engine result'); continue; }
           const all = mistakesOf(B, r, extrasOf(B, r, take));
           const mn = xs => xs.length ? Math.min(...xs).toFixed(2) : '-';
-          say(`   checked: ghunna ${(r.expected.ghunna || []).length}, shadda ${r.gemination.length} (min ${mn(r.gemination.map(g => g.p_held))}), qalqalah ${r.qalqalah.length} (min ${mn(r.qalqalah.filter(q => q.p_burst !== null).map(q => q.p_burst))})`);
+          say(`   checked: ghunna ${(r.expected.ghunna || []).map(x => x.i + ':' + x.g + U(r.path[x.i]) + '@w' + r.path_word[x.i] + (x.dbg || '')).join(' ')}, shadda ${r.gemination.length} (min ${mn(r.gemination.map(g => g.p_held))}), qalqalah ${r.qalqalah.length} (min ${mn(r.qalqalah.filter(q => q.p_burst !== null).map(q => q.p_burst))})`);
           say(`${B.key} ${((Date.now() - t0) / 1000).toFixed(1)}s ${all.length ? all.map(f => (f.lesson ? '[' + f.spot.rule.key + '] ' : '') + f.type + ' ' + f.cls + ': ' + f.why).join(' | ') : 'none'}`);
         } catch (e) { say(B.key + ' failed ' + (e && (e.code || '') + ' ' + e.message)); }
       }
