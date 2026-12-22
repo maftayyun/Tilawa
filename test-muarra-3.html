@@ -508,7 +508,13 @@ function parts(it) {
   let pre = m[1], red = m[2], rest = m[3], nx = '', aft = '';
   const n = rest.match(/^(\s*)<span class="nx">(.*?)<\/span>(.*)$/);
   if (n) { nx = n[2]; aft = n[3]; } else { const c = rest.match(/^(\S[\u064B-\u065F\u0670\u06D6-\u06ED]*)(.*)$/); nx = c ? c[1] : ''; aft = c ? c[2] : rest; }
-  return [pre.trim(), red, nx, aft.trim()];
+  pre = pre.trim(); aft = aft.trim();
+  // shown alone, a letter that joins the next one keeps its joined shape (a tatweel after it): «قُـ», «يَـ»
+  const base = t => t.replace(/<[^>]+>/g, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, '');
+  const joins = t => { const b = base(t); return b && !'اأإآٱءدذرزوؤة'.includes(b[b.length - 1]); };
+  if (pre && !/\s$/.test(m[1]) && joins(pre)) pre += 'ـ';
+  if (aft && !/^\s/.test(n ? n[3] : rest) && joins(nx)) nx += 'ـ';
+  return [pre, red, nx, aft];
 }
 // «say» run: the sheikh, then a quiet turn for the learner (his clip's length × 1.3 + 0.8 s), card by card
 function sayRun(cards, done) {
