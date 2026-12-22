@@ -253,6 +253,10 @@ button{font:inherit;cursor:pointer}
 .wdim{color:#D9CDB4;transition:color .3s}
 .wdim .nx{color:inherit;text-shadow:none}
 .whyk{font-size:13px;color:var(--soft);margin:-4px 4px 4px}
+.play.noi::before{display:none}
+.sc .w{font-size:36px}
+.sc{padding:8px 10px;gap:4px}
+#go{align-self:center}
 </style>
 
 </head>
@@ -497,6 +501,7 @@ const STEPS = [{ t: 'intro' }, { t: 'warm' }, { t: 'mark' }];
 STEPS.push({ t: 'waqf' }, { t: 'again' }, { t: 'sum' }, { t: 'end' });
 const STAGE = { build: 'فكّك الكلمة، ثم اقرأها كاملة', say: 'اسمع الشيخ، ثم قل بعده', yours: 'صوته وصوتك' };
 let unsure = {};   // code -> item, the words he marked «لست متأكدًا»
+if (/[?&]demo\b/.test(location.search)) ['L4-A-07-W', 'L4-C-08-W'].forEach(c => unsure[c] = byC(c));   // ?demo: two words marked, for checking the last steps
 // split a word at its red letter: [before, red, next, after]
 function parts(it) {
   const m = it.w.match(/^(.*?)<span class="r">(.*?)<\/span>(.*)$/);
@@ -547,8 +552,8 @@ function render() {
       <p class="note">تحتاج الميكروفون لخطوة «قارن» فقط، ويبقى تسجيلك على هاتفك. القواعد والأمثلة من كتاب «السنية في التلاوة العملية»، والتسجيلات بصوت الشيخ المنشاوي، إلا ما كُتب عنده «تسجيل مؤقّت».</p>`, true);
   } else if (st.t === 'warm') {
     shell('مراجعة دقيقة · من الدرس السادس: الحروف المشدّدة', `<h2>قبل الجديد: تذكّر الحرف المشدّد. اسمع الشيخ، ثم قل بعده:</h2>
-      <div class="sayl">${WARM.map(it => `<div class="card sc"><div class="w q">${it.w}</div><div class="form">${it.t}</div>${bd(it.b[0], it.b[1])}${pbtn(it.code)}<div class="turn"><i></i><span></span></div></div>`).join('')}</div>
       <button class="play big" id="go">ابدأ: الشيخ، ثم أنت</button>
+      <div class="sayl">${WARM.map(it => `<div class="card sc"><div class="w q">${it.w}</div><div class="form">${it.t}</div>${bd(it.b[0], it.b[1])}${pbtn(it.code)}<div class="turn"><i></i><span></span></div></div>`).join('')}</div>
       ${AID}ستحتاج هذا الآن: في القاعدة الأولى يأتي الحرف المعرّى قبل حرف مشدّد.</div>`, true);
     const go = document.getElementById('go');
     go.onclick = () => { go.textContent = 'أعد من الأول'; sayRun([...app.querySelectorAll('.sc')]); };
@@ -559,7 +564,7 @@ function render() {
     shell(tag, `<h2>كلمة واحدة، قطعة قطعة. اضغط «القطعة التالية»:</h2>
       <div class="card"><div class="w q">${it.w}</div></div>
       <div class="pcs" id="pcs"></div>
-      <button class="play big" id="more">القطعة التالية</button>`, false);
+      <button class="play big noi" id="more">القطعة التالية</button>`, false);
     const STEP = [
       () => `<div class="pl1"><small>١ · أوّل الكلمة: اقرأه</small>${chip(pre || '—')}</div>`,
       () => `<div class="pl1"><small>٢ · الحرف الأحمر والحرف الذي بعده</small><div class="meet">${chip(R(red), k === 1 || k === 2 ? 'gone' : '')}<span class="pls">+</span>${chip(NX(nx))}</div>
@@ -577,8 +582,8 @@ function render() {
   } else if (st.t === 'say') {
     const its = PLAN[k][1].map(byC);
     shell(tag, `<h2>يقرأ الشيخ الكلمة، ثم يصمت بقدرها: قلها أنت في الصمت.</h2>
-      <div class="sayl">${its.map(sayCard).join('')}</div>
       <button class="play big" id="go">ابدأ: الشيخ، ثم أنت</button>
+      <div class="sayl">${its.map(sayCard).join('')}</div>
       <p class="note">إن شككت في كلمة فاضغط «لست متأكدًا منها»، وتعود إليك في آخر الدرس.</p>`, true);
     wireUns();
     const go = document.getElementById('go');
@@ -616,8 +621,8 @@ function render() {
     document.getElementById('n1').onclick = () => reveal(false);
   } else if (st.t === 'waqf') {
     shell('في الوقف · اسمع، ثم قل بعده', `<h2>إذا وقفت على الحرف المعرّى آخر الكلمة:</h2>
-      <div class="sayl"><div class="card sc"><div class="w q">يَلۡهَ${R('ثۡ')}</div>${bd(1.5)}${pbtn('MN-L4-A-08-Q', 'اسمع الشيخ')}<div class="turn"><i></i><span></span></div></div></div>
-      <button class="play big" id="go">ابدأ: الشيخ، ثم أنت</button>${bk('w', 1)}`, true);
+      <button class="play big" id="go">ابدأ: الشيخ، ثم أنت</button>
+      <div class="sayl"><div class="card sc"><div class="w q">يَلۡهَ${R('ثۡ')}</div>${bd(1.5)}${pbtn('MN-L4-A-08-Q', 'اسمع الشيخ')}<div class="turn"><i></i><span></span></div></div></div>${bk('w', 1)}`, true);
     const go = document.getElementById('go');
     go.onclick = () => { go.textContent = 'أعد'; sayRun([...app.querySelectorAll('.sc')]); };
   } else if (st.t === 'again') {
@@ -627,8 +632,8 @@ function render() {
         <p class="note">يمكنك الرجوع بـ«السابق» وتعليم أي كلمة، فتظهر هنا.</p>`, true);
     } else {
       shell('كلماتك التي لم تتأكّد منها', `<h2>هذه الكلمات علّمتها بـ«لست متأكدًا». مرة أخرى: الشيخ، ثم أنت.</h2>
-        <div class="sayl">${its.map(it => sayCard(it).replace(/<button class="uns[^]*?<\/button>/, `<button class="uns on" data-code="${it.fc}">ستعود في آخر الدرس ✓</button>`) + `<div class="whyk">${WHY[it.k]}</div>`).join('')}</div>
         <button class="play big" id="go">ابدأ: الشيخ، ثم أنت</button>
+        <div class="sayl">${its.map(it => sayCard(it).replace(/<button class="uns[^]*?<\/button>/, `<button class="uns on" data-code="${it.fc}">ستعود في آخر الدرس ✓</button>`) + `<div class="whyk">${WHY[it.k]}</div>`).join('')}</div>
         <p class="note">إذا اطمأننت لكلمة فاضغط زرّها لتزيلها من القائمة.</p>`, true);
       app.querySelectorAll('.uns').forEach(b => b.textContent = 'اطمأننت لها؟ أزِلها');
       app.querySelectorAll('.uns').forEach(b => b.onclick = () => { delete unsure[b.dataset.code]; b.closest('.card').classList.add('done'); b.textContent = 'أُزيلت ✓'; b.disabled = true; });
