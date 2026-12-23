@@ -439,7 +439,7 @@ function recWire(id, onDone) {
   };
   mine.onclick = () => { audio.pause(); ma.src = url; ma.onended = null; ma.play().catch(() => {}); };
   const prev = onLeave; onLeave = () => { ma.pause(); if (rec && rec.state === 'recording') rec.stop(); if (prev) prev(); };
-  return { has: () => !!url, mine: then => { audio.pause(); ma.src = url; ma.onended = then || null; ma.play().catch(() => {}); } };
+  return { url: () => url, has: () => !!url, mine: then => { audio.pause(); ma.src = url; ma.onended = then || null; ma.play().catch(() => {}); } };
 }
 // play a clip, then call then() when it ends
 function playThen(code, btn, then) { play(code, btn); audio.onended = () => { endH(); audio.onended = endH; if (then) then(); }; }
@@ -623,7 +623,9 @@ function render() {
     const lit = on => yw.classList.toggle('wdim', on);
     cmp.onclick = () => {
       lit(true);
-      playThen(it.fc, cmp, () => { if (r.has()) seqT = setTimeout(() => r.mine(() => lit(false)), 500); else lit(false); });
+      // his voice and yours on the same sound player, which the tap has unlocked (a phone can block a second player started by a timer)
+      playThen(it.fc, cmp, () => { if (!r.has()) { lit(false); return; }
+        seqT = setTimeout(() => { audio.src = r.url(); audio.onended = () => { endH(); audio.onended = endH; lit(false); }; audio.play().catch(() => lit(false)); }, 500); });
     };
     const prev = onLeave; onLeave = () => { lit(false); if (prev) prev(); };
     const reveal = good => {
