@@ -505,7 +505,7 @@ function render() {
         <div class="card"><div class="w q">ٱذۡهَ${R('بۡ')}</div><div class="lab">«ب» تهتزّ</div>${rb('P:L4-A-05-Q')}</div></div>`, true);
   } else if (st.t === 'rows') {
     const rs = st.ask ? st.rows.filter((_, k) => k !== st.ask.k) : st.rows, ar = st.ask ? st.rows[st.ask.k] : null;
-    shell(st.tag, `${st.quote ? quote(st.quote) : ''}
+    shell(st.tag, `${ar ? '<p class="note">في آخر هذه الصفحة سؤال قصير. أجب عنه ليفتح زرّ «التالي».</p>' : ''}${st.quote ? quote(st.quote) : ''}
       ${quote(st.head, 'من جدول الكتاب')}${bdo(st.beads)}
       <div class="tbl">${rs.slice(0, st.more || rs.length).map(r => r2(r, st.lab)).join('')}</div>
       ${st.more && rs.length > st.more ? `<details class="more"><summary>بقية أمثلة الكتاب (${rs.length - st.more})</summary>${AID}اقرأ كل كلمة بصوتك أولًا، ثم اضغط لترى كيف تُقرأ وتسمع.</div><div class="tbl">${rs.slice(st.more).map(r => r2(r, st.lab, 1)).join('')}</div></details>` : ''}
